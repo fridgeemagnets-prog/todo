@@ -44,7 +44,8 @@ h3{font-size:17px;margin:0}
 .src:hover{text-decoration:underline}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
 textarea{min-height:96px;resize:vertical}
-#capIn{flex:1;height:52px;border:1.5px solid var(--ink);font-size:17px}
+#capIn{flex:1;min-height:52px;height:auto;border:1.5px solid var(--ink);resize:vertical;line-height:1.5}
+#cap .r1{align-items:start}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
 button:hover{background:var(--soft)}
@@ -64,7 +65,7 @@ main{padding-bottom:80px}
 .row.td{background:var(--tdbg);border-color:var(--tdln)}
 .row.nt{background:var(--ntbg);border-color:var(--ntln)}
 .row.td .ed,.row.nt .ed{background:var(--bg)}
-.rt{font-size:16px;word-break:keep-all;overflow-wrap:anywhere}
+.rt{font-size:16px;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-wrap}
 .rh{display:flex;gap:10px;align-items:flex-start}
 .rh .rt,.rh h3{flex:1;padding-top:6px}
 input.prio{width:56px;min-height:36px;height:36px;padding:0 4px;text-align:center;font-weight:700;font-size:15px;border-radius:8px;flex:none}
@@ -100,6 +101,25 @@ button.pill{min-height:32px;border:0}
 .grp{margin-top:22px}
 .grp h3{display:flex;justify-content:space-between;gap:8px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
 .back{margin:16px 0 4px}
+/* 본문 기본 글자 9pt */
+body{font-size:9pt}
+h1{font-size:14pt}h2{font-size:12pt}h3{font-size:10pt}
+input,select,textarea,button,nav#tabs button,#cap .r2 input,input.prio,.rt,.st,.tl li,.note,.sum,.big{font-size:9pt}
+.meta,.pill,.src,.lab,.ed label,.n,.kb{font-size:8pt}
+.sum b{font-size:12pt}
+button{min-height:34px;padding:0 12px}
+input,select{min-height:34px;padding:6px 10px}
+textarea{min-height:64px;padding:6px 10px}
+#cap .r2 input{min-height:32px}
+.seg{height:52px}
+.kb{height:20px;line-height:20px}
+.pill{min-height:24px;padding:0 8px}button.pill{min-height:26px}
+input.prio{width:48px;min-height:30px;height:30px}
+.rh .rt,.rh h3{padding-top:5px}
+.row{padding:10px 0;gap:6px}.row.td,.row.nt{padding:10px 14px;margin:6px 0}
+.st{min-height:36px}
+/* iPhone은 입력칸 글자가 16px보다 작으면 누를 때 화면이 확대되므로 터치 기기 입력칸만 16px 유지 */
+@media(pointer:coarse){input,select,textarea,#cap .r2 input{font-size:16px}}
 @media(max-width:600px){nav#tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}nav#tabs button{padding:0 4px;min-height:40px}#cap .r1{grid-template-columns:auto minmax(0,1fr)}#cap .r1 #capBtn{grid-column:1/-1;min-height:44px}.seg button{padding:0 9px}h1{font-size:22px}nav#tabs button{padding:0 9px}.n{margin-left:4px}.two{grid-template-columns:minmax(0,1fr)}.tl li{grid-template-columns:46px minmax(0,1fr)}.tl li .k{grid-column:2}.tl li .x{grid-column:2}}
 </style>
 </head>
@@ -109,7 +129,7 @@ button.pill{min-height:32px;border:0}
 <h1>업무 관리</h1>
 <form id="cap" autocomplete="off" hidden>
 <div class="r1"><div class="seg" role="group" aria-label="종류"><button type="button" data-kind="todo" class="on">To-do</button><button type="button" data-kind="note">지식</button></div>
-<input id="capIn" placeholder="떠오른 일을 바로 적고 Enter" aria-label="새 항목 입력">
+<textarea id="capIn" rows="2" placeholder="떠오른 일을 바로 적고 Enter (줄바꿈은 Shift+Enter)" aria-label="새 항목 입력"></textarea>
 <button class="pri" id="capBtn">담기</button></div>
 <div class="r2"><input id="capPri" type="number" inputmode="numeric" min="1" placeholder="우선순위" aria-label="우선순위 (비우면 맨 뒤)"><input id="capUrl" type="url" inputmode="url" placeholder="출처 URL (선택)" aria-label="출처 URL"><input id="capFrom" placeholder="누구로부터 (선택)" aria-label="누구로부터"></div>
 </form>
@@ -256,7 +276,7 @@ function bpickRow(i){
 }
 
 function itemForm(i){
-  return '<div class="ed"><label class="full">'+(i.place==='active'?'Action':'내용')+'<input id="ed-title" value="'+esc(i.title)+'"></label><label>프로젝트<select id="ed-project">'+projOpts(i.project||'')+'</select></label><label>상태<select id="ed-status">'+opts(STATUS,i.status||'시작 전')+'</select></label><label>Due-Date<input type="date" id="ed-due" value="'+esc(i.due||'')+'"></label><label>반복<select id="ed-repeat">'+opts(['','매 영업일','매주 금요일','매월 말'],i.repeat||'')+'</select></label><label>R&amp;R 유형<select id="ed-rr">'+opts(['','혼자','협업','사전 공유 필요'],i.rr||'')+'</select></label><label>협업 대상<input id="ed-collab" value="'+esc(i.collab||'')+'"></label><label>사전 공유 대상<input id="ed-share" value="'+esc(i.share||'')+'"></label><label class="full">근거<input id="ed-basis" value="'+esc(i.basis||'')+'"></label><label>누구로부터<input id="ed-from" value="'+esc(i.from||'')+'"></label><label>등록일<input type="date" id="ed-created" value="'+esc(dOf(i.createdAt))+'"></label><label class="full">출처 URL<input id="ed-url" type="url" value="'+esc(i.url||'')+'"></label><div class="acts full"><button class="pri" data-act="save" data-id="'+esc(i.id)+'">저장</button>'+(i.place==='active'||i.place==='inbox'?'<button data-act="toBacklog" data-id="'+esc(i.id)+'">백로그로</button>':'')+'<button class="ghost" data-act="close">닫기</button><button class="ghost" data-act="del" data-id="'+esc(i.id)+'">삭제</button></div></div>'+(S.bpick===i.id?bpickRow(i):'');
+  return '<div class="ed"><label class="full">'+(i.place==='active'?'Action':'내용')+'<textarea id="ed-title" rows="3" data-enter="save" data-id="'+esc(i.id)+'">'+esc(i.title)+'</textarea></label><label>프로젝트<select id="ed-project">'+projOpts(i.project||'')+'</select></label><label>상태<select id="ed-status">'+opts(STATUS,i.status||'시작 전')+'</select></label><label>Due-Date<input type="date" id="ed-due" value="'+esc(i.due||'')+'"></label><label>반복<select id="ed-repeat">'+opts(['','매 영업일','매주 금요일','매월 말'],i.repeat||'')+'</select></label><label>R&amp;R 유형<select id="ed-rr">'+opts(['','혼자','협업','사전 공유 필요'],i.rr||'')+'</select></label><label>협업 대상<input id="ed-collab" value="'+esc(i.collab||'')+'"></label><label>사전 공유 대상<input id="ed-share" value="'+esc(i.share||'')+'"></label><label class="full">근거<input id="ed-basis" value="'+esc(i.basis||'')+'"></label><label>누구로부터<input id="ed-from" value="'+esc(i.from||'')+'"></label><label>등록일<input type="date" id="ed-created" value="'+esc(dOf(i.createdAt))+'"></label><label class="full">출처 URL<input id="ed-url" type="url" value="'+esc(i.url||'')+'"></label><div class="acts full"><button class="pri" data-act="save" data-id="'+esc(i.id)+'">저장</button>'+(i.place==='active'||i.place==='inbox'?'<button data-act="toBacklog" data-id="'+esc(i.id)+'">백로그로</button>':'')+'<button class="ghost" data-act="close">닫기</button><button class="ghost" data-act="del" data-id="'+esc(i.id)+'">삭제</button></div></div>'+(S.bpick===i.id?bpickRow(i):'');
 }
 
 function actionRow(i,showProj,num){
@@ -318,7 +338,7 @@ function vDone(){
 const iname=id=>(S.items.find(i=>i.id===id)||{}).title||'';
 const actOpts=v=>'<option value="">Action 없음</option>'+S.projects.map(p=>{const l=S.items.filter(i=>i.project===p.id&&i.place==='active');return l.length?'<optgroup label="'+esc(p.name)+'">'+l.map(i=>'<option value="'+esc(i.id)+'"'+(i.id===v?' selected':'')+'>'+esc(i.title)+'</option>').join('')+'</optgroup>':''}).join('');
 function noteForm(n){
-  return '<div class="ed"><label class="full">내용<textarea id="ne-text">'+esc(n.text)+'</textarea></label><label>프로젝트<select id="ne-proj">'+projOpts(n.project||'')+'</select></label><label>Action<select id="ne-item">'+actOpts(n.item||'')+'</select></label><label>누구로부터<input id="ne-from" value="'+esc(n.from||'')+'"></label><label>등록일<input type="date" id="ne-date" value="'+esc(dOf(n.createdAt))+'"></label><label class="full">출처 URL<input id="ne-url" type="url" value="'+esc(n.url||'')+'"></label><div class="acts full"><button class="pri" data-act="nsave" data-id="'+esc(n.id)+'">저장</button><button class="ghost" data-act="nclose">닫기</button><button class="ghost" data-act="ndel" data-id="'+esc(n.id)+'">삭제</button></div></div>';
+  return '<div class="ed"><label class="full">내용<textarea id="ne-text" rows="3" data-enter="nsave" data-id="'+esc(n.id)+'">'+esc(n.text)+'</textarea></label><label>프로젝트<select id="ne-proj">'+projOpts(n.project||'')+'</select></label><label>Action<select id="ne-item">'+actOpts(n.item||'')+'</select></label><label>누구로부터<input id="ne-from" value="'+esc(n.from||'')+'"></label><label>등록일<input type="date" id="ne-date" value="'+esc(dOf(n.createdAt))+'"></label><label class="full">출처 URL<input id="ne-url" type="url" value="'+esc(n.url||'')+'"></label><div class="acts full"><button class="pri" data-act="nsave" data-id="'+esc(n.id)+'">저장</button><button class="ghost" data-act="nclose">닫기</button><button class="ghost" data-act="ndel" data-id="'+esc(n.id)+'">삭제</button></div></div>';
 }
 function noteRow(n,showProj,num){
   let h='<div class="row nt"><div class="rh">'+(num?pbox('notes',n.id,num):'')+'<div class="rt link" data-act="nopen" data-id="'+esc(n.id)+'">'+esc(n.text)+'</div></div><div class="meta">'+reg(n.createdAt)+(n.from?'<span>'+esc(n.from)+'에게서</span>':'')+(showProj&&n.project?'<span>'+esc(pname(n.project))+'</span>':'')+(n.item?'<span>Action: '+esc(iname(n.item))+'</span>':'')+srcLink(n)+'</div>';
@@ -422,8 +442,13 @@ $('#cap').addEventListener('submit',async e=>{
   await addAt('items',{title:t,place:'inbox',mode:'',status:'시작 전',project:'',due:'',repeat:'',rr:'',collab:'',share:'',basis:'',url,from,device,createdAt:new Date().toISOString()},pos);
 });
 
-function setKind(k){S.capKind=k;document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.kind===k));$('#capIn').placeholder=k==='note'?'알아 둘 내용을 적고 Enter':'떠오른 일을 바로 적고 Enter';try{localStorage.setItem('wm-kind',k)}catch(e){}}
+function setKind(k){S.capKind=k;document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.kind===k));$('#capIn').placeholder=k==='note'?'알아 둘 내용을 적고 Enter (줄바꿈은 Shift+Enter)':'떠오른 일을 바로 적고 Enter (줄바꿈은 Shift+Enter)';try{localStorage.setItem('wm-kind',k)}catch(e){}}
 setKind(S.capKind);
+$('#capIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();$('#cap').requestSubmit()}});
+view.addEventListener('keydown',e=>{
+  const t=e.target;if(!t.dataset||!t.dataset.enter||e.key!=='Enter'||e.shiftKey||e.isComposing||e.keyCode===229)return;
+  e.preventDefault();const b=view.querySelector('button[data-act="'+t.dataset.enter+'"][data-id="'+CSS.escape(t.dataset.id)+'"]');if(b)b.click();
+});
 $('.seg').addEventListener('click',e=>{const b=e.target.closest('button[data-kind]');if(b){setKind(b.dataset.kind);$('#capIn').focus()}});
 $('#tabs').addEventListener('click',e=>{
   const b=e.target.closest('button[data-tab]');if(!b)return;
