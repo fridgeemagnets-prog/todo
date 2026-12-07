@@ -20,7 +20,7 @@
    COLOUR white ground, near-black ink, one slate blue for current step, green done, amber waiting
    TYPE Noto Sans KR 700 titles + 400 text
    LAYOUT sticky capture bar on top, tabs under it, one column of rows; project detail as boxes then flow then lists */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111418);--ink:light-dark(#141414,#ececec);--mut:light-dark(#5b6168,#a3a8ae);--line:light-dark(#e2e5e9,#2b3138);--soft:light-dark(#f4f6f8,#1a1f25);--acc:light-dark(#1f5f8b,#86bde6);--accbg:light-dark(#e7f0f7,#162a3b);--ok:light-dark(#1c7449,#74d6a4);--okbg:light-dark(#e6f4ec,#13291f);--wait:light-dark(#975900,#f2b65e);--waitbg:light-dark(#fdf1de,#2e2213);--red:light-dark(#b8261c,#ff8f86)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111418);--ink:light-dark(#141414,#ececec);--mut:light-dark(#5b6168,#a3a8ae);--line:light-dark(#e2e5e9,#2b3138);--soft:light-dark(#f4f6f8,#1a1f25);--acc:light-dark(#1f5f8b,#86bde6);--accbg:light-dark(#e7f0f7,#162a3b);--ok:light-dark(#1c7449,#74d6a4);--okbg:light-dark(#e6f4ec,#13291f);--wait:light-dark(#975900,#f2b65e);--waitbg:light-dark(#fdf1de,#2e2213);--red:light-dark(#b8261c,#ff8f86);--tdbg:light-dark(#e6f0fc,#15263b);--tdln:light-dark(#c4dbf6,#24456b);--tdink:light-dark(#1d4f86,#a9cdf5);--ntbg:light-dark(#fdeedd,#3b2715);--ntln:light-dark(#f6d2ad,#6b4524);--ntink:light-dark(#8a4a12,#f5c99f)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -38,8 +38,8 @@ h3{font-size:17px;margin:0}
 .seg{display:flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;height:52px}
 .seg button{border:0;border-radius:0;min-height:0;height:100%;padding:0 12px;color:var(--mut)}
 .seg button.on{background:var(--ink);color:var(--bg);font-weight:500}
-.kb{display:inline-block;height:24px;line-height:24px;padding:0 8px;border-radius:6px;font-size:13px;font-weight:500;background:var(--soft);color:var(--mut)}
-.kb.nt{background:var(--waitbg);color:var(--wait)}
+.kb{display:inline-block;height:24px;line-height:24px;padding:0 8px;border-radius:6px;font-size:13px;font-weight:700;background:var(--tdln);color:var(--tdink)}
+.kb.nt{background:var(--ntln);color:var(--ntink)}
 .src{color:var(--acc);font-size:14px;text-decoration:none;white-space:nowrap}
 .src:hover{text-decoration:underline}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
@@ -59,6 +59,11 @@ main{padding-bottom:80px}
 .sum{display:flex;flex-wrap:wrap;gap:8px 20px;margin:16px 0 4px;color:var(--mut);font-size:15px}
 .sum b{color:var(--ink);font-size:20px;margin-right:4px}
 .row{border-bottom:1px solid var(--line);padding:14px 0;display:grid;gap:8px}
+/* To-do 파스텔 파랑, 지식 파스텔 주황 (보색) */
+.row.td,.row.nt{border:1px solid transparent;border-radius:12px;padding:14px 16px;margin:8px 0}
+.row.td{background:var(--tdbg);border-color:var(--tdln)}
+.row.nt{background:var(--ntbg);border-color:var(--ntln)}
+.row.td .ed,.row.nt .ed{background:var(--bg)}
 .rt{font-size:16px;word-break:keep-all;overflow-wrap:anywhere}
 .rh{display:flex;gap:10px;align-items:flex-start}
 .rh .rt,.rh h3{flex:1;padding-top:6px}
@@ -256,7 +261,7 @@ function itemForm(i){
 
 function actionRow(i,showProj,num){
   const open=S.open===i.id;
-  let h='<div class="row" id="r-'+esc(i.id)+'"><div class="rh">'+(num?pbox('items',i.id,num):'')+'<div class="rt link" data-act="open" data-id="'+esc(i.id)+'">'+esc(i.title)+'</div></div><div class="meta">'+reg(i.createdAt)+'<button class="pill '+scls(i.status)+'" data-act="cycle" data-id="'+esc(i.id)+'" title="눌러서 상태 바꾸기">'+esc(i.status||'시작 전')+'</button>'+dueTxt(i)+(i.repeat?'<span class="pill">'+esc(i.repeat)+'</span>':'')+(i.rr?'<span>'+esc(i.rr)+(i.collab?' · '+esc(i.collab):'')+'</span>':'')+(showProj&&i.project?'<span>'+esc(pname(i.project))+'</span>':'')+srcLink(i)+'</div>';
+  let h='<div class="row td" id="r-'+esc(i.id)+'"><div class="rh">'+(num?pbox('items',i.id,num):'')+'<div class="rt link" data-act="open" data-id="'+esc(i.id)+'">'+esc(i.title)+'</div></div><div class="meta">'+reg(i.createdAt)+'<button class="pill '+scls(i.status)+'" data-act="cycle" data-id="'+esc(i.id)+'" title="눌러서 상태 바꾸기">'+esc(i.status||'시작 전')+'</button>'+dueTxt(i)+(i.repeat?'<span class="pill">'+esc(i.repeat)+'</span>':'')+(i.rr?'<span>'+esc(i.rr)+(i.collab?' · '+esc(i.collab):'')+'</span>':'')+(showProj&&i.project?'<span>'+esc(pname(i.project))+'</span>':'')+srcLink(i)+'</div>';
   if(open){
     const logs=S.logs.filter(l=>l.item===i.id);
     h+=itemForm(i)+'<div class="lab" style="margin-top:6px">이 Action의 지식</div>'+(S.notes.filter(n=>n.item===i.id&&n.place!=='inbox').map(n=>noteRow(n,false)).join('')||'<p class="empty">연결된 지식이 없습니다.</p>')+'<div class="lab" style="margin-top:6px">진행 이력</div>'+logList(logs)+logForm('i:'+i.id);
@@ -274,8 +279,8 @@ function vInbox(){
     const isN=col==='notes';
     const meta='<div class="meta"><span class="kb'+(isN?' nt':'')+'">'+(isN?'지식':'To-do')+'</span><span>등록 '+hm(i.createdAt)+'</span><span>'+esc(i.device||'')+'</span>'+(i.from?'<span>'+esc(i.from)+'에게서</span>':'')+srcLink(i)+'</div>';
     const head='<div class="rh">'+pbox(col,i.id,k+1)+'<div class="rt link" data-act="'+(isN?'nopen':'open')+'" data-id="'+esc(i.id)+'">'+esc(isN?i.text:i.title)+'</div></div>';
-    if(isN)return '<div class="row">'+head+meta+'<div class="acts"><button class="pri" data-act="npick" data-id="'+esc(i.id)+'">프로젝트에 넣기</button><button data-act="toTodo" data-id="'+esc(i.id)+'">To-do로 바꾸기</button><button class="ghost" data-act="ndel" data-id="'+esc(i.id)+'">삭제</button></div>'+(S.npick===i.id?'<div class="ed"><label>프로젝트<select id="np-proj">'+projOpts(i.project||'')+'</select></label><label>Action (선택)<select id="np-item">'+actOpts(i.item||'')+'</select></label><label>누구로부터<input id="np-from" value="'+esc(i.from||'')+'"></label><label>프로젝트 안 우선순위<input type="number" inputmode="numeric" min="1" id="np-pri" placeholder="비우면 맨 뒤"></label><div class="acts full"><button class="pri" data-act="npickOk" data-id="'+esc(i.id)+'">넣기</button><button class="ghost" data-act="npickNo">취소</button></div></div>':'')+(S.nopen===i.id?noteForm(i):'')+'</div>';
-    return '<div class="row">'+head+meta+'<div class="acts"><button class="pri" data-act="quick" data-id="'+esc(i.id)+'">2분 처리</button><button data-act="pick" data-id="'+esc(i.id)+'">단계 진행</button><button data-act="toBacklog" data-id="'+esc(i.id)+'">백로그</button><button data-act="toNote" data-id="'+esc(i.id)+'">지식으로 바꾸기</button><button class="ghost" data-act="del" data-id="'+esc(i.id)+'">삭제</button></div>'+(S.pick===i.id?pickRow(i):'')+(S.bpick===i.id&&S.open!==i.id?bpickRow(i):'')+(S.open===i.id?itemForm(i):'')+'</div>';
+    if(isN)return '<div class="row nt">'+head+meta+'<div class="acts"><button class="pri" data-act="npick" data-id="'+esc(i.id)+'">프로젝트에 넣기</button><button data-act="toTodo" data-id="'+esc(i.id)+'">To-do로 바꾸기</button><button class="ghost" data-act="ndel" data-id="'+esc(i.id)+'">삭제</button></div>'+(S.npick===i.id?'<div class="ed"><label>프로젝트<select id="np-proj">'+projOpts(i.project||'')+'</select></label><label>Action (선택)<select id="np-item">'+actOpts(i.item||'')+'</select></label><label>누구로부터<input id="np-from" value="'+esc(i.from||'')+'"></label><label>프로젝트 안 우선순위<input type="number" inputmode="numeric" min="1" id="np-pri" placeholder="비우면 맨 뒤"></label><div class="acts full"><button class="pri" data-act="npickOk" data-id="'+esc(i.id)+'">넣기</button><button class="ghost" data-act="npickNo">취소</button></div></div>':'')+(S.nopen===i.id?noteForm(i):'')+'</div>';
+    return '<div class="row td">'+head+meta+'<div class="acts"><button class="pri" data-act="quick" data-id="'+esc(i.id)+'">2분 처리</button><button data-act="pick" data-id="'+esc(i.id)+'">단계 진행</button><button data-act="toBacklog" data-id="'+esc(i.id)+'">백로그</button><button data-act="toNote" data-id="'+esc(i.id)+'">지식으로 바꾸기</button><button class="ghost" data-act="del" data-id="'+esc(i.id)+'">삭제</button></div>'+(S.pick===i.id?pickRow(i):'')+(S.bpick===i.id&&S.open!==i.id?bpickRow(i):'')+(S.open===i.id?itemForm(i):'')+'</div>';
   }).join('');
 }
 
@@ -285,7 +290,7 @@ function vActive(){
   const soon=act.filter(i=>i.due&&i.due<=week).sort((a,b)=>((a.pri0||BIG)-(b.pri0||BIG))||a.due.localeCompare(b.due));
   const wait=act.filter(i=>i.status==='대기');
   let h='<div class="sum"><span><b>'+soon.length+'</b>건 마감 지남·7일 안 마감</span><span><b>'+wait.length+'</b>건 대기</span></div>';
-  if(soon.length)h+='<div class="grp"><h3>마감 지남·7일 안 마감</h3>'+soon.map(i=>'<div class="row"><div class="rt link" data-act="jump" data-id="'+esc(i.id)+'">'+esc(i.title)+'</div><div class="meta">'+pri0Txt(i)+dueTxt(i)+(i.project?'<span>'+esc(pname(i.project))+'</span>':'')+'</div></div>').join('')+'</div>';
+  if(soon.length)h+='<div class="grp"><h3>마감 지남·7일 안 마감</h3>'+soon.map(i=>'<div class="row td"><div class="rt link" data-act="jump" data-id="'+esc(i.id)+'">'+esc(i.title)+'</div><div class="meta">'+pri0Txt(i)+dueTxt(i)+(i.project?'<span>'+esc(pname(i.project))+'</span>':'')+'</div></div>').join('')+'</div>';
   const groups=projSorted().map(p=>({p,list:entriesOf('act:'+p.id)})).filter(g=>g.list.length);
   const none=entriesOf('act:');
   h+=groups.map(g=>'<div class="grp"><h3><span>'+esc(g.p.name)+'</span><span class="n">'+g.list.length+'</span></h3>'+g.list.map((e,k)=>actionRow(e.o,false,k+1)).join('')+'</div>').join('');
@@ -297,7 +302,7 @@ function vActive(){
 function vBacklog(){
   const list=entriesOf('backlog');
   if(!list.length)return '<p class="empty" style="margin-top:20px">백로그가 비었습니다.</p>';
-  return '<div class="sum"><span><b>'+list.length+'</b>건 착수 시점 미정</span></div>'+list.map(({o:i},k)=>'<div class="row"><div class="rh">'+pbox('items',i.id,k+1)+'<div class="rt link" data-act="open" data-id="'+esc(i.id)+'">'+esc(i.title)+'</div></div><div class="meta"><span>등록 '+hm(i.createdAt)+'</span>'+(i.project?'<span>'+esc(pname(i.project))+'</span>':'')+srcLink(i)+'</div><div class="acts"><button class="pri" data-act="pick" data-id="'+esc(i.id)+'">진행으로</button><button class="ghost" data-act="del" data-id="'+esc(i.id)+'">삭제</button></div>'+(S.pick===i.id?pickRow(i):'')+(S.open===i.id?itemForm(i):'')+'</div>').join('');
+  return '<div class="sum"><span><b>'+list.length+'</b>건 착수 시점 미정</span></div>'+list.map(({o:i},k)=>'<div class="row td"><div class="rh">'+pbox('items',i.id,k+1)+'<div class="rt link" data-act="open" data-id="'+esc(i.id)+'">'+esc(i.title)+'</div></div><div class="meta"><span>등록 '+hm(i.createdAt)+'</span>'+(i.project?'<span>'+esc(pname(i.project))+'</span>':'')+srcLink(i)+'</div><div class="acts"><button class="pri" data-act="pick" data-id="'+esc(i.id)+'">진행으로</button><button class="ghost" data-act="del" data-id="'+esc(i.id)+'">삭제</button></div>'+(S.pick===i.id?pickRow(i):'')+(S.open===i.id?itemForm(i):'')+'</div>').join('');
 }
 
 function vDone(){
@@ -307,7 +312,7 @@ function vDone(){
   for(const i of list){const k=i.doneAt?ymd(new Date(i.doneAt)):'';let g=groups.find(x=>x.k===k);if(!g){g={k,list:[]};groups.push(g)}g.list.push(i)}
   const quick=list.filter(i=>i.mode==='즉시').length;
   let h='<div class="sum"><span><b>'+list.length+'</b>건 완료</span><span><b>'+quick+'</b>건 2분 처리</span></div>';
-  return h+groups.map(g=>{const d=g.k?new Date(g.k+'T00:00:00'):null;return '<div class="grp"><h3><span>'+(d?md(g.k)+' ('+WD[d.getDay()]+')':'완료 날짜 없음')+'</span><span class="n">'+g.list.length+'</span></h3>'+g.list.map(i=>'<div class="row"><div class="rt link" data-act="open" data-id="'+esc(i.id)+'">'+esc(i.title)+'</div><div class="meta">'+(i.mode==='즉시'?'<span class="pill s-완료">2분 처리</span>':'<span class="pill s-완료">완료</span>')+pri0Txt(i)+reg(i.createdAt)+(i.project?'<span>'+esc(pname(i.project))+'</span>':'')+(i.doneAt?'<span>완료 '+hm(i.doneAt)+'</span>':'')+srcLink(i)+'</div><div class="acts"><button data-act="undo" data-id="'+esc(i.id)+'">되돌리기</button></div>'+(S.open===i.id?itemForm(i):'')+'</div>').join('')+'</div>'}).join('');
+  return h+groups.map(g=>{const d=g.k?new Date(g.k+'T00:00:00'):null;return '<div class="grp"><h3><span>'+(d?md(g.k)+' ('+WD[d.getDay()]+')':'완료 날짜 없음')+'</span><span class="n">'+g.list.length+'</span></h3>'+g.list.map(i=>'<div class="row td"><div class="rt link" data-act="open" data-id="'+esc(i.id)+'">'+esc(i.title)+'</div><div class="meta">'+(i.mode==='즉시'?'<span class="pill s-완료">2분 처리</span>':'<span class="pill s-완료">완료</span>')+pri0Txt(i)+reg(i.createdAt)+(i.project?'<span>'+esc(pname(i.project))+'</span>':'')+(i.doneAt?'<span>완료 '+hm(i.doneAt)+'</span>':'')+srcLink(i)+'</div><div class="acts"><button data-act="undo" data-id="'+esc(i.id)+'">되돌리기</button></div>'+(S.open===i.id?itemForm(i):'')+'</div>').join('')+'</div>'}).join('');
 }
 
 const iname=id=>(S.items.find(i=>i.id===id)||{}).title||'';
@@ -316,7 +321,7 @@ function noteForm(n){
   return '<div class="ed"><label class="full">내용<textarea id="ne-text">'+esc(n.text)+'</textarea></label><label>프로젝트<select id="ne-proj">'+projOpts(n.project||'')+'</select></label><label>Action<select id="ne-item">'+actOpts(n.item||'')+'</select></label><label>누구로부터<input id="ne-from" value="'+esc(n.from||'')+'"></label><label>등록일<input type="date" id="ne-date" value="'+esc(dOf(n.createdAt))+'"></label><label class="full">출처 URL<input id="ne-url" type="url" value="'+esc(n.url||'')+'"></label><div class="acts full"><button class="pri" data-act="nsave" data-id="'+esc(n.id)+'">저장</button><button class="ghost" data-act="nclose">닫기</button><button class="ghost" data-act="ndel" data-id="'+esc(n.id)+'">삭제</button></div></div>';
 }
 function noteRow(n,showProj,num){
-  let h='<div class="row"><div class="rh">'+(num?pbox('notes',n.id,num):'')+'<div class="rt link" data-act="nopen" data-id="'+esc(n.id)+'">'+esc(n.text)+'</div></div><div class="meta">'+reg(n.createdAt)+(n.from?'<span>'+esc(n.from)+'에게서</span>':'')+(showProj&&n.project?'<span>'+esc(pname(n.project))+'</span>':'')+(n.item?'<span>Action: '+esc(iname(n.item))+'</span>':'')+srcLink(n)+'</div>';
+  let h='<div class="row nt"><div class="rh">'+(num?pbox('notes',n.id,num):'')+'<div class="rt link" data-act="nopen" data-id="'+esc(n.id)+'">'+esc(n.text)+'</div></div><div class="meta">'+reg(n.createdAt)+(n.from?'<span>'+esc(n.from)+'에게서</span>':'')+(showProj&&n.project?'<span>'+esc(pname(n.project))+'</span>':'')+(n.item?'<span>Action: '+esc(iname(n.item))+'</span>':'')+srcLink(n)+'</div>';
   if(S.nopen===n.id)h+=noteForm(n);
   return h+'</div>';
 }
