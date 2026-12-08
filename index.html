@@ -12,6 +12,10 @@
 <meta name="apple-mobile-web-app-title" content="업무 관리">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com">
+<link rel="preconnect" href="https://firestore.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE work tool, calm and dense
@@ -681,11 +685,15 @@ view.addEventListener('click',async e=>{
   else if(act==='logAdd'){const key=b.dataset.key;const text=val('lg-text-'+key);if(!text){const el=document.getElementById('lg-text-'+key);el&&el.focus();return}const isP=key.startsWith('p:');const ref=key.slice(2);let project=isP?ref:'';if(!isP){const i=S.items.find(x=>x.id===ref);project=i&&i.project||''}document.getElementById('lg-text-'+key).value='';await add('logs',{project,item:isP?'':ref,date:val('lg-date-'+key)||today(),kind:val('lg-kind-'+key)||'메모',ver:val('lg-ver-'+key),text,createdAt:new Date().toISOString()});render(true)}
 });
 
-let unsubs=[];
+let unsubs=[],curUid=null,snapT=null;
+const SNAP=['projects','items','logs','notes'];
+function saveSnap(){if(!curUid||Object.keys(S.loaded).length<4)return;clearTimeout(snapT);snapT=setTimeout(()=>{try{const o={};SNAP.forEach(k=>o[k]=S[k]);localStorage.setItem('wm.snap.'+curUid,JSON.stringify(o))}catch(e){}},400)}
+function loadSnap(uid){try{const o=JSON.parse(localStorage.getItem('wm.snap.'+uid)||'null');if(!o||!SNAP.every(k=>Array.isArray(o[k])))return false;SNAP.forEach(k=>S[k]=o[k]);return true}catch(e){return false}}
+function clearSnap(){try{const u=localStorage.getItem('wm.uid');if(u)localStorage.removeItem('wm.snap.'+u);localStorage.removeItem('wm.uid')}catch(e){}}
 function subscribeAll(){
   S.loaded={};S.err='';
   const timer=setTimeout(()=>{if(Object.keys(S.loaded).length<4){S.err='데이터를 아직 불러오지 못했습니다. 연결 상태를 확인해 주세요.';render(true)}},10000);
-  const sub=(col,key,sort)=>db.collection(col).onSnapshot(s=>{S[key]=s.docs.map(d=>Object.assign({id:d.id},d.data()));if(sort)S[key].sort(sort);S.loaded[col]=1;if(Object.keys(S.loaded).length===4){clearTimeout(timer);if(S.err.startsWith('데이터를'))S.err=''}render()},err=>{clearTimeout(timer);S.err='데이터 연결이 끊겼습니다. 페이지를 다시 열어 주세요. ('+(err&&err.code||'error')+')';render(true)});
+  const sub=(col,key,sort)=>db.collection(col).onSnapshot(s=>{S[key]=s.docs.map(d=>Object.assign({id:d.id},d.data()));if(sort)S[key].sort(sort);S.loaded[col]=1;if(Object.keys(S.loaded).length===4){clearTimeout(timer);if(S.err.startsWith('데이터를'))S.err=''}saveSnap();render()},err=>{clearTimeout(timer);S.err='데이터 연결이 끊겼습니다. 페이지를 다시 열어 주세요. ('+(err&&err.code||'error')+')';render(true)});
   unsubs=[sub('projects','projects',(a,b)=>(a.order||0)-(b.order||0)),sub('items','items'),sub('logs','logs'),sub('notes','notes')];
 }
 function showApp(){$('#cap').hidden=false;$('#tabs').hidden=false;$('#foot').hidden=!!window.__TEST_DB;S.ready=true;render(true)}
@@ -704,7 +712,10 @@ else{
   const app=initializeApp(firebaseConfig);
   const auth=getAuth(app);
   const fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
-  onAuthStateChanged(auth,u=>{unsubs.forEach(f=>f&&f());unsubs=[];if(u){db=wrap(fs,u.uid);showApp();subscribeAll()}else{db=null;showLogin()}});
+  const startFor=uid=>{if(curUid===uid)return;if(curUid){SNAP.forEach(k=>S[k]=[])}unsubs.forEach(f=>f&&f());unsubs=[];curUid=uid;db=wrap(fs,uid);showApp();subscribeAll()};
+  let lastUid=null;try{lastUid=localStorage.getItem('wm.uid')}catch(e){}
+  if(lastUid&&loadSnap(lastUid))startFor(lastUid);
+  onAuthStateChanged(auth,u=>{if(u){try{localStorage.setItem('wm.uid',u.uid)}catch(e){}startFor(u.uid)}else{clearSnap();unsubs.forEach(f=>f&&f());unsubs=[];curUid=null;db=null;showLogin()}});
   view.addEventListener('submit',e=>{if(e.target.id!=='login')return;e.preventDefault();signInWithEmailAndPassword(auth,val('lg-email'),$('#lg-pw').value).catch(err=>showLogin('로그인하지 못했습니다. 이메일과 비밀번호를 확인해 주세요. ('+(err.code||'error')+')'))});
   $('#logout').addEventListener('click',()=>signOut(auth));
 }
