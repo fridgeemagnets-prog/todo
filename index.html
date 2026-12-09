@@ -107,6 +107,7 @@ button.pill{min-height:32px;border:0}
 .s-대기{background:var(--waitbg);color:var(--wait)}
 .s-완료{background:var(--okbg);color:var(--ok)}
 .late{color:var(--red);font-weight:500}
+.row.dim{opacity:.6}
 .box{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)}
 .ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding:12px;border-radius:12px;background:var(--soft)}
 .ed label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
@@ -167,6 +168,7 @@ input.prio{width:48px;min-height:30px;height:30px}
 <nav id="tabs" aria-label="보기" hidden>
 <button data-tab="inbox">Inbox<span class="n" id="n-inbox">0</span></button>
 <button data-tab="active">진행<span class="n" id="n-active">0</span></button>
+<button data-tab="routine">루틴<span class="n" id="n-routine">0</span></button>
 <button data-tab="backlog">백로그<span class="n" id="n-backlog">0</span></button>
 <button data-tab="projects">프로젝트</button>
 <button data-tab="notes">지식<span class="n" id="n-notes">0</span></button>
@@ -184,7 +186,7 @@ import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager
 let firebaseConfig={};
 try{({firebaseConfig}=await import('./config.js'))}catch(e){}
 {
-const S={ifil:'all',ngOpen:new Set(),npItem:'',projects:[],items:[],logs:[],notes:[],capKind:'todo',nopen:null,npick:null,npProj:'',npDraft:null,bpick:null,tab:'inbox',open:null,pick:null,proj:null,pedit:false,loaded:{},pending:false,err:''};
+const S={rpick:null,ropen:null,ifil:'all',ngOpen:new Set(),npItem:'',projects:[],items:[],logs:[],notes:[],capKind:'todo',nopen:null,npick:null,npProj:'',npDraft:null,bpick:null,tab:'inbox',open:null,pick:null,proj:null,pedit:false,loaded:{},pending:false,err:''};
 let db=null;
 const $=s=>document.querySelector(s);
 const view=$('#view');
@@ -351,7 +353,7 @@ async function del(col,id){try{await db.collection(col).doc(id).delete()}catch(e
 /* 우선순위: 같은 목록 안에서 1부터 하나씩. 목록 = Inbox / 백로그 / 프로젝트별 진행 / 프로젝트별 지식 / 목표 구분별 프로젝트 */
 const pOk=id=>!!id&&S.projects.some(p=>p.id===id);
 function keyOf(col,o){
-  if(col==='items'){if(o.place==='inbox')return 'inbox';if(o.place==='backlog')return 'backlog';if(o.place==='active'&&o.status!=='완료')return 'act:'+(pOk(o.project)?o.project:'');return null}
+  if(col==='items'){if(o.place==='inbox')return 'inbox';if(o.place==='backlog')return 'backlog';if(o.place==='routine')return 'rtn';if(o.place==='active'&&o.status!=='완료')return 'act:'+(pOk(o.project)?o.project:'');return null}
   if(col==='notes')return o.place==='inbox'?'inbox':'note:'+(pOk(o.project)?o.project:'');
   if(col==='projects')return 'proj:'+(o.group||'');
   return null;
@@ -360,6 +362,7 @@ const BIG=1e9;
 function fallback(key){
   if(key.startsWith('act:'))return (a,b)=>(a.o.due||'9').localeCompare(b.o.due||'9');
   if(key.startsWith('proj:'))return (a,b)=>(a.o.order||0)-(b.o.order||0);
+  if(key==='rtn')return (a,b)=>(a.o.next||'9').localeCompare(b.o.next||'9');
   return (a,b)=>(b.o.createdAt||'').localeCompare(a.o.createdAt||'');
 }
 function entriesOf(key){
@@ -407,8 +410,8 @@ const pbox=(col,id,n)=>'<input class="prio" type="number" inputmode="numeric" mi
 const pri0Txt=i=>i.pri0?'<span class="pill">처음 우선순위 '+esc(i.pri0)+'</span>':'';
 
 function counts(){
-  const c={inbox:0,active:0,backlog:0,done:0,notes:0};const td=today();
-  for(const i of S.items){if(i.place==='inbox')c.inbox++;else if(i.place==='backlog')c.backlog++;else if(i.place==='active'&&i.status!=='완료')c.active++;if(isDone(i)&&i.doneAt&&ymd(new Date(i.doneAt))===td)c.done++}
+  const c={inbox:0,active:0,routine:0,backlog:0,done:0,notes:0};const td=today();
+  for(const i of S.items){if(i.place==='inbox')c.inbox++;else if(i.place==='backlog')c.backlog++;else if(i.place==='active'&&i.status!=='완료')c.active++;else if(i.place==='routine'&&!i.paused&&(i.next||'')<=td)c.routine++;if(isDone(i)&&i.doneAt&&ymd(new Date(i.doneAt))===td)c.done++}
   c.inbox+=S.notes.filter(n=>n.place==='inbox').length;c.notes=S.notes.filter(n=>n.place!=='inbox').length;
   for(const k in c)$('#n-'+k).textContent=c[k];
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
@@ -431,6 +434,43 @@ function logList(list){
 
 function logForm(key){
   return '<div class="ed" style="margin-top:10px"><label>날짜<input type="date" id="lg-date-'+key+'" value="'+today()+'"></label><label>구분<select id="lg-kind-'+key+'">'+opts(KINDS,'메모')+'</select></label><label>버전<input id="lg-ver-'+key+'" placeholder="v1"></label><label class="full">내용<input id="lg-text-'+key+'" placeholder="무엇이 있었는지 한 줄"></label><div class="acts full"><button class="pri" data-act="logAdd" data-key="'+esc(key)+'">이력 남기기</button></div></div>';
+}
+
+const DOW=['일','월','화','수','목','금','토'];
+const RK=[['day','매일'],['biz','매 영업일 (월~금)'],['week','매주'],['month','매월 ○일'],['mend','매월 말일']];
+const cycTxt=c=>!c?'':c.k==='day'?'매일':c.k==='biz'?'매 영업일':c.k==='week'?'매주 '+DOW[+c.d]+'요일':c.k==='month'?'매월 '+(+c.d)+'일':c.k==='mend'?'매월 말일':'';
+function cycHit(c,d){const w=d.getDay();if(c.k==='day')return true;if(c.k==='biz')return w>0&&w<6;if(c.k==='week')return w===+c.d;const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();if(c.k==='mend')return d.getDate()===last;if(c.k==='month')return d.getDate()===Math.min(+c.d||1,last);return true}
+const addDay=(s0,n)=>{const d=new Date(s0+'T00:00:00');d.setDate(d.getDate()+n);return ymd(d)};
+function nextOn(c,from){const d=new Date(from+'T00:00:00');for(let i=0;i<400;i++){if(cycHit(c,d))return ymd(d);d.setDate(d.getDate()+1)}return from}
+const rtDOpts=(k,v)=>k==='week'?DOW.map((n,i)=>'<option value="'+i+'"'+(String(v)===String(i)?' selected':'')+'>'+n+'요일</option>').join(''):k==='month'?Array.from({length:31},(_,i)=>'<option value="'+(i+1)+'"'+(String(v)===String(i+1)?' selected':'')+'>'+(i+1)+'일</option>').join(''):'';
+function rtCycFields(c){c=c||{k:'biz',d:''};const showD=c.k==='week'||c.k==='month';
+  return '<label>주기<select id="rt-k">'+RK.map(([k,l])=>'<option value="'+k+'"'+(c.k===k?' selected':'')+'>'+l+'</option>').join('')+'</select></label><label id="rt-dl"'+(showD?'':' style="display:none"')+'>날짜<select id="rt-d">'+rtDOpts(c.k,c.d)+'</select></label>'}
+function rtPickRow(i){
+  return '<div class="ed">'+rtCycFields(null)+'<label>시작일<input type="date" id="rt-start" value="'+today()+'"></label><label>프로젝트'+pSel('rt-proj',i.project)+'</label>'+pBox('rt-proj')+'<label>루틴 우선순위<input type="number" inputmode="numeric" min="1" id="rt-pri" placeholder="비우면 맨 뒤"></label><div class="acts full"><button class="pri" data-act="rtOk" data-id="'+esc(i.id)+'">루틴으로 넣기</button><button class="ghost" data-act="rtNo">취소</button></div></div>';
+}
+function rtEditForm(i){
+  return '<div class="ed"><div class="full fld">루틴'+toolbar('rt-title')+'<div id="rt-title" class="rte" contenteditable="true" role="textbox" aria-multiline="true" data-enter="rtSave" data-id="'+esc(i.id)+'">'+rich(i,'title')+'</div></div>'+rtCycFields(i.cyc)+'<label>다음 날짜<input type="date" id="rt-next" value="'+esc(i.next||'')+'"></label><label>프로젝트'+pSel('rt-proj',i.project)+'</label>'+pBox('rt-proj')+'<div class="acts full"><button class="pri" data-act="rtSave" data-id="'+esc(i.id)+'">저장</button>'+(i.paused?'<button data-act="rtResume" data-id="'+esc(i.id)+'">다시 시작</button>':'<button data-act="rtPause" data-id="'+esc(i.id)+'">멈춤</button>')+'<button class="ghost" data-act="del" data-id="'+esc(i.id)+'">삭제</button><button class="ghost" data-act="rtClose">닫기</button></div></div>';
+}
+function rtRow(i,num,stage){
+  const t=today();
+  const when=i.paused?'<span>멈춤</span>':stage==='due'?(i.next<t?'<span class="late">'+md(i.next)+'부터 밀림</span>':'<span>오늘</span>'):stage==='done'?'<span>오늘 완료 · 다음 '+md(i.next)+'</span>':'<span>다음 '+md(i.next)+'</span>';
+  const meta='<div class="meta"><span class="kb">루틴</span><span class="pill">'+esc(cycTxt(i.cyc))+'</span>'+when+(i.project&&pOk(i.project)?'<span>'+esc(pname(i.project))+'</span>':'')+'</div>';
+  const head='<div class="rh">'+(num?pbox('items',i.id,num):'')+'<div class="rt link" data-act="rtOpen" data-id="'+esc(i.id)+'">'+rich(i,'title')+'</div></div>';
+  const btn=i.paused?'<button data-act="rtResume" data-id="'+esc(i.id)+'">다시 시작</button>':stage==='due'?'<button class="pri" data-act="rtDone" data-id="'+esc(i.id)+'">완료</button>':stage==='done'?'<button data-act="rtUndo" data-id="'+esc(i.id)+'">되돌리기</button>':'';
+  return '<div class="row td'+(stage==='done'?' dim':'')+'" id="r-'+esc(i.id)+'">'+head+meta+(btn?'<div class="acts">'+btn+'</div>':'')+(S.ropen===i.id?rtEditForm(i):'')+'</div>';
+}
+function rtStage(i,t){return i.paused?'paused':(i.next||'')<=t?'due':i.lastDone===t?'done':'later'}
+function vRoutine(){
+  const t=today();const all=entriesOf('rtn').map((e,k)=>({o:e.o,k:k+1}));
+  const by=st=>all.filter(e=>rtStage(e.o,t)===st);
+  const due=by('due'),dn=by('done'),later=by('later'),pz=by('paused');
+  let h='<div class="sum"><span><b>'+due.length+'</b>건 오늘 할 루틴</span><span><b>'+dn.length+'</b>건 오늘 완료</span></div>';
+  if(!all.length)return h+'<p class="empty">루틴이 없습니다. Inbox의 To-do에서 \'루틴으로\'를 누르면 여기로 들어옵니다.</p>';
+  h+='<div class="grp"><h3><span>오늘 할 루틴</span><span class="n">'+due.length+'</span></h3>'+(due.length?due.map(e=>rtRow(e.o,e.k,'due')).join(''):'<p class="empty">오늘 할 루틴을 모두 마쳤습니다.</p>')+'</div>';
+  if(dn.length)h+='<div class="grp"><h3><span>오늘 완료</span><span class="n">'+dn.length+'</span></h3>'+dn.map(e=>rtRow(e.o,e.k,'done')).join('')+'</div>';
+  if(later.length)h+='<div class="grp"><h3><span>다음 예정</span><span class="n">'+later.length+'</span></h3>'+later.map(e=>rtRow(e.o,e.k,'later')).join('')+'</div>';
+  if(pz.length)h+='<div class="grp"><h3><span>멈춘 루틴</span><span class="n">'+pz.length+'</span></h3>'+pz.map(e=>rtRow(e.o,e.k,'paused')).join('')+'</div>';
+  return h;
 }
 
 function bpickRow(i){
@@ -469,7 +509,7 @@ function vInbox(){
     const meta='<div class="meta"><span class="kb'+(isN?' nt':'')+'">'+(isN?'지식':'To-do')+'</span>'+spd+'<span>등록 '+full(i.createdAt)+'</span><span>'+esc(i.device||'')+'</span>'+(i.from?'<span>'+esc(i.from)+'에게서</span>':'')+srcLink(i)+'</div>';
     const head='<div class="rh">'+pbox(col,i.id,k+1)+'<div class="rt link" data-act="'+(isN?'nopen':'open')+'" data-id="'+esc(i.id)+'">'+rich(i,isN?'text':'title')+'</div></div>';
     if(isN)return '<div class="row nt">'+head+meta+'<div class="acts"><button class="pri" data-act="npick" data-id="'+esc(i.id)+'">프로젝트에 넣기</button><button data-act="toTodo" data-id="'+esc(i.id)+'">To-do로 바꾸기</button><button class="ghost" data-act="ndel" data-id="'+esc(i.id)+'">삭제</button></div>'+(S.npick===i.id?'<div class="ed"><label>프로젝트<select id="np-proj">'+projOpts(S.npProj)+'<option value="__new">+ 새 프로젝트 등록</option></select></label><label>Action (선택)<select id="np-item">'+actOptsFor(S.npProj,S.npItem||i.item||'')+'</select></label><div class="full newp" id="np-new" hidden><label>새 프로젝트 이름<input id="np-pname" placeholder="예: 상품등록 이관"></label><label>구분<select id="np-pgroup">'+(groupsOrder().length?groupsOrder():['현재 목표','다음 목표']).map(g=>'<option>'+esc(g)+'</option>').join('')+'</select></label><div class="acts"><button class="pri" data-act="npNewOk">프로젝트 만들기</button><button class="ghost" data-act="npNewNo">취소</button></div></div><div class="full newp" id="np-anew" hidden><label>새 Action 이름<input id="np-aname" placeholder="예: 상품등록 양식 정리"></label><p class="hint" id="np-awhere">'+anewWhere(S.npProj)+'</p><div class="acts"><button class="pri" data-act="npANewOk">Action 만들기</button><button class="ghost" data-act="npANewNo">취소</button></div></div><label>누구로부터<input id="np-from" value="'+esc(S.npDraft?S.npDraft.from:(i.from||''))+'"></label><label>프로젝트 안 우선순위<input type="number" inputmode="numeric" min="1" id="np-pri" placeholder="비우면 맨 뒤" value="'+esc(S.npDraft?S.npDraft.pri:'')+'"></label><div class="acts full"><button class="pri" data-act="npickOk" data-id="'+esc(i.id)+'">넣기</button><button class="ghost" data-act="npickNo">취소</button></div></div>':'')+(S.nopen===i.id?noteForm(i):'')+'</div>';
-    return '<div class="row td">'+head+meta+'<div class="acts"><button class="pri" data-act="quick" data-id="'+esc(i.id)+'">2분 처리</button><button data-act="pick" data-id="'+esc(i.id)+'">단계 진행</button><button data-act="toBacklog" data-id="'+esc(i.id)+'">백로그</button><button data-act="toNote" data-id="'+esc(i.id)+'">지식으로 바꾸기</button><button class="ghost" data-act="del" data-id="'+esc(i.id)+'">삭제</button></div>'+(S.pick===i.id?pickRow(i):'')+(S.bpick===i.id&&S.open!==i.id?bpickRow(i):'')+(S.open===i.id?itemForm(i):'')+'</div>';
+    return '<div class="row td">'+head+meta+'<div class="acts"><button class="pri" data-act="quick" data-id="'+esc(i.id)+'">2분 처리</button><button data-act="pick" data-id="'+esc(i.id)+'">단계 진행</button><button data-act="rtPick" data-id="'+esc(i.id)+'">루틴으로</button><button data-act="toBacklog" data-id="'+esc(i.id)+'">백로그</button><button data-act="toNote" data-id="'+esc(i.id)+'">지식으로 바꾸기</button><button class="ghost" data-act="del" data-id="'+esc(i.id)+'">삭제</button></div>'+(S.pick===i.id?pickRow(i):'')+(S.rpick===i.id?rtPickRow(i):'')+(S.bpick===i.id&&S.open!==i.id?bpickRow(i):'')+(S.open===i.id?itemForm(i):'')+'</div>';
   }).join('');
 }
 
@@ -566,6 +606,8 @@ function vProject(p){
   const pnx=S.notes.filter(n=>n.place!=='inbox'&&n.project!==p.id&&acts.some(a=>a.id===n.item));
   h+='<h2>알고 있어야 할 지식</h2>'+(pn.length||pnx.length?pn.map((n,k)=>noteRow(n,false,k+1)).join('')+pnx.map(n=>noteRow(n,true)).join(''):'<p class="empty">모아 둔 지식이 없습니다.</p>');
   h+='<h2>Action</h2>'+(acts.length?acts.map((i,k)=>actionRow(i,false,k<live.length?k+1:0)).join(''):'<p class="empty">연결된 Action이 없습니다.</p>');
+  const rts=entriesOf('rtn').map((e,k)=>({o:e.o,k:k+1})).filter(e=>e.o.project===p.id);const td0=today();
+  h+='<h2>루틴</h2>'+(rts.length?rts.map(e=>rtRow(e.o,0,rtStage(e.o,td0))).join(''):'<p class="empty">연결된 루틴이 없습니다.</p>');
   h+='<h2>진행 이력</h2>'+logList(logs)+logForm('p:'+p.id);
   return h;
 }
@@ -577,9 +619,9 @@ function render(force){
   S.pending=false;
   let h=S.err?'<div class="note">'+esc(S.err)+'</div>':'';
   
-  const v={inbox:vInbox,active:vActive,backlog:vBacklog,projects:vProjects,done:vDone,notes:vNotes}[S.tab]||vInbox;
+  const v={inbox:vInbox,active:vActive,routine:vRoutine,backlog:vBacklog,projects:vProjects,done:vDone,notes:vNotes}[S.tab]||vInbox;
   view.innerHTML=h+v();
-  if(S.fdraft){let hit=0;for(const [k,val] of Object.entries(S.fdraft)){const el=document.getElementById(k);if(!el)continue;hit++;if(el.isContentEditable)el.innerHTML=val;else{el.value=val;if(el.dataset.pnew)el.dataset.prev=val}}if(!hit)S.fdraft=null}
+  if(S.fdraft){let hit=0;for(const [k,val] of Object.entries(S.fdraft)){const el=document.getElementById(k);if(!el)continue;hit++;if(el.isContentEditable)el.innerHTML=val;else{el.value=val;if(el.dataset.pnew)el.dataset.prev=val}}if(!hit)S.fdraft=null;else if(S.fdraft['rt-k']){const k=S.fdraft['rt-k'],dl=document.getElementById('rt-dl'),ds=document.getElementById('rt-d');if(ds)ds.innerHTML=rtDOpts(k,S.fdraft['rt-d']);if(dl)dl.style.display=(k==='week'||k==='month')?'':'none'}}
 }
 view.addEventListener('change',async e=>{
   if(e.target.id!=='seedFile'||!e.target.files[0])return;
@@ -593,6 +635,7 @@ view.addEventListener('change',async e=>{
 view.addEventListener('focusout',()=>setTimeout(()=>{if(S.pending)render()},0));
 view.addEventListener('change',e=>{
   const ps=e.target;if(ps.dataset&&ps.dataset.pnew){if(ps.value==='__new'){ps.value=ps.dataset.prev||'';const bx=document.getElementById(ps.id+'-new');if(bx){bx.hidden=false;const f=document.getElementById(ps.id+'-pname');if(f)f.focus()}}else ps.dataset.prev=ps.value;return}
+  if(e.target.id==='rt-k'){const k=e.target.value,dl=document.getElementById('rt-dl'),ds=document.getElementById('rt-d');if(ds)ds.innerHTML=rtDOpts(k,k==='week'?new Date().getDay():k==='month'?new Date().getDate():'');if(dl)dl.style.display=(k==='week'||k==='month')?'':'none';return}
   if(e.target.id==='np-item'){if(e.target.value==='__newA'){e.target.value=S.npItem||'';const ab=document.getElementById('np-anew');if(ab){ab.hidden=false;const f=document.getElementById('np-aname');if(f)f.focus()}}else S.npItem=e.target.value;return}
   if(e.target.id!=='np-proj')return;
   const v=e.target.value,bx=document.getElementById('np-new');
@@ -636,7 +679,7 @@ view.addEventListener('keydown',e=>{
 $('.seg').addEventListener('click',e=>{const b=e.target.closest('button[data-kind]');if(b){setKind(b.dataset.kind);$('#capIn').focus()}});
 $('#tabs').addEventListener('click',e=>{
   const b=e.target.closest('button[data-tab]');if(!b)return;
-  S.tab=b.dataset.tab;S.open=null;S.pick=null;S.bpick=null;S.nopen=null;S.npick=null;if(S.tab==='projects'){S.proj=null;S.pedit=false}
+  S.tab=b.dataset.tab;S.open=null;S.pick=null;S.rpick=null;S.ropen=null;S.bpick=null;S.nopen=null;S.npick=null;if(S.tab==='projects'){S.proj=null;S.pedit=false}
   try{localStorage.setItem('wm-tab',S.tab)}catch(e){}
   S.err='';render(true);window.scrollTo(0,0);
 });
@@ -657,6 +700,16 @@ view.addEventListener('click',async e=>{
   else if(act==='pickNo'){S.pick=null;render(true)}
   else if(act==='pickOk'){const project=val('pk-proj'),due=val('pk-due'),pos=val('pk-pri');S.pick=null;await place('items',id,{place:'active',mode:'단계',status:it&&it.status&&it.status!=='완료'?it.status:'시작 전',project,due},pos)}
   else if(act==='toBacklog'){S.bpick=S.bpick===id?null:id;render(true)}
+  else if(act==='rtPick'){S.rpick=S.rpick===id?null:id;S.pick=null;S.bpick=null;S.open=null;render(true)}
+  else if(act==='rtNo'){S.rpick=null;render(true)}
+  else if(act==='rtOk'){const c={k:val('rt-k')||'biz',d:val('rt-d')||''};const start=val('rt-start')||today();const project=val('rt-proj')==='__new'?'':val('rt-proj');const pos=val('rt-pri');S.rpick=null;await place('items',id,{place:'routine',mode:'루틴',status:'시작 전',cyc:c,next:nextOn(c,start),lastDone:'',paused:false,project},pos)}
+  else if(act==='rtOpen'){S.ropen=S.ropen===id?null:id;render(true)}
+  else if(act==='rtClose'){S.ropen=null;render(true)}
+  else if(act==='rtDone'){const t=today();await upd('items',id,{lastDone:t,prevDone:it.lastDone||'',prevNext:it.next||t,next:nextOn(it.cyc,addDay(t,1))})}
+  else if(act==='rtUndo'){await upd('items',id,{lastDone:it.prevDone||'',next:it.prevNext||today()})}
+  else if(act==='rtPause'){S.ropen=null;await upd('items',id,{paused:true})}
+  else if(act==='rtResume'){S.ropen=null;await upd('items',id,{paused:false,next:nextOn(it.cyc||{k:'day'},today())})}
+  else if(act==='rtSave'){const v=rteVal('rt-title');if(!v.text){note('루틴 내용을 적어 주세요.');return}const c={k:val('rt-k')||'biz',d:val('rt-d')||''};let nx=val('rt-next')||today();const oc=it.cyc||{};if((oc.k!==c.k||String(oc.d||'')!==String(c.d||''))&&nx===it.next)nx=nextOn(c,today());const project=val('rt-proj')==='__new'?'':val('rt-proj');S.ropen=null;await upd('items',id,{title:v.text,html:v.html,cyc:c,next:nx,project})}
   else if(act==='bpickNo'){S.bpick=null;render(true)}
   else if(act==='bpickOk'){const pos=val('bk-pri');S.bpick=null;S.open=null;await place('items',id,{place:'backlog'},pos)}
   else if(act==='del'){if(b.dataset.sure){S.open=null;await remove('items',id)}else{b.dataset.sure='1';b.textContent='한 번 더 누르면 삭제';}}
