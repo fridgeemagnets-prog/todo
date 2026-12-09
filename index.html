@@ -39,6 +39,15 @@ h3{font-size:17px;margin:0}
 #cap .r1{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
 #cap .r2{display:grid;grid-template-columns:104px minmax(0,1fr) minmax(0,1fr);gap:8px}
 #cap .r2 input{min-height:40px;padding:6px 12px;font-size:15px}
+.fbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.fbar button{min-height:0;height:30px;padding:0 12px;border-radius:15px;font-size:8.5pt;color:var(--mut)}
+.fbar button .n{font-variant-numeric:tabular-nums;margin-left:2px}
+.fbar button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500}
+.fbar button.on .n{background:rgba(255,255,255,.22);color:inherit}
+.spd{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.spd button{min-height:0;height:20px;padding:0 8px;border:0;border-radius:0;font-size:8pt;color:var(--mut);background:transparent}
+.spd button+button{border-left:1px solid var(--line)}
+.spd button.on{background:var(--ink);color:var(--bg);font-weight:500}
 .seg{display:flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;height:52px}
 .seg button{border:0;border-radius:0;min-height:0;height:100%;padding:0 12px;color:var(--mut)}
 .seg button.on{background:var(--ink);color:var(--bg);font-weight:500}
@@ -175,7 +184,7 @@ import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager
 let firebaseConfig={};
 try{({firebaseConfig}=await import('./config.js'))}catch(e){}
 {
-const S={ngOpen:new Set(),npItem:'',projects:[],items:[],logs:[],notes:[],capKind:'todo',nopen:null,npick:null,npProj:'',npDraft:null,bpick:null,tab:'inbox',open:null,pick:null,proj:null,pedit:false,loaded:{},pending:false,err:''};
+const S={ifil:'all',ngOpen:new Set(),npItem:'',projects:[],items:[],logs:[],notes:[],capKind:'todo',nopen:null,npick:null,npProj:'',npDraft:null,bpick:null,tab:'inbox',open:null,pick:null,proj:null,pedit:false,loaded:{},pending:false,err:''};
 let db=null;
 const $=s=>document.querySelector(s);
 const view=$('#view');
@@ -448,9 +457,16 @@ function vInbox(){
   const quick=S.items.filter(i=>i.mode==='즉시'&&i.doneAt&&ymd(new Date(i.doneAt))===t).length;
   let h='<div class="sum"><span><b>'+list.length+'</b>건 분류 대기</span><span><b>'+quick+'</b>건 오늘 2분 처리</span></div>';
   if(!list.length)return h+'<p class="empty">Inbox가 비었습니다. 위 입력창에 적으면 여기로 들어옵니다.</p>';
-  return h+list.map(({col,o:i},k)=>{
+  const grp=e=>e.col==='notes'?'note':e.o.speed==='즉시'?'now':e.o.speed==='시간'?'slow':'none';
+  const FL=[['all','전체'],['now','즉시'],['slow','시간 필요'],['none','미판단'],['note','지식']];
+  const cnt=f=>f==='all'?list.length:list.filter(e=>grp(e)===f).length;
+  h+='<div class="fbar" role="group" aria-label="Inbox 보기">'+FL.map(([f,l])=>'<button data-act="ifil" data-f="'+f+'" aria-pressed="'+(S.ifil===f)+'"'+(S.ifil===f?' class="on"':'')+'>'+l+' <span class="n">'+cnt(f)+'</span></button>').join('')+'</div>';
+  const shown=list.map((e,k)=>Object.assign({k},e)).filter(e=>S.ifil==='all'||grp(e)===S.ifil);
+  if(!shown.length)return h+'<p class="empty">해당하는 항목이 없습니다.</p>';
+  return h+shown.map(({col,o:i,k})=>{
     const isN=col==='notes';
-    const meta='<div class="meta"><span class="kb'+(isN?' nt':'')+'">'+(isN?'지식':'To-do')+'</span><span>등록 '+full(i.createdAt)+'</span><span>'+esc(i.device||'')+'</span>'+(i.from?'<span>'+esc(i.from)+'에게서</span>':'')+srcLink(i)+'</div>';
+    const spd=isN?'':'<span class="spd" role="group" aria-label="처리 시간">'+[['즉시','즉시'],['시간','시간 필요']].map(([v,l])=>'<button data-act="spd" data-v="'+v+'" data-id="'+esc(i.id)+'" aria-pressed="'+(i.speed===v)+'"'+(i.speed===v?' class="on"':'')+'>'+l+'</button>').join('')+'</span>';
+    const meta='<div class="meta"><span class="kb'+(isN?' nt':'')+'">'+(isN?'지식':'To-do')+'</span>'+spd+'<span>등록 '+full(i.createdAt)+'</span><span>'+esc(i.device||'')+'</span>'+(i.from?'<span>'+esc(i.from)+'에게서</span>':'')+srcLink(i)+'</div>';
     const head='<div class="rh">'+pbox(col,i.id,k+1)+'<div class="rt link" data-act="'+(isN?'nopen':'open')+'" data-id="'+esc(i.id)+'">'+rich(i,isN?'text':'title')+'</div></div>';
     if(isN)return '<div class="row nt">'+head+meta+'<div class="acts"><button class="pri" data-act="npick" data-id="'+esc(i.id)+'">프로젝트에 넣기</button><button data-act="toTodo" data-id="'+esc(i.id)+'">To-do로 바꾸기</button><button class="ghost" data-act="ndel" data-id="'+esc(i.id)+'">삭제</button></div>'+(S.npick===i.id?'<div class="ed"><label>프로젝트<select id="np-proj">'+projOpts(S.npProj)+'<option value="__new">+ 새 프로젝트 등록</option></select></label><label>Action (선택)<select id="np-item">'+actOptsFor(S.npProj,S.npItem||i.item||'')+'</select></label><div class="full newp" id="np-new" hidden><label>새 프로젝트 이름<input id="np-pname" placeholder="예: 상품등록 이관"></label><label>구분<select id="np-pgroup">'+(groupsOrder().length?groupsOrder():['현재 목표','다음 목표']).map(g=>'<option>'+esc(g)+'</option>').join('')+'</select></label><div class="acts"><button class="pri" data-act="npNewOk">프로젝트 만들기</button><button class="ghost" data-act="npNewNo">취소</button></div></div><div class="full newp" id="np-anew" hidden><label>새 Action 이름<input id="np-aname" placeholder="예: 상품등록 양식 정리"></label><p class="hint" id="np-awhere">'+anewWhere(S.npProj)+'</p><div class="acts"><button class="pri" data-act="npANewOk">Action 만들기</button><button class="ghost" data-act="npANewNo">취소</button></div></div><label>누구로부터<input id="np-from" value="'+esc(S.npDraft?S.npDraft.from:(i.from||''))+'"></label><label>프로젝트 안 우선순위<input type="number" inputmode="numeric" min="1" id="np-pri" placeholder="비우면 맨 뒤" value="'+esc(S.npDraft?S.npDraft.pri:'')+'"></label><div class="acts full"><button class="pri" data-act="npickOk" data-id="'+esc(i.id)+'">넣기</button><button class="ghost" data-act="npickNo">취소</button></div></div>':'')+(S.nopen===i.id?noteForm(i):'')+'</div>';
     return '<div class="row td">'+head+meta+'<div class="acts"><button class="pri" data-act="quick" data-id="'+esc(i.id)+'">2분 처리</button><button data-act="pick" data-id="'+esc(i.id)+'">단계 진행</button><button data-act="toBacklog" data-id="'+esc(i.id)+'">백로그</button><button data-act="toNote" data-id="'+esc(i.id)+'">지식으로 바꾸기</button><button class="ghost" data-act="del" data-id="'+esc(i.id)+'">삭제</button></div>'+(S.pick===i.id?pickRow(i):'')+(S.bpick===i.id&&S.open!==i.id?bpickRow(i):'')+(S.open===i.id?itemForm(i):'')+'</div>';
@@ -632,6 +648,8 @@ view.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const act=b.dataset.act,id=b.dataset.id;
   if(S.fdraft&&act!=='pNewOk'&&act!=='pNewNo')S.fdraft=null;
+  if(act==='ifil'){S.ifil=b.dataset.f;render(true);return}
+  if(act==='spd'){const it=S.items.find(x=>x.id===id);if(!it)return;await upd('items',id,{speed:it.speed===b.dataset.v?'':b.dataset.v});return}
   if(act==='ngrp'){const g=b.dataset.g;S.ngOpen.has(g)?S.ngOpen.delete(g):S.ngOpen.add(g);render(true);return}
   const it=id?S.items.find(i=>i.id===id):null;
   if(act==='quick'){await place('items',id,{place:'done',mode:'즉시',status:'완료',doneAt:new Date().toISOString()})}
