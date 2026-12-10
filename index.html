@@ -38,6 +38,7 @@ h3{font-size:17px;margin:0}
 #cap{display:grid;gap:8px}
 #cap .r1{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
 #cap .r2{display:grid;grid-template-columns:104px minmax(0,1fr) minmax(0,1fr);gap:8px}
+#cap .r2.m4{grid-template-columns:104px minmax(0,1fr) 200px minmax(0,1fr)}
 #cap .r2 input{min-height:40px;padding:6px 12px;font-size:15px}
 .fbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .fbar button{min-height:0;height:30px;padding:0 12px;border-radius:15px;font-size:8.5pt;color:var(--mut)}
@@ -107,6 +108,17 @@ button.pill{min-height:32px;border:0}
 .s-대기{background:var(--waitbg);color:var(--wait)}
 .s-완료{background:var(--okbg);color:var(--ok)}
 .late{color:var(--red);font-weight:500}
+:root{--mtbg:light-dark(#e7f6ec,#15301f);--mtln:light-dark(#b5e0c3,#2b5a3b);--mtink:light-dark(#1f6b3a,#a8e0bb)}
+.row.mt{background:var(--mtbg);border:1px solid var(--mtln);border-radius:12px;padding:10px 14px;margin:6px 0}
+.kb.mt{background:var(--mtln);color:var(--mtink)}
+.mbody{flex:1;min-width:0}
+.mtxt{white-space:pre-wrap;user-select:text;-webkit-user-select:text;cursor:text}
+.mtxt.clamp{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.rte.big{min-height:160px}
+.kids{color:var(--mtink);font-weight:500}
+.lnk{all:unset;cursor:pointer;color:var(--acc);font-size:8pt;text-decoration:underline;text-underline-offset:2px}
+.lnk:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row.flash{box-shadow:0 0 0 3px var(--acc)}
 .row.dim{opacity:.6}
 .box{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)}
 .ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding:12px;border-radius:12px;background:var(--soft)}
@@ -151,7 +163,7 @@ input.prio{width:48px;min-height:30px;height:30px}
 .st{min-height:36px}
 /* iPhone은 입력칸 글자가 16px보다 작으면 누를 때 화면이 확대되므로 터치 기기 입력칸만 16px 유지 */
 @media(pointer:coarse){input,select,textarea,.rte,#cap .r2 input{font-size:16px}.tb button{min-height:34px;height:34px}.tb .sw{width:34px}}
-@media(max-width:600px){nav#tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}nav#tabs button{padding:0 4px;min-height:40px}#cap .r1{grid-template-columns:auto minmax(0,1fr)}#cap .r1 #capBtn{grid-column:1/-1;min-height:44px}.seg button{padding:0 9px}h1{font-size:22px}nav#tabs button{padding:0 9px}.n{margin-left:4px}.two{grid-template-columns:minmax(0,1fr)}.tl li{grid-template-columns:46px minmax(0,1fr)}.tl li .k{grid-column:2}.tl li .x{grid-column:2}}
+@media(max-width:600px){nav#tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}nav#tabs button{padding:0 4px;min-height:40px}#cap .r1{grid-template-columns:auto minmax(0,1fr)}#cap .r1 #capBtn{grid-column:1/-1;min-height:44px}.seg button{padding:0 9px}#cap .r2.m4{grid-template-columns:104px minmax(0,1fr)}h1{font-size:22px}nav#tabs button{padding:0 9px}.n{margin-left:4px}.two{grid-template-columns:minmax(0,1fr)}.tl li{grid-template-columns:46px minmax(0,1fr)}.tl li .k{grid-column:2}.tl li .x{grid-column:2}}
 </style>
 </head>
 <body>
@@ -159,11 +171,11 @@ input.prio{width:48px;min-height:30px;height:30px}
 <div class="wrap">
 <h1>업무 관리</h1>
 <form id="cap" autocomplete="off" hidden>
-<div class="r1"><div class="seg" role="group" aria-label="종류"><button type="button" data-kind="todo" class="on">To-do</button><button type="button" data-kind="note">지식</button></div>
+<div class="r1"><div class="seg" role="group" aria-label="종류"><button type="button" data-kind="todo" class="on">To-do</button><button type="button" data-kind="note">지식</button><button type="button" data-kind="meet">회의</button></div>
 <div id="capIn" class="rte" contenteditable="true" role="textbox" aria-multiline="true" data-ph="떠오른 일을 바로 적고 Enter (줄바꿈은 Shift+Enter)" aria-label="새 항목 입력"></div>
 <button class="pri" id="capBtn">담기</button></div>
 <div id="capTb"></div>
-<div class="r2"><input id="capPri" type="number" inputmode="numeric" min="1" placeholder="우선순위" aria-label="우선순위 (비우면 맨 뒤)"><input id="capUrl" type="url" inputmode="url" placeholder="출처 URL (선택)" aria-label="출처 URL"><input id="capFrom" placeholder="누구로부터 (선택)" aria-label="누구로부터"></div>
+<div class="r2"><input id="capPri" type="number" inputmode="numeric" min="1" placeholder="우선순위" aria-label="우선순위 (비우면 맨 뒤)"><input id="capUrl" type="url" inputmode="url" placeholder="출처 URL (선택)" aria-label="출처 URL"><input id="capWhen" type="datetime-local" aria-label="회의 일시" style="display:none"><input id="capFrom" placeholder="누구로부터 (선택)" aria-label="누구로부터"></div>
 </form>
 <nav id="tabs" aria-label="보기" hidden>
 <button data-tab="inbox">Inbox<span class="n" id="n-inbox">0</span></button>
@@ -172,6 +184,7 @@ input.prio{width:48px;min-height:30px;height:30px}
 <button data-tab="backlog">백로그<span class="n" id="n-backlog">0</span></button>
 <button data-tab="projects">프로젝트</button>
 <button data-tab="notes">지식<span class="n" id="n-notes">0</span></button>
+<button data-tab="meets">회의<span class="n" id="n-meets">0</span></button>
 <button data-tab="done">완료<span class="n" id="n-done">0</span></button>
 </nav>
 </div>
@@ -186,7 +199,7 @@ import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager
 let firebaseConfig={};
 try{({firebaseConfig}=await import('./config.js'))}catch(e){}
 {
-const S={rpick:null,ropen:null,ifil:'all',ngOpen:new Set(),npItem:'',projects:[],items:[],logs:[],notes:[],capKind:'todo',nopen:null,npick:null,npProj:'',npDraft:null,bpick:null,tab:'inbox',open:null,pick:null,proj:null,pedit:false,loaded:{},pending:false,err:''};
+const S={meets:[],mopen:null,mfile:null,mexp:new Set(),msel:null,rpick:null,ropen:null,ifil:'all',ngOpen:new Set(),npItem:'',projects:[],items:[],logs:[],notes:[],capKind:'todo',nopen:null,npick:null,npProj:'',npDraft:null,bpick:null,tab:'inbox',open:null,pick:null,proj:null,pedit:false,loaded:{},pending:false,err:''};
 let db=null;
 const $=s=>document.querySelector(s);
 const view=$('#view');
@@ -335,17 +348,19 @@ document.addEventListener('paste',e=>{
   if(h)document.execCommand('insertHTML',false,clean(h));else document.execCommand('insertText',false,cd.getData('text/plain'));
 });
 const syncDraft=e=>{const t=e.target;if(!S.fdraft||!t.id||!(t.id in S.fdraft))return;S.fdraft[t.id]=t.isContentEditable?t.innerHTML:t.value};
+document.addEventListener('selectionchange',()=>{const sl=getSelection();if(!sl||sl.isCollapsed||!sl.rangeCount)return;const n=sl.anchorNode;const el=n&&(n.nodeType===1?n:n.parentElement);const mt=el&&el.closest('.mtxt');if(!mt)return;const tx=sl.toString().trim();if(tx)S.msel={id:mt.dataset.mid,text:tx,t:Date.now()}});
 document.addEventListener('input',syncDraft);document.addEventListener('change',syncDraft);
 document.addEventListener('input',e=>{const ed=e.target.closest&&e.target.closest('.rte');if(ed&&!(ed.innerText||'').trim()&&!ed.querySelector('li'))ed.innerHTML=''});
 const inList=()=>{const s=getSelection();const n=s.anchorNode;const el=n&&(n.nodeType===1?n:n.parentElement);return !!(el&&el.closest&&el.closest('li'))};
-const srcLink=i=>safeUrl(i.url)?'<a class="src" href="'+esc(safeUrl(i.url))+'" target="_blank" rel="noopener noreferrer">출처 ↗</a>':'';
+const srcLink=i=>(safeUrl(i.url)?'<a class="src" href="'+esc(safeUrl(i.url))+'" target="_blank" rel="noopener noreferrer">출처 ↗</a>':'')+mSrc(i);
+const mSrc=i=>{if(!i.src||!String(i.src).startsWith('meet:'))return '';const m=S.meets.find(x=>x.id===i.src.slice(5));return m?'<button type="button" class="lnk" data-act="goMeet" data-id="'+esc(m.id)+'">출처: '+esc(mWhen(m,true))+' 회의</button>':''};
 const scls=s=>'s-'+String(s||'').replace(/\s/g,'');
 try{S.tab=localStorage.getItem('wm-tab')||'inbox';S.capKind=localStorage.getItem('wm-kind')||'todo'}catch(e){}
 const iso=v=>v?new Date(v+'T09:00:00').toISOString():new Date().toISOString();
 const dOf=x=>x?ymd(new Date(x)):'';
 const reg=x=>x?'<span>등록 '+full(x)+'</span>':'';
 
-function note(t){S.err=t;render(true)}
+function note(t){S.err=t;S.errT=1;render(true)}
 async function upd(col,id,data){try{await db.collection(col).doc(id).update(data)}catch(e){note('저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요. ('+(e&&e.code||'error')+')')}}
 async function add(col,data){try{await db.collection(col).add(data)}catch(e){note('저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요. ('+(e&&e.code||'error')+')')}}
 async function del(col,id){try{await db.collection(col).doc(id).delete()}catch(e){note('지우지 못했습니다. ('+(e&&e.code||'error')+')')}}
@@ -356,6 +371,7 @@ function keyOf(col,o){
   if(col==='items'){if(o.place==='inbox')return 'inbox';if(o.place==='backlog')return 'backlog';if(o.place==='routine')return 'rtn';if(o.place==='active'&&o.status!=='완료')return 'act:'+(pOk(o.project)?o.project:'');return null}
   if(col==='notes')return o.place==='inbox'?'inbox':'note:'+(pOk(o.project)?o.project:'');
   if(col==='projects')return 'proj:'+(o.group||'');
+  if(col==='meets')return o.place==='inbox'?'inbox':null;
   return null;
 }
 const BIG=1e9;
@@ -367,7 +383,7 @@ function fallback(key){
 }
 function entriesOf(key){
   const out=[];
-  for(const c of ['items','notes','projects'])for(const o of S[c])if(keyOf(c,o)===key)out.push({col:c,o});
+  for(const c of ['items','notes','projects','meets'])for(const o of S[c]||[])if(keyOf(c,o)===key)out.push({col:c,o});
   const f=fallback(key);
   return out.sort((a,b)=>((a.o.pri||BIG)-(b.o.pri||BIG))||f(a,b));
 }
@@ -410,9 +426,9 @@ const pbox=(col,id,n)=>'<input class="prio" type="number" inputmode="numeric" mi
 const pri0Txt=i=>i.pri0?'<span class="pill">처음 우선순위 '+esc(i.pri0)+'</span>':'';
 
 function counts(){
-  const c={inbox:0,active:0,routine:0,backlog:0,done:0,notes:0};const td=today();
+  const c={inbox:0,active:0,routine:0,backlog:0,done:0,notes:0,meets:0};const td=today();
   for(const i of S.items){if(i.place==='inbox')c.inbox++;else if(i.place==='backlog')c.backlog++;else if(i.place==='active'&&i.status!=='완료')c.active++;else if(i.place==='routine'&&!i.paused&&(i.next||'')<=td)c.routine++;if(isDone(i)&&i.doneAt&&ymd(new Date(i.doneAt))===td)c.done++}
-  c.inbox+=S.notes.filter(n=>n.place==='inbox').length;c.notes=S.notes.filter(n=>n.place!=='inbox').length;
+  c.inbox+=S.notes.filter(n=>n.place==='inbox').length+S.meets.filter(m=>m.place==='inbox').length;c.meets=S.meets.filter(m=>m.place!=='inbox').length;c.notes=S.notes.filter(n=>n.place!=='inbox').length;
   for(const k in c)$('#n-'+k).textContent=c[k];
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===S.tab));
 }
@@ -473,6 +489,30 @@ function vRoutine(){
   return h;
 }
 
+const nowLocal=()=>{const d=new Date();return ymd(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+const mWhen=(m,short)=>{const w=m.when||'';if(!w)return md(dOf(m.createdAt));return short?md(w.slice(0,10)):w.slice(0,10)+' '+w.slice(11,16)};
+const mKids=m=>{const k='meet:'+m.id;const it=S.items.filter(i=>i.src===k),nt=S.notes.filter(n=>n.src===k);const dn=it.filter(isDone).length;return (it.length?'To-do '+it.length+(dn?' (완료 '+dn+')':''):'')+(it.length&&nt.length?' · ':'')+(nt.length?'지식 '+nt.length:'')};
+function meetForm(m){
+  return '<div class="ed"><div class="full fld">회의 메모'+toolbar('me-text')+'<div id="me-text" class="rte mtxt big" data-mid="'+esc(m.id)+'" contenteditable="true" role="textbox" aria-multiline="true">'+rich(m,'text')+'</div></div><label>회의 일시<input type="datetime-local" id="me-when" value="'+esc(m.when||'')+'"></label><label>참석자<input id="me-who" value="'+esc(m.who||'')+'" placeholder="예: 대표님, 상무님"></label><label>프로젝트'+pSel('me-proj',m.project)+'</label>'+pBox('me-proj')+'<div class="acts full"><button class="pri" data-act="msave" data-id="'+esc(m.id)+'">저장</button><button class="ghost" data-act="mdel" data-id="'+esc(m.id)+'">삭제</button><button class="ghost" data-act="mclose">닫기</button></div></div>';
+}
+function meetRow(m,num,inInbox){
+  const kids=mKids(m);
+  const meta='<div class="meta"><span class="kb mt">회의</span><span>'+esc(mWhen(m))+'</span>'+(m.who?'<span>참석: '+esc(m.who)+'</span>':'')+(!inInbox&&m.project&&pOk(m.project)?'<span>'+esc(pname(m.project))+'</span>':'')+(kids?'<span class="kids">'+esc(kids)+'</span>':'')+(inInbox?'<span>등록 '+full(m.createdAt)+'</span><span>'+esc(m.device||'')+'</span>':'')+srcLink(m)+'</div>';
+  const long=(m.text||'').length>220||(m.text||'').split('\n').length>6;const exp=inInbox||S.mexp.has(m.id);
+  const body=S.mopen===m.id?'':'<div class="rt mtxt'+(exp?'':' clamp')+'" data-mid="'+esc(m.id)+'">'+rich(m,'text')+'</div>'+(!inInbox&&long?'<button type="button" class="lnk" data-act="mexp" data-id="'+esc(m.id)+'">'+(exp?'접기':'전체 보기')+'</button>':'');
+  const head='<div class="rh">'+(num?pbox('meets',m.id,num):'')+'<div class="mbody">'+body+'</div></div>';
+  const acts='<div class="acts">'+(inInbox?'<button class="pri" data-act="mfile" data-id="'+esc(m.id)+'">정리 완료</button>':'')+'<button data-act="mToTodo" data-id="'+esc(m.id)+'">선택한 부분 To-do로</button><button data-act="mToNote" data-id="'+esc(m.id)+'">선택한 부분 지식으로</button><button data-act="mopen" data-id="'+esc(m.id)+'">'+(S.mopen===m.id?'수정 닫기':'메모 수정')+'</button>'+(inInbox?'<button class="ghost" data-act="mdel" data-id="'+esc(m.id)+'">삭제</button>':'')+'</div>';
+  const file=S.mfile===m.id?'<div class="ed"><label>프로젝트'+pSel('mf-proj',m.project)+'</label>'+pBox('mf-proj')+'<div class="acts full"><button class="pri" data-act="mfileOk" data-id="'+esc(m.id)+'">회의 목록으로</button><button class="ghost" data-act="mfileNo">취소</button></div></div>':'';
+  return '<div class="row mt" id="m-'+esc(m.id)+'">'+head+meta+acts+file+(S.mopen===m.id?meetForm(m):'')+'</div>';
+}
+const mSort=(a,b)=>((b.when||b.createdAt||'')).localeCompare(a.when||a.createdAt||'');
+function vMeets(){
+  const list=S.meets.filter(m=>m.place!=='inbox').sort(mSort);
+  let h='<div class="sum"><span><b>'+list.length+'</b>건 회의 기록</span></div>';
+  if(!list.length)return h+'<p class="empty">정리된 회의가 없습니다. 위 입력창에서 \'회의\'를 골라 메모를 적고, Inbox에서 \'정리 완료\'를 누르면 여기로 들어옵니다.</p>';
+  return h+list.map(m=>meetRow(m,0,false)).join('');
+}
+
 function bpickRow(i){
   return '<div class="ed"><label>백로그 우선순위<input type="number" inputmode="numeric" min="1" id="bk-pri" placeholder="비우면 맨 뒤"></label><div class="acts full"><button class="pri" data-act="bpickOk" data-id="'+esc(i.id)+'">백로그로 보내기</button><button class="ghost" data-act="bpickNo">취소</button></div></div>';
 }
@@ -497,13 +537,14 @@ function vInbox(){
   const quick=S.items.filter(i=>i.mode==='즉시'&&i.doneAt&&ymd(new Date(i.doneAt))===t).length;
   let h='<div class="sum"><span><b>'+list.length+'</b>건 분류 대기</span><span><b>'+quick+'</b>건 오늘 2분 처리</span></div>';
   if(!list.length)return h+'<p class="empty">Inbox가 비었습니다. 위 입력창에 적으면 여기로 들어옵니다.</p>';
-  const grp=e=>e.col==='notes'?'note':e.o.speed==='즉시'?'now':e.o.speed==='시간'?'slow':'none';
-  const FL=[['all','전체'],['now','즉시'],['slow','시간 필요'],['none','미판단'],['note','지식']];
+  const grp=e=>e.col==='meets'?'meet':e.col==='notes'?'note':e.o.speed==='즉시'?'now':e.o.speed==='시간'?'slow':'none';
+  const FL=[['all','전체'],['now','즉시'],['slow','시간 필요'],['none','미판단'],['note','지식'],['meet','회의']];
   const cnt=f=>f==='all'?list.length:list.filter(e=>grp(e)===f).length;
   h+='<div class="fbar" role="group" aria-label="Inbox 보기">'+FL.map(([f,l])=>'<button data-act="ifil" data-f="'+f+'" aria-pressed="'+(S.ifil===f)+'"'+(S.ifil===f?' class="on"':'')+'>'+l+' <span class="n">'+cnt(f)+'</span></button>').join('')+'</div>';
   const shown=list.map((e,k)=>Object.assign({k},e)).filter(e=>S.ifil==='all'||grp(e)===S.ifil);
   if(!shown.length)return h+'<p class="empty">해당하는 항목이 없습니다.</p>';
   return h+shown.map(({col,o:i,k})=>{
+    if(col==='meets')return meetRow(i,k+1,true);
     const isN=col==='notes';
     const spd=isN?'':'<span class="spd" role="group" aria-label="처리 시간">'+[['즉시','즉시'],['시간','시간 필요']].map(([v,l])=>'<button data-act="spd" data-v="'+v+'" data-id="'+esc(i.id)+'" aria-pressed="'+(i.speed===v)+'"'+(i.speed===v?' class="on"':'')+'>'+l+'</button>').join('')+'</span>';
     const meta='<div class="meta"><span class="kb'+(isN?' nt':'')+'">'+(isN?'지식':'To-do')+'</span>'+spd+'<span>등록 '+full(i.createdAt)+'</span><span>'+esc(i.device||'')+'</span>'+(i.from?'<span>'+esc(i.from)+'에게서</span>':'')+srcLink(i)+'</div>';
@@ -608,6 +649,8 @@ function vProject(p){
   h+='<h2>Action</h2>'+(acts.length?acts.map((i,k)=>actionRow(i,false,k<live.length?k+1:0)).join(''):'<p class="empty">연결된 Action이 없습니다.</p>');
   const rts=entriesOf('rtn').map((e,k)=>({o:e.o,k:k+1})).filter(e=>e.o.project===p.id);const td0=today();
   h+='<h2>루틴</h2>'+(rts.length?rts.map(e=>rtRow(e.o,0,rtStage(e.o,td0))).join(''):'<p class="empty">연결된 루틴이 없습니다.</p>');
+  const pm=S.meets.filter(m=>m.place!=='inbox'&&m.project===p.id).sort(mSort);
+  h+='<h2>회의</h2>'+(pm.length?pm.map(m=>meetRow(m,0,false)).join(''):'<p class="empty">연결된 회의가 없습니다.</p>');
   h+='<h2>진행 이력</h2>'+logList(logs)+logForm('p:'+p.id);
   return h;
 }
@@ -619,7 +662,7 @@ function render(force){
   S.pending=false;
   let h=S.err?'<div class="note">'+esc(S.err)+'</div>':'';
   
-  const v={inbox:vInbox,active:vActive,routine:vRoutine,backlog:vBacklog,projects:vProjects,done:vDone,notes:vNotes}[S.tab]||vInbox;
+  const v={meets:vMeets,inbox:vInbox,active:vActive,routine:vRoutine,backlog:vBacklog,projects:vProjects,done:vDone,notes:vNotes}[S.tab]||vInbox;
   view.innerHTML=h+v();
   if(S.fdraft){let hit=0;for(const [k,val] of Object.entries(S.fdraft)){const el=document.getElementById(k);if(!el)continue;hit++;if(el.isContentEditable)el.innerHTML=val;else{el.value=val;if(el.dataset.pnew)el.dataset.prev=val}}if(!hit)S.fdraft=null;else if(S.fdraft['rt-k']){const k=S.fdraft['rt-k'],dl=document.getElementById('rt-dl'),ds=document.getElementById('rt-d');if(ds)ds.innerHTML=rtDOpts(k,S.fdraft['rt-d']);if(dl)dl.style.display=(k==='week'||k==='month')?'':'none'}}
 }
@@ -663,12 +706,14 @@ $('#cap').addEventListener('submit',async e=>{
   if(!t&&url)t='(제목 없음)';
   if(!t){inp.focus();return}
   if(!db){note('로그인 후에 담을 수 있습니다.');return}
-  inp.innerHTML='';ui.value='';fi.value='';pi.value='';inp.focus();$('#capTb').querySelectorAll('.sws').forEach(x=>x.hidden=true);
+  const when=$('#capWhen').value;
+  inp.innerHTML='';ui.value='';fi.value='';pi.value='';$('#capWhen').value=nowLocal();inp.focus();$('#capTb').querySelectorAll('.sws').forEach(x=>x.hidden=true);
+  if(S.capKind==='meet'){await addAt('meets',{text:t,html,url,who:from,when:when||nowLocal(),project:'',place:'inbox',device,createdAt:new Date().toISOString()},pos);return}
   if(S.capKind==='note'){await addAt('notes',{text:t,html,url,from,project:'',item:'',place:'inbox',device,createdAt:new Date().toISOString()},pos);return}
   await addAt('items',{title:t,html,place:'inbox',mode:'',status:'시작 전',project:'',due:'',repeat:'',rr:'',collab:'',share:'',basis:'',url,from,device,createdAt:new Date().toISOString()},pos);
 });
 
-function setKind(k){S.capKind=k;document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.kind===k));$('#capIn').dataset.ph=k==='note'?'알아 둘 내용을 적고 Enter (줄바꿈은 Shift+Enter)':'떠오른 일을 바로 적고 Enter (줄바꿈은 Shift+Enter)';try{localStorage.setItem('wm-kind',k)}catch(e){}}
+function setKind(k){S.capKind=k;const cw=$('#capWhen'),cf=$('#capFrom');if(cw){cw.parentElement.classList.toggle('m4',k==='meet');cw.style.display=k==='meet'?'':'none';if(k==='meet'&&!cw.value)cw.value=nowLocal()}if(cf){cf.placeholder=k==='meet'?'참석자 (선택)':'누구로부터 (선택)';cf.setAttribute('aria-label',k==='meet'?'참석자':'누구로부터')}document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.kind===k));$('#capIn').dataset.ph=k==='meet'?'회의 메모를 적고 Enter (줄바꿈은 Shift+Enter)':k==='note'?'알아 둘 내용을 적고 Enter (줄바꿈은 Shift+Enter)':'떠오른 일을 바로 적고 Enter (줄바꿈은 Shift+Enter)';try{localStorage.setItem('wm-kind',k)}catch(e){}}
 setKind(S.capKind);
 $('#capTb').innerHTML=toolbar('capIn');
 $('#capIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229&&!inList()){e.preventDefault();$('#cap').requestSubmit()}});
@@ -679,7 +724,7 @@ view.addEventListener('keydown',e=>{
 $('.seg').addEventListener('click',e=>{const b=e.target.closest('button[data-kind]');if(b){setKind(b.dataset.kind);$('#capIn').focus()}});
 $('#tabs').addEventListener('click',e=>{
   const b=e.target.closest('button[data-tab]');if(!b)return;
-  S.tab=b.dataset.tab;S.open=null;S.pick=null;S.rpick=null;S.ropen=null;S.bpick=null;S.nopen=null;S.npick=null;if(S.tab==='projects'){S.proj=null;S.pedit=false}
+  S.tab=b.dataset.tab;S.mopen=null;S.mfile=null;S.open=null;S.pick=null;S.rpick=null;S.ropen=null;S.bpick=null;S.nopen=null;S.npick=null;if(S.tab==='projects'){S.proj=null;S.pedit=false}
   try{localStorage.setItem('wm-tab',S.tab)}catch(e){}
   S.err='';render(true);window.scrollTo(0,0);
 });
@@ -691,6 +736,7 @@ view.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const act=b.dataset.act,id=b.dataset.id;
   if(S.fdraft&&act!=='pNewOk'&&act!=='pNewNo')S.fdraft=null;
+  if(S.errT){S.err='';S.errT=0}
   if(act==='ifil'){S.ifil=b.dataset.f;render(true);return}
   if(act==='spd'){const it=S.items.find(x=>x.id===id);if(!it)return;await upd('items',id,{speed:it.speed===b.dataset.v?'':b.dataset.v});return}
   if(act==='ngrp'){const g=b.dataset.g;S.ngOpen.has(g)?S.ngOpen.delete(g):S.ngOpen.add(g);render(true);return}
@@ -700,6 +746,19 @@ view.addEventListener('click',async e=>{
   else if(act==='pickNo'){S.pick=null;render(true)}
   else if(act==='pickOk'){const project=val('pk-proj'),due=val('pk-due'),pos=val('pk-pri');S.pick=null;await place('items',id,{place:'active',mode:'단계',status:it&&it.status&&it.status!=='완료'?it.status:'시작 전',project,due},pos)}
   else if(act==='toBacklog'){S.bpick=S.bpick===id?null:id;render(true)}
+  else if(act==='mopen'){S.mopen=S.mopen===id?null:id;S.mfile=null;render(true)}
+  else if(act==='mclose'){S.mopen=null;render(true)}
+  else if(act==='mexp'){S.mexp.has(id)?S.mexp.delete(id):S.mexp.add(id);render(true)}
+  else if(act==='mfile'){S.mfile=S.mfile===id?null:id;S.mopen=null;render(true)}
+  else if(act==='mfileNo'){S.mfile=null;render(true)}
+  else if(act==='mfileOk'){const pj=val('mf-proj');S.mfile=null;await place('meets',id,{place:'filed',project:pj==='__new'?'':pj})}
+  else if(act==='mdel'){if(b.dataset.sure){S.mopen=null;await remove('meets',id)}else{b.dataset.sure='1';b.textContent='한 번 더 누르면 삭제'}}
+  else if(act==='msave'){const v=rteVal('me-text');if(!v.text){note('회의 메모를 적어 주세요.');return}const pj=val('me-proj');S.mopen=null;await upd('meets',id,{text:v.text,html:v.html,when:val('me-when'),who:val('me-who'),project:pj==='__new'?'':pj})}
+  else if(act==='mToTodo'||act==='mToNote'){const m=S.meets.find(x=>x.id===id);const sl=S.msel;if(!m||!sl||sl.id!==id||!sl.text||Date.now()-sl.t>120000){note('회의 메모에서 보낼 부분을 드래그해 선택한 뒤 눌러 주세요.');return}
+    S.msel=null;try{getSelection().removeAllRanges()}catch(e){}const base={url:'',from:'',project:pOk(m.project)?m.project:'',src:'meet:'+id,device,createdAt:new Date().toISOString()};
+    if(act==='mToTodo')await addAt('items',Object.assign({title:sl.text,html:'',place:'inbox',mode:'',status:'시작 전',due:'',repeat:'',rr:'',collab:'',share:'',basis:''},base),'');
+    else await addAt('notes',Object.assign({text:sl.text,html:'',item:'',place:'inbox'},base),'')}
+  else if(act==='goMeet'){const m=S.meets.find(x=>x.id===id);if(!m)return;S.tab=m.place==='inbox'?'inbox':'meets';if(S.tab==='inbox')S.ifil='all';S.open=null;S.nopen=null;S.mopen=null;render(true);const el=document.getElementById('m-'+id);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}}
   else if(act==='rtPick'){S.rpick=S.rpick===id?null:id;S.pick=null;S.bpick=null;S.open=null;render(true)}
   else if(act==='rtNo'){S.rpick=null;render(true)}
   else if(act==='rtOk'){const c={k:val('rt-k')||'biz',d:val('rt-d')||''};const start=val('rt-start')||today();const project=val('rt-proj')==='__new'?'':val('rt-proj');const pos=val('rt-pri');S.rpick=null;await place('items',id,{place:'routine',mode:'루틴',status:'시작 전',cyc:c,next:nextOn(c,start),lastDone:'',paused:false,project},pos)}
@@ -757,19 +816,19 @@ view.addEventListener('click',async e=>{
 });
 
 let unsubs=[],curUid=null,snapT=null;
-const SNAP=['projects','items','logs','notes'];
-function saveSnap(){if(!curUid||Object.keys(S.loaded).length<4)return;clearTimeout(snapT);snapT=setTimeout(()=>{try{const o={};SNAP.forEach(k=>o[k]=S[k]);localStorage.setItem('wm.snap.'+curUid,JSON.stringify(o))}catch(e){}},400)}
-function loadSnap(uid){try{const o=JSON.parse(localStorage.getItem('wm.snap.'+uid)||'null');if(!o||!SNAP.every(k=>Array.isArray(o[k])))return false;SNAP.forEach(k=>S[k]=o[k]);return true}catch(e){return false}}
+const SNAP=['projects','items','logs','notes','meets'];
+function saveSnap(){if(!curUid||Object.keys(S.loaded).length<SNAP.length)return;clearTimeout(snapT);snapT=setTimeout(()=>{try{const o={};SNAP.forEach(k=>o[k]=S[k]);localStorage.setItem('wm.snap.'+curUid,JSON.stringify(o))}catch(e){}},400)}
+function loadSnap(uid){try{const o=JSON.parse(localStorage.getItem('wm.snap.'+uid)||'null');if(!o||!SNAP.slice(0,4).every(k=>Array.isArray(o[k])))return false;SNAP.forEach(k=>S[k]=Array.isArray(o[k])?o[k]:[]);return true}catch(e){return false}}
 function clearSnap(){try{const u=localStorage.getItem('wm.uid');if(u)localStorage.removeItem('wm.snap.'+u);localStorage.removeItem('wm.uid')}catch(e){}}
 function subscribeAll(){
   S.loaded={};S.err='';
-  const timer=setTimeout(()=>{if(Object.keys(S.loaded).length<4){S.err='데이터를 아직 불러오지 못했습니다. 연결 상태를 확인해 주세요.';render(true)}},10000);
-  const sub=(col,key,sort)=>db.collection(col).onSnapshot(s=>{S[key]=s.docs.map(d=>Object.assign({id:d.id},d.data()));if(sort)S[key].sort(sort);S.loaded[col]=1;if(Object.keys(S.loaded).length===4){clearTimeout(timer);if(S.err.startsWith('데이터를'))S.err=''}saveSnap();render()},err=>{clearTimeout(timer);S.err='데이터 연결이 끊겼습니다. 페이지를 다시 열어 주세요. ('+(err&&err.code||'error')+')';render(true)});
-  unsubs=[sub('projects','projects',(a,b)=>(a.order||0)-(b.order||0)),sub('items','items'),sub('logs','logs'),sub('notes','notes')];
+  const timer=setTimeout(()=>{if(Object.keys(S.loaded).length<SNAP.length){S.err='데이터를 아직 불러오지 못했습니다. 연결 상태를 확인해 주세요.';render(true)}},10000);
+  const sub=(col,key,sort)=>db.collection(col).onSnapshot(s=>{S[key]=s.docs.map(d=>Object.assign({id:d.id},d.data()));if(sort)S[key].sort(sort);S.loaded[col]=1;if(Object.keys(S.loaded).length===SNAP.length){clearTimeout(timer);if(S.err.startsWith('데이터를'))S.err=''}saveSnap();render()},err=>{clearTimeout(timer);S.err='데이터 연결이 끊겼습니다. 페이지를 다시 열어 주세요. ('+(err&&err.code||'error')+')';render(true)});
+  unsubs=[sub('projects','projects',(a,b)=>(a.order||0)-(b.order||0)),sub('items','items'),sub('logs','logs'),sub('notes','notes'),sub('meets','meets')];
 }
 function showApp(){$('#cap').hidden=false;$('#tabs').hidden=false;$('#foot').hidden=!!window.__TEST_DB;S.ready=true;render(true)}
 function showLogin(msg){
-  $('#cap').hidden=true;$('#tabs').hidden=true;$('#foot').hidden=true;S.projects=[];S.items=[];S.logs=[];S.notes=[];
+  $('#cap').hidden=true;$('#tabs').hidden=true;$('#foot').hidden=true;S.projects=[];S.items=[];S.logs=[];S.notes=[];S.meets=[];
   view.innerHTML='<form id="login" class="box" style="max-width:420px;margin:28px auto;display:grid;gap:12px"><h2 style="margin:0">로그인</h2><label class="lab" for="lg-email">이메일</label><input id="lg-email" type="email" autocomplete="username" required><label class="lab" for="lg-pw">비밀번호</label><input id="lg-pw" type="password" autocomplete="current-password" required>'+(msg?'<p class="note" style="margin:0">'+esc(msg)+'</p>':'')+'<button class="pri" type="submit">로그인</button><p class="empty" style="margin:0;font-size:14px">한 번 로그인하면 이 기기에서는 로그아웃할 때까지 유지됩니다.</p></form>';
 }
 const wrap=(fs,uid)=>({collection:c=>{const ref=collection(fs,'users',uid,c);return{
