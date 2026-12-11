@@ -72,20 +72,31 @@ html.sheetOn,html.sheetOn body{overflow:hidden;overscroll-behavior:none}
 #moreBtn{display:block}
 #tabs{flex-wrap:wrap}
 header nav#tabs{display:block;overflow:visible;margin-top:12px}
-#tabs .flow{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1.15fr) 18px minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr);align-items:center;max-width:760px}
-#tabs .fc{position:relative;display:grid;gap:6px;min-width:0}
-#tabs .fc.fpair::before,#tabs .fc.fpair::after{content:'';position:absolute;top:22%;bottom:22%;width:7px;border:1.5px solid var(--line);pointer-events:none}
-#tabs .fc.fpair::before{left:-9px;border-right:0;border-radius:7px 0 0 7px}
-#tabs .fc.fpair::after{right:-9px;border-left:0;border-radius:0 7px 7px 0}
-#tabs .fa{justify-self:center;width:8px;height:8px;border-top:2px solid var(--mut);border-right:2px solid var(--mut);transform:rotate(45deg);opacity:.55;margin-left:-3px}
-#tabs .flow button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--mut);font-weight:500;transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s}
+#tabs .flow{--ln:light-dark(#cfc8b8,#4a443a);display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1.15fr) 18px minmax(0,1fr) 34px minmax(0,1fr) 18px minmax(0,1.05fr);grid-template-rows:auto auto;grid-template-areas:"in sp q k k mg p a3 h" "in sp s a2 d mg p a3 h";row-gap:6px;align-items:center;max-width:820px}
+#tabs .fin{grid-area:in}#tabs .fsp{grid-area:sp}#tabs .fq{grid-area:q}#tabs .fk{grid-area:k}#tabs .fs{grid-area:s}#tabs .fa2{grid-area:a2}#tabs .fd{grid-area:d}#tabs .fmg{grid-area:mg}#tabs .fp{grid-area:p}#tabs .fa3{grid-area:a3}#tabs .fh{grid-area:h}
+#tabs .fx{min-width:0;display:grid;gap:6px}#tabs .fp{grid-row:1/3;align-self:stretch;align-content:stretch}
+#tabs .fj{position:relative;align-self:stretch;min-height:40px}
+#tabs .fj i{position:absolute;top:50%;width:7px;height:7px;margin-top:-4px;border-top:2px solid var(--ln);border-right:2px solid var(--ln);transform:rotate(45deg)}
+#tabs .fa2 i,#tabs .fa3 i{left:50%;margin-left:-6px}
+#tabs .fsp i{left:0}
+#tabs .fsp::before{content:'';position:absolute;left:9px;right:0;top:calc(25% - 1px);bottom:calc(25% - 1px);border:1.5px solid var(--ln);border-right:0;border-radius:8px 0 0 8px}
+#tabs .fmg i{left:50%;margin-left:-5px}
+#tabs .fmg::before,#tabs .fmg::after{content:'';position:absolute;top:calc(25% - 1px);bottom:calc(25% - 1px);width:calc(50% - 7px);border:1.5px solid var(--ln)}
+#tabs .fmg::before{left:0;border-left:0;border-radius:0 8px 8px 0}
+#tabs .fmg::after{right:0;border-right:0;border-radius:8px 0 0 8px}
+#tabs .fk{grid-area:k;position:relative;align-self:stretch}
+#tabs .fk::before{content:'';position:absolute;left:0;right:0;top:50%;border-top:1.5px dashed var(--ln)}
+#tabs .fin,#tabs .fh{grid-row:1/3}
+#tabs .flow button{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--mut);font-weight:500;transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s}
+#tabs .fp button{height:100%}
 #tabs .flow button:hover{background:var(--soft);color:var(--ink)}
 #tabs .flow button.on{background:var(--pri);border-color:var(--pri);color:var(--priink);font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 #tabs .flow button.on .n{background:rgba(255,255,255,.65);color:var(--priink)}
 #tabs .flow .n{margin-left:0}
 #tabs .fl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){#tabs .flow{grid-template-columns:minmax(0,1fr) 15px minmax(0,1.2fr) 11px minmax(0,1fr) 24px minmax(0,.95fr) 11px minmax(0,1.1fr);row-gap:5px}#tabs .flow button{flex-direction:column;gap:1px;min-height:46px;padding:4px 2px;line-height:1.15}#tabs .flow .fl{font-size:12px}#tabs .flow .n{font-size:10px;min-width:0;padding:0 5px;line-height:15px}#tabs .fp{gap:5px}#tabs .fj i{width:6px;height:6px}#tabs .fsp::before{left:7px}#tabs .fmg::before,#tabs .fmg::after{width:calc(50% - 5px)}}
 #tabs .fsub{display:flex;flex-wrap:wrap;gap:2px;margin-top:8px}
-@media(max-width:600px){#tabs .flow{grid-template-columns:minmax(0,1fr) 12px minmax(0,1.15fr) 12px minmax(0,1fr) 12px minmax(0,.9fr) 12px minmax(0,1.05fr)}#tabs .flow button{flex-direction:column;gap:1px;min-height:46px;padding:4px 2px;line-height:1.15}#tabs .flow .fl{font-size:12px}#tabs .flow .n{font-size:10px;min-width:0;padding:0 5px;line-height:15px}#tabs .fc{gap:5px}#tabs .fc.fpair::before{left:-7px;width:5px}#tabs .fc.fpair::after{right:-7px;width:5px}#tabs .fa{width:6px;height:6px}}#tabs:not(.open) button.mt:not(.on){display:none}.vbr{display:none;flex-basis:100%;height:0}#tabs.open .vbr{display:block}
+#tabs:not(.open) button.mt:not(.on){display:none}.vbr{display:none;flex-basis:100%;height:0}#tabs.open .vbr{display:block}
 .mode{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}.mode[hidden]{display:none}
 .mode button{border:0;border-radius:0;min-height:34px;padding:0 12px;background:var(--bg);color:var(--mut);display:flex;align-items:center;gap:5px;transition:background-color .2s,color .2s}
 .mode button.on{background:var(--ink);color:var(--bg);font-weight:500}.mode .n{margin-left:0}
@@ -292,15 +303,17 @@ html.dtlOn,html.dtlOn body{overflow:hidden;overscroll-behavior:none}
 
 <nav id="tabs" aria-label="흐름" hidden>
 <div class="flow">
-<div class="fc"><button data-tab="inbox"><span class="fl">Inbox</span><span class="n" id="n-inbox">0</span></button></div>
-<span class="fa" aria-hidden="true"></span>
-<div class="fc fpair"><button data-tab="quick"><span class="fl">즉시진행</span><span class="n" id="n-quick">0</span></button><button data-tab="staged"><span class="fl">단계진행</span><span class="n" id="n-staged">0</span></button></div>
-<span class="fa" aria-hidden="true"></span>
-<div class="fc"><button data-tab="doing"><span class="fl">진행중</span><span class="n" id="n-doing">0</span></button></div>
-<span class="fa" aria-hidden="true"></span>
-<div class="fc fpair"><button data-tab="done"><span class="fl">완료</span><span class="n" id="n-done">0</span></button><button data-tab="hold"><span class="fl">보류</span><span class="n" id="n-hold">0</span></button></div>
-<span class="fa" aria-hidden="true"></span>
-<div class="fc"><button data-tab="hist"><span class="fl">히스토리</span><span class="n" id="n-hist">0</span></button></div>
+<div class="fx fin"><button data-tab="inbox"><span class="fl">Inbox</span><span class="n" id="n-inbox">0</span></button></div>
+<span class="fj fsp" aria-hidden="true"><i></i></span>
+<div class="fx fq"><button data-tab="quick"><span class="fl">즉시진행</span><span class="n" id="n-quick">0</span></button></div>
+<span class="fk" aria-hidden="true"></span>
+<div class="fx fs"><button data-tab="staged"><span class="fl">단계진행</span><span class="n" id="n-staged">0</span></button></div>
+<span class="fj fa2" aria-hidden="true"><i></i></span>
+<div class="fx fd"><button data-tab="doing"><span class="fl">진행중</span><span class="n" id="n-doing">0</span></button></div>
+<span class="fj fmg" aria-hidden="true"><i></i></span>
+<div class="fx fp"><button data-tab="done"><span class="fl">완료</span><span class="n" id="n-done">0</span></button><button data-tab="hold"><span class="fl">보류</span><span class="n" id="n-hold">0</span></button></div>
+<span class="fj fa3" aria-hidden="true"><i></i></span>
+<div class="fx fh"><button data-tab="hist"><span class="fl">히스토리</span><span class="n" id="n-hist">0</span></button></div>
 </div>
 <div class="fsub">
 <button data-tab="backlog">백로그<span class="n" id="n-backlog">0</span></button>
@@ -828,7 +841,7 @@ function vActive(){
 function itSort(a,b){return (a.due||'9').localeCompare(b.due||'9')||String(a.createdAt||'').localeCompare(String(b.createdAt||''))}
 function fBtns(i,defs){return '<div class="acts">'+defs.map(([a,v,l,c])=>'<button'+(c?' class="'+c+'"':'')+' data-act="'+a+'" data-v="'+v+'" data-id="'+esc(i.id)+'">'+l+'</button>').join('')+'</div>'}
 const FDEF={
-  quick:[['st','진행 중','진행중으로'],['st','완료','완료']],
+  quick:[['st','완료','완료'],['st','대기','보류']],
   staged:[['st','진행 중','진행중으로'],['toBacklog','','백로그']],
   doing:[['st','완료','완료'],['st','대기','보류']],
   done:[['hist','1','히스토리로'],['st','진행 중','되돌리기']],
@@ -861,7 +874,9 @@ function vStaged(){
 function vDoing(){
   const list=flowList('doing').sort(itSort);const week=plus(7);
   const soon=list.filter(i=>i.due&&i.due<=week).length;
-  return '<div class="sum"><span><b>'+list.length+'</b>건 진행중</span><span><b>'+soon+'</b>건 마감 지남·7일 안 마감</span></div>'+trkSecs(list,i=>actionRow(i,true,0,fBtns(i,FDEF.doing)));
+  let h='<div class="sum"><span><b>'+list.length+'</b>건 진행중</span><span><b>'+soon+'</b>건 마감 지남·7일 안 마감</span></div>';
+  if(!list.length)return h+'<p class="empty">진행중인 단계 일이 없습니다. 단계진행 카드에서 \'진행중으로\'를 누르면 여기로 들어옵니다.</p>';
+  return h+list.map(i=>actionRow(i,true,0,fBtns(i,FDEF.doing))).join('');
 }
 function vHold(){
   const list=flowList('hold').sort(itSort);
