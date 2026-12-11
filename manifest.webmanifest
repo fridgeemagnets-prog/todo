@@ -1,6 +1,6 @@
 {
- "name": "업무 관리",
- "short_name": "업무 관리",
+ "name": "Action_Item",
+ "short_name": "Action_Item",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
