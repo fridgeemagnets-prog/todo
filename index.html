@@ -139,6 +139,8 @@ main{padding-bottom:80px}
 .row.td .ed,.row.nt .ed{background:var(--bg)}
 .rt{font-size:16px;word-break:keep-all;overflow-wrap:anywhere;white-space:pre-wrap}
 .rh{display:flex;gap:10px;align-items:flex-start}
+.pcol{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px}
+.age{font-size:11px;line-height:1.2;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
 .rh .rt,.rh h3{flex:1;padding-top:6px}
 input.prio{width:56px;min-height:36px;height:36px;padding:0 4px;text-align:center;font-weight:700;font-size:15px;border-radius:8px;flex:none}
 .rt.link{cursor:pointer}
@@ -588,6 +590,8 @@ async function remove(col,id){
 }
 async function normalize(key){await Promise.all(entriesOf(key).map((e,i)=>e.o.pri!==i+1?upd(e.col,e.o.id,{pri:i+1}):null))}
 const pbox=(col,id,n)=>'<input class="prio" type="number" inputmode="numeric" min="1" value="'+n+'" data-col="'+col+'" data-id="'+esc(id)+'" aria-label="우선순위" title="우선순위: 숫자를 바꾸면 순서가 바뀝니다">';
+function ageTxt(c){const d=c?new Date(c):null;if(!d||isNaN(d))return '';const a=new Date(d.getFullYear(),d.getMonth(),d.getDate()),t=new Date();const n=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-a)/864e5);return n<=0?'오늘':n+'일째'}
+const pcol=(pb,c)=>{const t=ageTxt(c);return t?'<div class="pcol">'+pb+'<span class="age" title="등록일부터 지난 날">'+t+'</span></div>':pb};
 const pri0Txt=i=>i.pri0?'<span class="pill">처음 우선순위 '+esc(i.pri0)+'</span>':'';
 
 function counts(){
@@ -667,7 +671,7 @@ function meetRow(m,num,inInbox){
   const meta='<div class="meta"><span class="kb mt">회의</span>'+(inInbox?'':dTag(m))+'<span>'+esc(mWhen(m))+'</span>'+(m.who?'<span>참석: '+esc(m.who)+'</span>':'')+(!inInbox&&m.project&&pOk(m.project)?'<span>'+esc(pname(m.project))+'</span>':'')+(kids?'<span class="kids">'+esc(kids)+'</span>':'')+(inInbox?'<span>등록 '+full(m.createdAt)+'</span><span>'+esc(m.device||'')+'</span>':'')+srcLink(m)+'</div>';
   const long=(m.text||'').length>220||(m.text||'').split('\n').length>6;const exp=inInbox||S.mexp.has(m.id);
   const body='<div class="rt mtxt'+(exp?'':' clamp')+'" data-mid="'+esc(m.id)+'">'+rich(m,'text')+'</div>'+(!inInbox&&long?'<button type="button" class="lnk" data-act="mexp" data-id="'+esc(m.id)+'">'+(exp?'접기':'전체 보기')+'</button>':'');
-  const head='<div class="rh">'+(num?pbox('meets',m.id,num):'')+'<div class="mbody">'+body+'</div></div>';
+  const head='<div class="rh">'+(num?(inInbox?pcol(pbox('meets',m.id,num),m.createdAt):pbox('meets',m.id,num)):'')+'<div class="mbody">'+body+'</div></div>';
   const acts='<div class="acts">'+(inInbox?'<button class="pri" data-act="mfile" data-id="'+esc(m.id)+'">정리 완료</button>':'')+'<button data-act="mToTodo" data-id="'+esc(m.id)+'">선택한 부분 To-do로</button><button data-act="mToNote" data-id="'+esc(m.id)+'">선택한 부분 지식으로</button><button data-act="mopen" data-id="'+esc(m.id)+'">'+(S.mopen===m.id?'수정 닫기':'메모 수정')+'</button>'+(inInbox?'<button class="ghost" data-act="mdel" data-id="'+esc(m.id)+'">삭제</button>':'')+'</div>';
   const file=S.mfile===m.id?'<div class="ed"><label>프로젝트'+pSel('mf-proj',m.project)+'</label>'+pBox('mf-proj',dm(m))+'<div class="acts full"><button class="pri" data-act="mfileOk" data-id="'+esc(m.id)+'">회의 목록으로</button><button class="ghost" data-act="mfileNo">취소</button></div></div>':'';
   return '<div class="row mt" id="m-'+esc(m.id)+'"'+swA('meets',m.id,'mopen')+'>'+head+meta+acts+file+dtl('mopen',m.id,()=>meetForm(m))+'</div>';
@@ -691,7 +695,7 @@ function evForm(v){
 function evRow(v,num,ib){
   const id=esc(v.id),past=!ib&&(v.date||'')<today();
   const meta='<div class="meta"><span class="kb ev">일정</span>'+(ib?'':dTag(v))+'<span>'+esc(evDay(v))+' '+esc(evTime(v))+'</span>'+(v.loc?'<span>장소: '+esc(v.loc)+'</span>':'')+(v.project&&pOk(v.project)?'<span>'+esc(pname(v.project))+'</span>':'')+(ib?'<span>등록 '+full(v.createdAt)+'</span><span>'+esc(v.device||'')+'</span>':'')+srcLink(v)+'</div>';
-  const head='<div class="rh">'+(num?pbox('events',v.id,num):'')+'<div class="rt link" data-act="eopen" data-id="'+id+'">'+esc(v.title||'(제목 없음)')+'</div></div>';
+  const head='<div class="rh">'+(num?(ib?pcol(pbox('events',v.id,num),v.createdAt):pbox('events',v.id,num)):'')+'<div class="rt link" data-act="eopen" data-id="'+id+'">'+esc(v.title||'(제목 없음)')+'</div></div>';
   const memo=v.memo?'<div class="rt" style="color:var(--mut)">'+esc(v.memo)+'</div>':'';
   const acts=ib?'<div class="acts"><button class="pri" data-act="eopen" data-id="'+id+'">'+(S.eopen===v.id?'닫기':'일정 탭으로')+'</button>'+'<button class="ghost" data-act="edel" data-id="'+id+'">삭제</button></div>':'';
   return '<div class="row ev'+(past?' dim':'')+'" id="e-'+id+'"'+swA('events',v.id,'eopen')+'>'+head+meta+memo+acts+dtl('eopen',v.id,()=>evForm(v))+'</div>';
@@ -759,8 +763,8 @@ function vInbox(d){
     if(col==='events')return evRow(i,k+1,true);
     const isN=col==='notes';
     const spd=isN?'':'<span class="spd" role="group" aria-label="처리 시간">'+[['즉시','즉시'],['시간','시간 필요']].map(([v,l])=>'<button data-act="spd" data-v="'+v+'" data-id="'+esc(i.id)+'" aria-pressed="'+(i.speed===v)+'"'+(i.speed===v?' class="on"':'')+'>'+l+'</button>').join('')+'</span>';
-    const meta='<div class="meta"><span class="kb'+(isN?' nt':'')+'">'+(isN?'지식':'To-do')+'</span>'+spd+'<span>등록 '+full(i.createdAt)+'</span><span>'+esc(i.device||'')+'</span>'+(i.from?'<span>'+esc(i.from)+'에게서</span>':'')+srcLink(i)+'</div>';
-    const head='<div class="rh">'+pbox(col,i.id,k+1)+'<div class="rt link" data-act="'+(isN?'nopen':'open')+'" data-id="'+esc(i.id)+'">'+rich(i,isN?'text':'title')+'</div></div>';
+    const meta='<div class="meta">'+spd+'<span>등록 '+full(i.createdAt)+'</span><span>'+esc(i.device||'')+'</span>'+(i.from?'<span>'+esc(i.from)+'에게서</span>':'')+srcLink(i)+'</div>';
+    const head='<div class="rh">'+pcol(pbox(col,i.id,k+1),i.createdAt)+'<div class="rt link" data-act="'+(isN?'nopen':'open')+'" data-id="'+esc(i.id)+'">'+rich(i,isN?'text':'title')+'</div></div>';
     if(isN)return '<div class="row nt"'+swA('notes',i.id,'nopen')+'>'+head+meta+'<div class="acts"><button class="pri" data-act="npick" data-id="'+esc(i.id)+'">프로젝트에 넣기</button><button data-act="toTodo" data-id="'+esc(i.id)+'">To-do로 바꾸기</button>'+'<button class="ghost" data-act="ndel" data-id="'+esc(i.id)+'">삭제</button></div>'+(S.npick===i.id?'<div class="ed"><label>프로젝트<select id="np-proj">'+projOpts(S.npProj)+'<option value="__new">+ 새 프로젝트 등록</option></select></label><label>Action (선택)<select id="np-item">'+actOptsFor(S.npProj,S.npItem||i.item||'')+'</select></label><div class="full newp" id="np-new" hidden><label>새 프로젝트 이름<input id="np-pname" placeholder="예: 상품등록 이관"></label><label>목표 구분<select id="np-pgroup">'+(groupsOrder().length?groupsOrder():['현재 목표','다음 목표']).map(g=>'<option>'+esc(g)+'</option>').join('')+'</select></label>'+domSel('np-pdom',{dom:d})+'<div class="acts"><button class="pri" data-act="npNewOk">프로젝트 만들기</button><button class="ghost" data-act="npNewNo">취소</button></div></div><div class="full newp" id="np-anew" hidden><label>새 Action 이름<input id="np-aname" placeholder="예: 상품등록 양식 정리"></label><p class="hint" id="np-awhere">'+anewWhere(S.npProj)+'</p><div class="acts"><button class="pri" data-act="npANewOk">Action 만들기</button><button class="ghost" data-act="npANewNo">취소</button></div></div><label>누구로부터<input id="np-from" value="'+esc(S.npDraft?S.npDraft.from:(i.from||''))+'"></label><label>프로젝트 안 우선순위<input type="number" inputmode="numeric" min="1" id="np-pri" placeholder="비우면 맨 뒤" value="'+esc(S.npDraft?S.npDraft.pri:'')+'"></label><div class="acts full"><button class="pri" data-act="npickOk" data-id="'+esc(i.id)+'">넣기</button><button class="ghost" data-act="npickNo">취소</button></div></div>':'')+dtl('nopen',i.id,()=>noteForm(i))+'</div>';
     return '<div class="row td"'+swA('items',i.id,'open')+'>'+head+meta+'<div class="acts"><button class="pri" data-act="quick" data-id="'+esc(i.id)+'">2분 처리</button><button data-act="pick" data-id="'+esc(i.id)+'">단계 진행</button><button data-act="rtPick" data-id="'+esc(i.id)+'">루틴으로</button><button data-act="toBacklog" data-id="'+esc(i.id)+'">백로그</button><button data-act="toNote" data-id="'+esc(i.id)+'">지식으로 바꾸기</button>'+'<button class="ghost" data-act="del" data-id="'+esc(i.id)+'">삭제</button></div>'+(S.pick===i.id?pickRow(i):'')+(S.rpick===i.id?rtPickRow(i):'')+(S.bpick===i.id&&S.open!==i.id?bpickRow(i):'')+dtl('open',i.id,()=>itemForm(i))+'</div>';
   }).join('');
