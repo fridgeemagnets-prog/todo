@@ -917,7 +917,8 @@ function dtlPayload(){
   const has=x=>!!document.getElementById(x);let d=null;
   if(k==='open'){if(!has('ed-title'))return null;const rv=rteVal('ed-title');d={title:(rv&&rv.text)||o.title,html:rv&&rv.text?rv.html:(o.html||''),project:val('ed-project'),status:val('ed-status')||o.status||'시작 전',due:val('ed-due'),repeat:val('ed-repeat'),rr:val('ed-rr'),collab:val('ed-collab'),share:val('ed-share'),basis:val('ed-basis'),url:safeUrl(val('ed-url')),from:val('ed-from'),dom:val('ed-dom')||dm(o)};
     const cd=val('ed-created');if(cd&&cd!==full(o.createdAt)){const ci=parseFull(cd);if(ci)d.createdAt=ci}
-    d.doneAt=d.status==='완료'?(o.doneAt||new Date().toISOString()):''}
+    d.doneAt=d.status==='완료'?(o.doneAt||new Date().toISOString()):'';
+    if(o.place==='inbox'&&d.status!=='시작 전'&&d.status!==o.status){d.place='active';d.mode='단계';d.moved=d.status==='완료'?'완료':'진행'}}
   else if(k==='nopen'){if(!has('ne-text'))return null;let item=val('ne-item'),project=val('ne-proj');if(item&&!project){const it2=S.items.find(x=>x.id===item);project=it2&&it2.project||''}const rv=rteVal('ne-text');d={text:(rv&&rv.text)||o.text,html:rv&&rv.text?rv.html:(o.html||''),project,item,from:val('ne-from'),url:safeUrl(val('ne-url')),dom:val('ne-dom')||dm(o)};
     const cd=val('ne-date');if(cd&&cd!==full(o.createdAt)){const ci=parseFull(cd);if(ci)d.createdAt=ci}}
   else if(k==='mopen'){if(!has('me-text'))return null;const v=rteVal('me-text');if(!v.text)return null;const pj=val('me-proj');d={text:v.text,html:v.html,when:val('me-when'),who:val('me-who'),project:pj==='__new'?'':pj,dom:val('me-dom')||dm(o)}}
@@ -929,7 +930,8 @@ function dtlPayload(){
 }
 function dtlFlush(){
   clearTimeout(asTimer);if(!asOn)return;asOn=false;
-  const p=dtlPayload();if(p)saveQ=saveQ.then(()=>place(p.col,p.id,p.d)).catch(e=>console.warn(e));
+  const p=dtlPayload();if(!p)return;const mv=p.d.moved;delete p.d.moved;
+  saveQ=saveQ.then(()=>place(p.col,p.id,p.d)).then(()=>{if(mv)toast(mv+' 탭으로 옮겼습니다')}).catch(e=>console.warn(e));
 }
 function asSched(ms){asOn=true;clearTimeout(asTimer);asTimer=setTimeout(dtlFlush,ms)}
 const asField=t=>t&&t.closest&&t.closest('#dtl')&&(t.closest('.ed[data-auto]')||t.closest('.dtlf'))&&!t.closest('.newp,.tb');
