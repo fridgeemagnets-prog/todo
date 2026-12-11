@@ -227,19 +227,28 @@ input.prio{width:48px;min-height:30px;height:30px}
 #dtlDim{position:fixed;inset:0;z-index:19;background:rgba(0,0,0,.38);touch-action:none}
 #dtl{position:fixed;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,calc(100vw - 48px));max-height:min(86vh,calc(100dvh - 48px));display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 64px rgba(0,0,0,.28);overflow:hidden}
 #dtlDim.in{animation:dtlFade .3s ease}
-#dtl.in{animation:dtlIn .44s cubic-bezier(.2,1.25,.4,1)}
-#dtlDim.out{animation:dtlFadeO .2s ease forwards}
-#dtl.out{animation:dtlOut .2s ease forwards}
+#dtl.in{animation:dtlIn .56s cubic-bezier(.2,1.3,.4,1)}
+#dtlDim.out{animation:dtlFadeO .38s ease forwards}
+#dtl.out{animation:dtlOut .38s cubic-bezier(.55,0,.9,.45) forwards}
 @keyframes dtlFade{from{opacity:0}}
 @keyframes dtlFadeO{to{opacity:0}}
-@keyframes dtlIn{from{opacity:0;transform:translate(-50%,-44%) scale(.94)}}
-@keyframes dtlOut{to{opacity:0;transform:translate(-50%,-47%) scale(.97)}}
-.dtlh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line)}
-.dtlb{overflow:auto;overflow-x:hidden;overscroll-behavior:contain;padding:12px 18px 20px}
+@keyframes dtlIn{from{transform:translate(-50%,calc(-50% + 100vh))}}
+@keyframes dtlOut{to{transform:translate(-50%,calc(-50% + 110vh))}}
+.dtlh{position:relative;display:flex;align-items:center;gap:12px;padding:22px 18px 10px;border-bottom:1px solid var(--line);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.dtlh:active{cursor:grabbing}
+.dtlh .grab{position:absolute;top:8px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:var(--line);transition:background .2s,width .2s,margin .2s}
+.dtlh:hover .grab,.dtlh:active .grab{background:var(--mut);width:52px;margin-left:-26px}
+.dtlb{flex:1;overflow:auto;overflow-x:hidden;overscroll-behavior:contain;padding:12px 18px 20px}
+.dtlf{display:flex;align-items:center;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--bg)}
+.dtlf .fst{display:flex;align-items:center;gap:8px;margin-right:auto;font-size:14px;color:var(--mut);white-space:nowrap}
+.dtlf .fst select{width:auto;min-width:112px;transition:background-color .25s,border-color .25s}
+.dtlf .dfd{margin-left:auto}.dtlf .fst~.dfd,.dtlf .fst~button~.dfd{margin-left:0}
+.dtlf button{transition:background-color .2s,transform .12s}.dtlf button:active{transform:scale(.96)}
 #dtl .dtlb>.ed{background:transparent;padding:0}
 html.dtlOn,html.dtlOn body{overflow:hidden;overscroll-behavior:none}
 @media (max-width:640px){#dtl{width:calc(100vw - 20px);max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}.dtlb{padding:10px 14px 18px}}
 @media (prefers-reduced-motion:reduce){#dtl.in,#dtlDim.in,#dtl.out,#dtlDim.out{animation:none}}
+::placeholder{color:light-dark(#c2bbac,#5c564b);opacity:1}
 [data-swc]{position:relative;touch-action:pan-y}
 @media (hover:hover) and (pointer:fine){[data-swc]{cursor:pointer}}
 .swDel{position:absolute;top:-1px;bottom:-1px;left:calc(100% + 8px);width:84px;min-height:0;padding:0;border:0;border-radius:12px;background:light-dark(#7a2434,#93394b);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
@@ -622,7 +631,7 @@ function rtPickRow(i){
   return '<div class="ed">'+rtCycFields(null)+'<label>시작일<input type="date" id="rt-start" value="'+today()+'"></label><label>프로젝트'+pSel('rt-proj',i.project)+'</label>'+pBox('rt-proj',dm(i))+'<label>루틴 우선순위<input type="number" inputmode="numeric" min="1" id="rt-pri" placeholder="비우면 맨 뒤"></label><div class="acts full"><button class="pri" data-act="rtOk" data-id="'+esc(i.id)+'">루틴으로 넣기</button><button class="ghost" data-act="rtNo">취소</button></div></div>';
 }
 function rtEditForm(i){
-  return '<div class="ed"><div class="full fld">루틴'+toolbar('rt-title')+'<div id="rt-title" class="rte" contenteditable="true" role="textbox" aria-multiline="true" data-enter="rtSave" data-id="'+esc(i.id)+'">'+rich(i,'title')+'</div></div>'+rtCycFields(i.cyc)+'<label>다음 날짜<input type="date" id="rt-next" value="'+esc(i.next||'')+'"></label><label>프로젝트'+pSel('rt-proj',i.project)+'</label>'+pBox('rt-proj',dm(i))+domSel('rt-dom',i)+'<div class="acts full"><button class="pri" data-act="rtSave" data-id="'+esc(i.id)+'">저장</button>'+(i.paused?'<button data-act="rtResume" data-id="'+esc(i.id)+'">다시 시작</button>':'<button data-act="rtPause" data-id="'+esc(i.id)+'">멈춤</button>')+'<button class="ghost" data-act="del" data-id="'+esc(i.id)+'">삭제</button><button class="ghost" data-act="rtClose">닫기</button></div></div>';
+  return '<div class="ed" data-auto="1"><div class="full fld">루틴'+toolbar('rt-title')+'<div id="rt-title" class="rte" contenteditable="true" role="textbox" aria-multiline="true" data-enter="rtSave" data-id="'+esc(i.id)+'">'+rich(i,'title')+'</div></div>'+rtCycFields(i.cyc)+'<label>다음 날짜<input type="date" id="rt-next" value="'+esc(i.next||'')+'"></label><label>프로젝트'+pSel('rt-proj',i.project)+'</label>'+pBox('rt-proj',dm(i))+domSel('rt-dom',i)+'</div>';
 }
 function rtRow(i,num,stage){
   const t=today();
@@ -650,7 +659,7 @@ const nowLocal=()=>{const d=new Date();return ymd(d)+'T'+pad(d.getHours())+':'+p
 const mWhen=(m,short)=>{const w=m.when||'';if(!w)return md(dOf(m.createdAt));return short?md(w.slice(0,10)):w.slice(0,10)+' '+w.slice(11,16)};
 const mKids=m=>{const k='meet:'+m.id;const it=S.items.filter(i=>i.src===k),nt=S.notes.filter(n=>n.src===k);const dn=it.filter(isDone).length;return (it.length?'To-do '+it.length+(dn?' (완료 '+dn+')':''):'')+(it.length&&nt.length?' · ':'')+(nt.length?'지식 '+nt.length:'')};
 function meetForm(m){
-  return '<div class="ed"><div class="full fld">회의 메모'+toolbar('me-text')+'<div id="me-text" class="rte mtxt big" data-mid="'+esc(m.id)+'" contenteditable="true" role="textbox" aria-multiline="true">'+rich(m,'text')+'</div></div><label>회의 일시<input type="datetime-local" id="me-when" value="'+esc(m.when||'')+'"></label><label>참석자<input id="me-who" value="'+esc(m.who||'')+'" placeholder="예: 대표님, 상무님"></label><label>프로젝트'+pSel('me-proj',m.project)+'</label>'+pBox('me-proj',dm(m))+domSel('me-dom',m)+'<div class="acts full"><button class="pri" data-act="msave" data-id="'+esc(m.id)+'">저장</button><button class="ghost" data-act="mdel" data-id="'+esc(m.id)+'">삭제</button><button class="ghost" data-act="mclose">닫기</button></div></div>';
+  return '<div class="ed" data-auto="1"><div class="full fld">회의 메모'+toolbar('me-text')+'<div id="me-text" class="rte mtxt big" data-mid="'+esc(m.id)+'" contenteditable="true" role="textbox" aria-multiline="true">'+rich(m,'text')+'</div></div><label>회의 일시<input type="datetime-local" id="me-when" value="'+esc(m.when||'')+'"></label><label>참석자<input id="me-who" value="'+esc(m.who||'')+'" placeholder="예: 대표님, 상무님"></label><label>프로젝트'+pSel('me-proj',m.project)+'</label>'+pBox('me-proj',dm(m))+domSel('me-dom',m)+'</div>';
 }
 function meetRow(m,num,inInbox){
   const kids=mKids(m);
@@ -676,7 +685,7 @@ const evDay=v=>{if(!v.date)return '날짜 없음';const d=new Date(v.date+'T00:0
 const evSort=(a,b)=>((a.date||'')+' '+(a.start||'99')).localeCompare((b.date||'')+' '+(b.start||'99'));
 function evForm(v){
   const ib=v.place==='inbox',id=esc(v.id);
-  return '<div class="ed"><label class="full">일정 제목<input id="ev-title" value="'+esc(v.title||'')+'""></label><label>날짜<input type="date" id="ev-date" value="'+esc(v.date||today())+'"></label><label>시작 시간<input type="time" id="ev-start" value="'+esc(v.start||'')+'"></label><label>종료 시간<input type="time" id="ev-end" value="'+esc(v.end||'')+'"></label><label>장소<input id="ev-loc" value="'+esc(v.loc||'')+'"></label><label>프로젝트'+pSel('ev-proj',v.project)+'</label>'+pBox('ev-proj',dm(v))+domSel('ev-dom',v)+'<label class="full">메모<textarea id="ev-memo">'+esc(v.memo||'')+'</textarea></label><div class="acts full">'+(ib?'<button class="pri" data-act="esave" data-file="1" data-id="'+id+'">일정 탭으로</button><button data-act="esave" data-id="'+id+'">저장만</button>':'<button class="pri" data-act="esave" data-id="'+id+'">저장</button>')+'<button class="ghost" data-act="edel" data-id="'+id+'">삭제</button><button class="ghost" data-act="eclose">닫기</button></div></div>';
+  return '<div class="ed" data-auto="1"><label class="full">일정 제목<input id="ev-title" value="'+esc(v.title||'')+'""></label><label>날짜<input type="date" id="ev-date" value="'+esc(v.date||today())+'"></label><label>시작 시간<input type="time" id="ev-start" value="'+esc(v.start||'')+'"></label><label>종료 시간<input type="time" id="ev-end" value="'+esc(v.end||'')+'"></label><label>장소<input id="ev-loc" value="'+esc(v.loc||'')+'"></label><label>프로젝트'+pSel('ev-proj',v.project)+'</label>'+pBox('ev-proj',dm(v))+domSel('ev-dom',v)+'<label class="full">메모<textarea id="ev-memo">'+esc(v.memo||'')+'</textarea></label></div>';
 }
 function evRow(v,num,ib){
   const id=esc(v.id),past=!ib&&(v.date||'')<today();
@@ -718,16 +727,17 @@ function bpickRow(i){
 }
 
 function itemForm(i){
-  return '<div class="ed"><div class="full fld">'+(i.place==='active'?'Action':'내용')+toolbar('ed-title')+'<div id="ed-title" class="rte" contenteditable="true" role="textbox" aria-multiline="true" data-enter="save" data-id="'+esc(i.id)+'">'+(i.html?clean(i.html):plainToHtml(i.title))+'</div></div><label>프로젝트'+pSel('ed-project',i.project)+'</label>'+pBox('ed-project',dm(i))+domSel('ed-dom',i)+'<label>상태<select id="ed-status">'+opts(STATUS,i.status||'시작 전')+'</select></label><label>Due-Date<input type="date" id="ed-due" value="'+esc(i.due||'')+'"></label><label>반복<select id="ed-repeat">'+opts(['','매 영업일','매주 금요일','매월 말'],i.repeat||'')+'</select></label><label>R&amp;R 유형<select id="ed-rr">'+opts(['','혼자','협업','사전 공유 필요'],i.rr||'')+'</select></label><label>협업 대상<input id="ed-collab" value="'+esc(i.collab||'')+'"></label><label>사전 공유 대상<input id="ed-share" value="'+esc(i.share||'')+'"></label><label class="full">근거<input id="ed-basis" value="'+esc(i.basis||'')+'"></label><label>누구로부터<input id="ed-from" value="'+esc(i.from||'')+'"></label><label>등록일<input id="ed-created" placeholder="YYYY-MM-DD HH:mm:ss" value="'+esc(full(i.createdAt))+'"></label><label class="full">출처 URL<input id="ed-url" type="url" value="'+esc(i.url||'')+'"></label><div class="acts full"><button class="pri" data-act="save" data-id="'+esc(i.id)+'">저장</button>'+(i.place==='active'||i.place==='inbox'?'<button data-act="toBacklog" data-id="'+esc(i.id)+'">백로그로</button>':'')+'<button class="ghost" data-act="close">닫기</button><button class="ghost" data-act="del" data-id="'+esc(i.id)+'">삭제</button></div></div>'+(S.bpick===i.id?bpickRow(i):'');
+  return '<div class="ed" data-auto="1"><div class="full fld">'+(i.place==='active'?'Action':'내용')+toolbar('ed-title')+'<div id="ed-title" class="rte" contenteditable="true" role="textbox" aria-multiline="true" data-enter="save" data-id="'+esc(i.id)+'">'+(i.html?clean(i.html):plainToHtml(i.title))+'</div></div><label>프로젝트'+pSel('ed-project',i.project)+'</label>'+pBox('ed-project',dm(i))+domSel('ed-dom',i)+'<label>Due-Date<input type="date" id="ed-due" value="'+esc(i.due||'')+'"></label><label>반복<select id="ed-repeat">'+opts(['','매 영업일','매주 금요일','매월 말'],i.repeat||'')+'</select></label><label>R&amp;R 유형<select id="ed-rr">'+opts(['','혼자','협업','사전 공유 필요'],i.rr||'')+'</select></label><label>협업 대상<input id="ed-collab" value="'+esc(i.collab||'')+'"></label><label>사전 공유 대상<input id="ed-share" value="'+esc(i.share||'')+'"></label><label class="full">근거<input id="ed-basis" value="'+esc(i.basis||'')+'"></label><label>누구로부터<input id="ed-from" value="'+esc(i.from||'')+'"></label><label>등록일<input id="ed-created" placeholder="YYYY-MM-DD HH:mm:ss" value="'+esc(full(i.createdAt))+'"></label><label class="full">출처 URL<input id="ed-url" type="url" value="'+esc(i.url||'')+'"></label></div>'+(S.bpick===i.id?bpickRow(i):'');
 }
 
 function actionRow(i,showProj,num){
   let h='<div class="row td" id="r-'+esc(i.id)+'"'+swA('items',i.id,'open')+'><div class="rh">'+(num?pbox('items',i.id,num):'')+'<div class="rt link" data-act="open" data-id="'+esc(i.id)+'">'+rich(i,'title')+'</div></div><div class="meta">'+reg(i.createdAt)+dTag(i)+'<button class="pill '+scls(i.status)+'" data-act="cycle" data-id="'+esc(i.id)+'" title="눌러서 상태 바꾸기">'+esc(i.status||'시작 전')+'</button>'+dueTxt(i)+(i.repeat?'<span class="pill">'+esc(i.repeat)+'</span>':'')+(i.rr?'<span>'+esc(i.rr)+(i.collab?' · '+esc(i.collab):'')+'</span>':'')+(showProj&&i.project?'<span>'+esc(pname(i.project))+'</span>':'')+srcLink(i)+'</div>';
-  h+=dtl('open',i.id,()=>{
+  h+=dtl('open',i.id,()=>itemDetail(i));
+  return h+'</div>';
+}
+function itemDetail(i){
     const logs=S.logs.filter(l=>l.item===i.id);
     return itemForm(i)+'<div class="lab" style="margin-top:6px">이 Action의 지식</div>'+(S.notes.filter(n=>n.item===i.id&&n.place!=='inbox').map(n=>noteRow(n,false)).join('')||'<p class="empty">연결된 지식이 없습니다.</p>')+'<div class="lab" style="margin-top:6px">진행 이력</div>'+logList(logs)+logForm('i:'+i.id);
-  });
-  return h+'</div>';
 }
 
 
@@ -791,7 +801,7 @@ const actOptsFor=(pid,v)=>{const l=['w','p'].flatMap(d=>entriesOf(kd('act:'+(pid
 const anewWhere=pid=>'등록될 프로젝트: '+(pid?esc(pname(pid)):'프로젝트 없음');
 const actOpts=v=>'<option value="">Action 없음</option>'+S.projects.map(p=>{const l=S.items.filter(i=>i.project===p.id&&i.place==='active');return l.length?'<optgroup label="'+esc(p.name)+'">'+l.map(i=>'<option value="'+esc(i.id)+'"'+(i.id===v?' selected':'')+'>'+esc(i.title)+'</option>').join('')+'</optgroup>':''}).join('');
 function noteForm(n){
-  return '<div class="ed"><div class="full fld">내용'+toolbar('ne-text')+'<div id="ne-text" class="rte" contenteditable="true" role="textbox" aria-multiline="true" data-enter="nsave" data-id="'+esc(n.id)+'">'+(n.html?clean(n.html):plainToHtml(n.text))+'</div></div><label>프로젝트'+pSel('ne-proj',n.project)+'</label>'+pBox('ne-proj',dm(n))+domSel('ne-dom',n)+'<label>Action<select id="ne-item">'+actOpts(n.item||'')+'</select></label><label>누구로부터<input id="ne-from" value="'+esc(n.from||'')+'"></label><label>등록일<input id="ne-date" placeholder="YYYY-MM-DD HH:mm:ss" value="'+esc(full(n.createdAt))+'"></label><label class="full">출처 URL<input id="ne-url" type="url" value="'+esc(n.url||'')+'"></label><div class="acts full"><button class="pri" data-act="nsave" data-id="'+esc(n.id)+'">저장</button><button class="ghost" data-act="nclose">닫기</button><button class="ghost" data-act="ndel" data-id="'+esc(n.id)+'">삭제</button></div></div>';
+  return '<div class="ed" data-auto="1"><div class="full fld">내용'+toolbar('ne-text')+'<div id="ne-text" class="rte" contenteditable="true" role="textbox" aria-multiline="true" data-enter="nsave" data-id="'+esc(n.id)+'">'+(n.html?clean(n.html):plainToHtml(n.text))+'</div></div><label>프로젝트'+pSel('ne-proj',n.project)+'</label>'+pBox('ne-proj',dm(n))+domSel('ne-dom',n)+'<label>Action<select id="ne-item">'+actOpts(n.item||'')+'</select></label><label>누구로부터<input id="ne-from" value="'+esc(n.from||'')+'"></label><label>등록일<input id="ne-date" placeholder="YYYY-MM-DD HH:mm:ss" value="'+esc(full(n.createdAt))+'"></label><label class="full">출처 URL<input id="ne-url" type="url" value="'+esc(n.url||'')+'"></label></div>';
 }
 function noteRow(n,showProj,num){
   let h='<div class="row nt"'+swA('notes',n.id,'nopen')+'><div class="rh">'+(num?pbox('notes',n.id,num):'')+'<div class="rt link" data-act="nopen" data-id="'+esc(n.id)+'">'+rich(n,'text')+'</div></div><div class="meta">'+reg(n.createdAt)+dTag(n)+(n.from?'<span>'+esc(n.from)+'에게서</span>':'')+(showProj&&n.project?'<span>'+esc(pname(n.project))+'</span>':'')+(n.item?'<span>Action: '+esc(iname(n.item))+'</span>':'')+srcLink(n)+'</div>';
@@ -870,18 +880,88 @@ const DTLC={open:'',ropen:'',nopen:' nt',mopen:' mt',eopen:' ev'};
 let DTL=null,dtlLast='',dtlBusy=false;
 const swA=(c,id,o)=>' data-swc="'+c+'" data-swi="'+esc(id)+'" data-swo="'+o+'"';
 function dtl(key,id,fn){if(S[key]!==id)return '';const h=fn();if(!DTL)DTL={key,id,h};return ''}
+const DCOL={open:'items',ropen:'items',nopen:'notes',mopen:'meets',eopen:'events'};
+const DBUILD={open:o=>o.place==='active'?itemDetail(o):itemForm(o),ropen:o=>rtEditForm(o),nopen:o=>noteForm(o),mopen:o=>meetForm(o),eopen:o=>evForm(o)};
+function dtlFoot(key,o){
+  const id=esc(o.id),col=DCOL[key],dl='<button class="ghost dfd" data-act="dDel" data-col="'+col+'" data-id="'+id+'">삭제</button>';
+  if(key==='open')return '<label class="fst"><span>상태</span><select id="ed-status">'+opts(STATUS,o.status||'시작 전')+'</select></label>'+(o.place==='active'||o.place==='inbox'?'<button data-act="toBacklog" data-id="'+id+'">백로그로</button>':'')+dl;
+  if(key==='ropen')return (o.paused?'<button data-act="rtResume" data-id="'+id+'">다시 시작</button>':'<button data-act="rtPause" data-id="'+id+'">멈춤</button>')+dl;
+  if(key==='eopen'&&o.place==='inbox')return '<button class="pri" data-act="esave" data-file="1" data-id="'+id+'">일정 탭으로</button>'+dl;
+  return dl;
+}
 function dtlHtml(){
+  if(!DTL){for(const k of ['nopen','mopen','eopen','ropen','open']){const id=S[k];if(!id)continue;const o=(S[DCOL[k]]||[]).find(x=>x.id===id);if(o){DTL={key:k,id,h:DBUILD[k](o)};break}S[k]=null}}
   document.documentElement.classList.toggle('dtlOn',!!DTL);
   if(!DTL){dtlLast='';return ''}
+  const o=(S[DCOL[DTL.key]]||[]).find(x=>x.id===DTL.id)||{id:DTL.id};
   const sig=DTL.key+':'+DTL.id,isNew=sig!==dtlLast;dtlLast=sig;
-  return '<div id="dtlDim" class="'+(isNew?'in':'')+'" data-act="dtlX"></div><div id="dtl" class="'+(isNew?'in':'')+'" role="dialog" aria-modal="true" aria-label="'+DTLK[DTL.key]+' 상세"><div class="dtlh"><span class="kb'+DTLC[DTL.key]+'">'+DTLK[DTL.key]+'</span><button type="button" class="dtlx" data-act="dtlX">닫기</button></div><div class="dtlb">'+DTL.h+'</div></div>';
+  return '<div id="dtlDim" class="'+(isNew?'in':'')+'" data-act="dtlX"></div><div id="dtl" class="'+(isNew?'in':'')+'" role="dialog" aria-modal="true" aria-label="'+DTLK[DTL.key]+' 상세"><div class="dtlh" title="아래로 끌어 내리면 닫힙니다"><span class="grab" aria-hidden="true"></span><span class="kb'+DTLC[DTL.key]+'">'+DTLK[DTL.key]+'</span></div><div class="dtlb">'+DTL.h+'</div><div class="dtlf">'+dtlFoot(DTL.key,o)+'</div></div>';
 }
-function dtlClose(){
-  if(!DTL||dtlBusy)return;const k=DTL.key,d=$('#dtl'),dm=$('#dtlDim');
-  if(!d||RMQ.matches){S[k]=null;render(true);return}
-  dtlBusy=true;d.classList.add('out');if(dm)dm.classList.add('out');
-  setTimeout(()=>{dtlBusy=false;S[k]=null;render(true)},200);
+const DTLOUT=380;
+function dtlOutAnim(){
+  const d=$('#dtl'),dm=$('#dtlDim');if(!d||RMQ.matches)return Promise.resolve();
+  d.style.transition='';d.style.transform='';if(dm){dm.style.transition='';dm.style.opacity=''}
+  d.classList.remove('in');d.classList.add('out');if(dm){dm.classList.remove('in');dm.classList.add('out')}
+  return new Promise(r=>setTimeout(r,DTLOUT));
 }
+async function dtlClose(){
+  if(!DTL||dtlBusy)return;const k=DTL.key;dtlFlush();
+  dtlBusy=true;await dtlOutAnim();dtlBusy=false;S[k]=null;render(true);
+}
+/* 자동 저장 */
+let asTimer=0,asOn=false,saveQ=Promise.resolve();
+const same=(a,b)=>JSON.stringify(a??'')===JSON.stringify(b??'');
+function dtlPayload(){
+  if(!DTL||!$('#dtl'))return null;const k=DTL.key,id=DTL.id,col=DCOL[k];const o=(S[col]||[]).find(x=>x.id===id);if(!o)return null;
+  const has=x=>!!document.getElementById(x);let d=null;
+  if(k==='open'){if(!has('ed-title'))return null;const rv=rteVal('ed-title');d={title:(rv&&rv.text)||o.title,html:rv&&rv.text?rv.html:(o.html||''),project:val('ed-project'),status:val('ed-status')||o.status||'시작 전',due:val('ed-due'),repeat:val('ed-repeat'),rr:val('ed-rr'),collab:val('ed-collab'),share:val('ed-share'),basis:val('ed-basis'),url:safeUrl(val('ed-url')),from:val('ed-from'),dom:val('ed-dom')||dm(o)};
+    const cd=val('ed-created');if(cd&&cd!==full(o.createdAt)){const ci=parseFull(cd);if(ci)d.createdAt=ci}
+    d.doneAt=d.status==='완료'?(o.doneAt||new Date().toISOString()):''}
+  else if(k==='nopen'){if(!has('ne-text'))return null;let item=val('ne-item'),project=val('ne-proj');if(item&&!project){const it2=S.items.find(x=>x.id===item);project=it2&&it2.project||''}const rv=rteVal('ne-text');d={text:(rv&&rv.text)||o.text,html:rv&&rv.text?rv.html:(o.html||''),project,item,from:val('ne-from'),url:safeUrl(val('ne-url')),dom:val('ne-dom')||dm(o)};
+    const cd=val('ne-date');if(cd&&cd!==full(o.createdAt)){const ci=parseFull(cd);if(ci)d.createdAt=ci}}
+  else if(k==='mopen'){if(!has('me-text'))return null;const v=rteVal('me-text');if(!v.text)return null;const pj=val('me-proj');d={text:v.text,html:v.html,when:val('me-when'),who:val('me-who'),project:pj==='__new'?'':pj,dom:val('me-dom')||dm(o)}}
+  else if(k==='eopen'){if(!has('ev-title'))return null;const title=val('ev-title'),date=val('ev-date'),st=val('ev-start'),en=val('ev-end');if(!title||!/^\d{4}-\d{2}-\d{2}$/.test(date)||(st&&en&&en<st))return null;const pj=val('ev-proj');d={title,date,start:st,end:en,loc:val('ev-loc'),memo:(document.getElementById('ev-memo')||{}).value||'',project:pj==='__new'?'':pj,dom:val('ev-dom')||dm(o)}}
+  else if(k==='ropen'){if(!has('rt-title'))return null;const v=rteVal('rt-title');if(!v.text)return null;const c={k:val('rt-k')||'biz',d:val('rt-d')||''};let nx=val('rt-next')||today();const oc=o.cyc||{};if((oc.k!==c.k||String(oc.d||'')!==String(c.d||''))&&nx===o.next)nx=nextOn(c,today());const pj=val('rt-proj');d={title:v.text,html:v.html,cyc:c,next:nx,project:pj==='__new'?'':pj,dom:val('rt-dom')||dm(o)}}
+  if(!d)return null;
+  for(const f of Object.keys(d))if(same(d[f],o[f]))delete d[f];
+  return Object.keys(d).length?{col,id,d}:null;
+}
+function dtlFlush(){
+  clearTimeout(asTimer);if(!asOn)return;asOn=false;
+  const p=dtlPayload();if(p)saveQ=saveQ.then(()=>place(p.col,p.id,p.d)).catch(e=>console.warn(e));
+}
+function asSched(ms){asOn=true;clearTimeout(asTimer);asTimer=setTimeout(dtlFlush,ms)}
+const asField=t=>t&&t.closest&&t.closest('#dtl')&&(t.closest('.ed[data-auto]')||t.closest('.dtlf'))&&!t.closest('.newp,.tb');
+view.addEventListener('input',e=>{if(asField(e.target))asSched(e.target.tagName==='SELECT'?150:700)});
+view.addEventListener('change',e=>{if(asField(e.target))asSched(150)});
+addEventListener('pagehide',()=>dtlFlush());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')dtlFlush()});
+/* 위 손잡이를 끌어 내려 닫기 */
+let dg=null;
+view.addEventListener('pointerdown',e=>{
+  const h=e.target.closest('#dtl .dtlh');if(!h||dtlBusy||(e.pointerType==='mouse'&&e.button!==0))return;
+  const d=$('#dtl'),dm=$('#dtlDim');dg={d,dm,y:e.clientY,t:performance.now(),dy:0,v:0,id:e.pointerId};
+  try{h.setPointerCapture(e.pointerId)}catch(x){}
+  d.classList.remove('in');if(dm)dm.classList.remove('in');d.style.transition='none';if(dm)dm.style.transition='none';
+});
+view.addEventListener('pointermove',e=>{
+  if(!dg||e.pointerId!==dg.id)return;const now=performance.now();let dy=e.clientY-dg.y;if(dy<0)dy=dy*.2;
+  dg.v=(dy-dg.dy)/Math.max(1,now-dg.t);dg.dy=dy;dg.t=now;
+  dg.d.style.transform='translate(-50%,calc(-50% + '+dy+'px))';if(dg.dm)dg.dm.style.opacity=String(Math.max(0,1-Math.max(0,dy)/(innerHeight*.7)));
+});
+function dgEnd(e){
+  if(!dg||(e&&e.pointerId!==dg.id))return;const g=dg;dg=null;
+  if(g.dy>110||(g.dy>24&&g.v>.5)){
+    const k=DTL&&DTL.key;dtlFlush();dtlBusy=true;
+    g.d.style.transition='transform .34s cubic-bezier(.55,0,.9,.45)';g.d.style.transform='translate(-50%,calc(-50% + 110vh))';
+    if(g.dm){g.dm.style.transition='opacity .34s ease';g.dm.style.opacity='0'}
+    setTimeout(()=>{dtlBusy=false;if(k)S[k]=null;render(true)},RMQ.matches?0:340);
+  }else{
+    g.d.style.transition='transform .5s cubic-bezier(.2,1.3,.4,1)';g.d.style.transform='';
+    if(g.dm){g.dm.style.transition='opacity .3s ease';g.dm.style.opacity=''}
+  }
+}
+view.addEventListener('pointerup',dgEnd);view.addEventListener('pointercancel',dgEnd);
 function openCard(card){
   const k=OPENA[card.dataset.swo],id=card.dataset.swi;if(!k||!id)return;
   if(!card.closest('#dtl'))DTLKEYS.forEach(x=>S[x]=null);
@@ -996,7 +1076,9 @@ function render(force){
   let h=S.err?'<div class="note">'+esc(S.err)+'</div>':'';
   
   const v={trash:vTrash,search:vSearch,events:vEvents,inbox:()=>vInbox('w'),inboxp:()=>vInbox('p'),meets:vMeets,active:vActive,routine:vRoutine,backlog:vBacklog,projects:vProjects,done:vDone,notes:vNotes}[S.tab]||(()=>vInbox('w'));
+  dtlFlush();const dsc=$('#dtl .dtlb'),dsTop=dsc?dsc.scrollTop:0,dsSig=dtlLast;
   DTL=null;swOpen=null;const body=v();view.innerHTML=h+body+dtlHtml();reveal();
+  if(dsc&&dtlLast===dsSig){const nb=$('#dtl .dtlb');if(nb)nb.scrollTop=dsTop}
   if(S.fdraft){let hit=0;for(const [k,val] of Object.entries(S.fdraft)){const el=document.getElementById(k);if(!el)continue;hit++;if(el.isContentEditable)el.innerHTML=val;else{el.value=val;if(el.dataset.pnew)el.dataset.prev=val}}if(!hit)S.fdraft=null;else if(S.fdraft['rt-k']){const k=S.fdraft['rt-k'],dl=document.getElementById('rt-dl'),ds=document.getElementById('rt-d');if(ds)ds.innerHTML=rtDOpts(k,S.fdraft['rt-d']);if(dl)dl.style.display=(k==='week'||k==='month')?'':'none'}}
   hydrateImgs(view);
 }
@@ -1055,7 +1137,7 @@ $('#capTb').innerHTML=toolbar('capIn');
 $('#capIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229&&!inList()){e.preventDefault();$('#cap').requestSubmit()}});
 view.addEventListener('keydown',e=>{
   const t=e.target;if(!t.dataset||!t.dataset.enter||e.key!=='Enter'||e.shiftKey||e.isComposing||e.keyCode===229||inList())return;
-  e.preventDefault();const b=view.querySelector('button[data-act="'+t.dataset.enter+'"][data-id="'+CSS.escape(t.dataset.id)+'"]');if(b)b.click();
+  e.preventDefault();const b=view.querySelector('button[data-act="'+t.dataset.enter+'"][data-id="'+CSS.escape(t.dataset.id)+'"]');if(b)b.click();else if(t.closest('#dtl'))dtlFlush();
 });
 $('#cap .seg').addEventListener('click',e=>{const b=e.target.closest('button[data-kind]');if(b){setKind(b.dataset.kind);$('#capIn').focus()}});
 function miniPh(){const m=$('#mIn');if(m)m.placeholder=DOMN[S.capDom==='p'?'p':'w']+' Inbox · '+({todo:'To-do',note:'지식',meet:'회의 메모',event:'일정'}[S.capKind]||'To-do')}
@@ -1140,6 +1222,8 @@ view.addEventListener('click',async e=>{
   if(act==='evDay'){S.evDay=b.dataset.d;S.evMonth=b.dataset.d.slice(0,7);S.eopen=null;render(true);return}
   if(act==='sgo'){sGo(b.dataset.col,id);return}
   if(act==='dtlX'){dtlClose();return}
+  if(act==='dDel'){if(dtlBusy)return;clearTimeout(asTimer);asOn=false;const c=b.dataset.col,k=DTL&&DTL.key;dtlBusy=true;await dtlOutAnim();dtlBusy=false;if(k)S[k]=null;DTLKEYS.forEach(x=>{if(S[x]===id)S[x]=null});render(true);await remove(c,id);return}
+  if(act==='esave'&&b.dataset.file&&$('#dtl')&&!dtlBusy){dtlBusy=true;await dtlOutAnim();dtlBusy=false}
   if(act==='swDel'){await swDelDo(b);return}
   if(act==='trBack'){const c=b.dataset.col;const o=((S.tr||{})[c]||[]).find(x=>x.id===id);if(!o)return;const d={trash:null};const k=keyOf(c,Object.assign({},o,{trash:null}));if(k)d.pri=entriesOf(k).length+1;await upd(c,id,d);toast('되돌렸습니다');return}
   if(act==='trDel'){if(b.dataset.sure){await del(b.dataset.col,id);toast('완전히 삭제했습니다')}else{b.dataset.sure='1';b.textContent='한 번 더 누르면 완전 삭제'}return}
@@ -1175,8 +1259,8 @@ view.addEventListener('click',async e=>{
   else if(act==='rtClose'){S.ropen=null;render(true)}
   else if(act==='rtDone'){const t=today();await upd('items',id,{lastDone:t,prevDone:it.lastDone||'',prevNext:it.next||t,next:nextOn(it.cyc,addDay(t,1))})}
   else if(act==='rtUndo'){await upd('items',id,{lastDone:it.prevDone||'',next:it.prevNext||today()})}
-  else if(act==='rtPause'){S.ropen=null;await upd('items',id,{paused:true})}
-  else if(act==='rtResume'){S.ropen=null;await upd('items',id,{paused:false,next:nextOn(it.cyc||{k:'day'},today())})}
+  else if(act==='rtPause'){await upd('items',id,{paused:true})}
+  else if(act==='rtResume'){await upd('items',id,{paused:false,next:nextOn(it.cyc||{k:'day'},today())})}
   else if(act==='rtSave'){const v=rteVal('rt-title');if(!v.text){note('루틴 내용을 적어 주세요.');return}const c={k:val('rt-k')||'biz',d:val('rt-d')||''};let nx=val('rt-next')||today();const oc=it.cyc||{};if((oc.k!==c.k||String(oc.d||'')!==String(c.d||''))&&nx===it.next)nx=nextOn(c,today());const project=val('rt-proj')==='__new'?'':val('rt-proj');S.ropen=null;await place('items',id,{title:v.text,html:v.html,cyc:c,next:nx,project,dom:val('rt-dom')||dm(it)})}
   else if(act==='bpickNo'){S.bpick=null;render(true)}
   else if(act==='bpickOk'){const pos=val('bk-pri');S.bpick=null;S.open=null;await place('items',id,{place:'backlog'},pos)}
