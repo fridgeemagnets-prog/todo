@@ -24,7 +24,7 @@
    COLOUR white ground, near-black ink, one slate blue for current step, green done, amber waiting
    TYPE Noto Sans KR 700 titles + 400 text
    LAYOUT sticky capture bar on top, tabs under it, one column of rows; project detail as boxes then flow then lists */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111418);--ink:light-dark(#141414,#ececec);--mut:light-dark(#5b6168,#a3a8ae);--line:light-dark(#e2e5e9,#2b3138);--soft:light-dark(#f4f6f8,#1a1f25);--acc:light-dark(#1f5f8b,#86bde6);--accbg:light-dark(#e7f0f7,#162a3b);--ok:light-dark(#1c7449,#74d6a4);--okbg:light-dark(#e6f4ec,#13291f);--wait:light-dark(#975900,#f2b65e);--waitbg:light-dark(#fdf1de,#2e2213);--red:light-dark(#b8261c,#ff8f86);--tdbg:light-dark(#e6f0fc,#15263b);--tdln:light-dark(#c4dbf6,#24456b);--tdink:light-dark(#1d4f86,#a9cdf5);--ntbg:light-dark(#fdeedd,#3b2715);--ntln:light-dark(#f6d2ad,#6b4524);--ntink:light-dark(#8a4a12,#f5c99f)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14120e);--ink:light-dark(#221e16,#eeeae1);--mut:light-dark(#635d51,#aba597);--line:light-dark(#e6e1d6,#34302a);--soft:light-dark(#f6f3ec,#1f1c17);--pri:#f9e08b;--prihov:light-dark(#f3d46a,#fbe7a3);--priink:#3a2c06;--priedge:light-dark(#9a7a14,#f9e08b);--acc:light-dark(#1f5f8b,#86bde6);--accbg:light-dark(#e7f0f7,#162a3b);--ok:light-dark(#1c7449,#74d6a4);--okbg:light-dark(#e6f4ec,#13291f);--wait:light-dark(#a1305e,#f4a3c3);--waitbg:light-dark(#fbeaf1,#33192a);--warn:light-dark(#975900,#f2b65e);--warnbg:light-dark(#fdf1de,#2e2213);--red:light-dark(#b8261c,#ff8f86);--tdbg:light-dark(#e6f0fc,#15263b);--tdln:light-dark(#c4dbf6,#24456b);--tdink:light-dark(#1d4f86,#a9cdf5);--ntbg:light-dark(#e2f4f5,#112c30);--ntln:light-dark(#abdde3,#1f535a);--ntink:light-dark(#0f5f6a,#9edce4)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -55,7 +55,7 @@ header.top{position:relative;background:var(--bg);border-bottom:1px solid var(--
 #cap .r2,#cap .r2.m4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #cap .r2 input{min-height:40px}#capPri{order:1}#capFrom{order:2}#capWhen{order:3;grid-column:1/-1}#capUrl{order:4;grid-column:1/-1}
 #capBtn{height:50px;border-radius:12px;font-size:10.5pt}
-#capOpen{position:fixed;z-index:8;right:max(16px,calc((100vw - 1100px)/2 + 16px));bottom:calc(18px + env(safe-area-inset-bottom,0px));height:52px;min-height:0;padding:0 20px 0 16px;border-radius:26px;border:0;background:var(--ink);color:var(--bg);font-size:10.5pt;font-weight:500;display:flex;align-items:center;gap:6px;box-shadow:0 8px 22px rgba(0,0,0,.22);transition:transform .25s,opacity .25s}
+#capOpen{position:fixed;z-index:8;right:max(16px,calc((100vw - 1100px)/2 + 16px));bottom:calc(18px + env(safe-area-inset-bottom,0px));height:52px;min-height:0;padding:0 20px 0 16px;border-radius:26px;border:1px solid var(--priedge);background:var(--pri);color:var(--priink);font-size:10.5pt;font-weight:500;display:flex;align-items:center;gap:6px;box-shadow:0 8px 22px rgba(0,0,0,.22);transition:transform .25s,opacity .25s}
 #capOpen[hidden]{display:none}#capOpen.away{opacity:0;transform:translateY(16px) scale(.92);pointer-events:none}
 #toTop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 @media(pointer:coarse){#cap #capIn{font-size:16px}}
@@ -115,14 +115,15 @@ img[data-img]:not([src]){width:120px;height:80px}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
 button:hover{background:var(--soft)}
-button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500}
+button.pri{background:var(--pri);color:var(--priink);border-color:var(--priedge);font-weight:500}
+button.pri:hover{background:var(--prihov)}
 button.ghost{border-color:transparent;color:var(--mut)}
 nav#tabs{display:flex;gap:2px;overflow-x:auto;margin-top:8px}
 nav#tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;font-size:16px;color:var(--mut)}
 nav#tabs button.on{border-bottom-color:var(--acc);color:var(--ink);font-weight:700}
 .n{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:11px;background:var(--soft);font-size:14px;text-align:center;font-weight:500}
 main{padding-bottom:80px}
-.note{margin:14px 0;padding:12px 14px;border-radius:10px;background:var(--waitbg);color:var(--wait);font-size:15px}
+.note{margin:14px 0;padding:12px 14px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-size:15px}
 .sum{display:flex;flex-wrap:wrap;gap:8px 20px;margin:16px 0 4px;color:var(--mut);font-size:15px}
 .sum b{color:var(--ink);font-size:20px;margin-right:4px}
 .row{border-bottom:1px solid var(--line);padding:14px 0;display:grid;gap:8px}
