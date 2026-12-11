@@ -38,7 +38,28 @@ header.top{position:relative;background:var(--bg);border-bottom:1px solid var(--
 #toTop.show{opacity:1;transform:none;pointer-events:auto}
 .rv{opacity:0;transform:translateY(18px)}
 .rv.rv-in{opacity:1;transform:none;transition:opacity .45s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
-@media (prefers-reduced-motion:reduce){#mini,#mini.show,#toTop{transition:none}.rv{opacity:1;transform:none}}
+#capSheet{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;justify-content:center;pointer-events:none;visibility:hidden;transition:visibility 0s linear .34s}
+#capSheet.open{visibility:visible;transition:none}
+#capSheet .sh{pointer-events:auto;width:100%;max-width:560px;max-height:86vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -10px 34px rgba(0,0,0,.18);padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .34s cubic-bezier(.2,.8,.2,1)}
+#capSheet.open .sh{transform:none}
+#cap{display:grid;gap:10px}#cap[hidden]{display:none}
+#cap .grab{justify-self:center;width:36px;height:4px;border-radius:2px;background:var(--line);margin-bottom:2px}
+#cap .shtop{display:flex;align-items:center;gap:10px}#cap .shtop h2{margin:0;font-size:12pt}
+#cap .dseg{align-self:center}#cap .dseg button{height:30px;flex:none}
+#capClose{min-height:0;width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center}
+#cap .seg{height:auto;border:0;border-radius:0;overflow:visible;gap:6px;flex-wrap:wrap}
+#cap .seg button{height:32px;min-height:0;padding:0 14px;border:1px solid var(--line);border-radius:16px;color:var(--mut)}
+#cap .seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#cap #capIn{min-height:110px;max-height:40vh;border:1.5px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:10.5pt;resize:none}
+#capTb{display:none;margin-top:6px}#cap .capbox.tbon #capTb{display:block}
+#cap .r2,#cap .r2.m4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#cap .r2 input{min-height:40px}#capPri{order:1}#capFrom{order:2}#capWhen{order:3;grid-column:1/-1}#capUrl{order:4;grid-column:1/-1}
+#capBtn{height:50px;border-radius:12px;font-size:10.5pt}
+#capOpen{position:fixed;z-index:8;right:max(16px,calc((100vw - 1100px)/2 + 16px));bottom:calc(18px + env(safe-area-inset-bottom,0px));height:52px;min-height:0;padding:0 20px 0 16px;border-radius:26px;border:0;background:var(--ink);color:var(--bg);font-size:10.5pt;font-weight:500;display:flex;align-items:center;gap:6px;box-shadow:0 8px 22px rgba(0,0,0,.22);transition:transform .25s,opacity .25s}
+#capOpen[hidden]{display:none}#capOpen.away{opacity:0;transform:translateY(16px) scale(.92);pointer-events:none}
+#toTop{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+@media(pointer:coarse){#cap #capIn{font-size:16px}}
+@media (prefers-reduced-motion:reduce){#mini,#mini.show,#toTop,#capSheet .sh,#capOpen{transition:none}.rv{opacity:1;transform:none}}
 #mini .mrow{display:flex;align-items:center;gap:8px}
 #mcap{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
 #mcap .seg{height:34px;border-width:1px;border-radius:8px;flex:none}#mcap .seg button{padding:0 9px;font-size:8.5pt}
@@ -50,8 +71,6 @@ h2{font-size:20px;margin:28px 0 10px;letter-spacing:-.01em}
 h3{font-size:17px;margin:0}
 #cap{display:grid;gap:8px}
 #cap .r1{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
-#cap .r2{display:grid;grid-template-columns:auto 104px minmax(0,1fr) minmax(0,1fr);gap:8px}
-#cap .r2.m4{grid-template-columns:auto 104px minmax(0,1fr) 200px minmax(0,1fr)}
 #cap .r2 input{min-height:40px;padding:6px 12px;font-size:15px}
 .fbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .fbar button{min-height:0;height:30px;padding:0 12px;border-radius:15px;font-size:8.5pt;color:var(--mut)}
@@ -183,7 +202,6 @@ input,select,textarea,button,nav#tabs button,#cap .r2 input,input.prio,.rt,.st,.
 button{min-height:34px;padding:0 12px}
 input,select{min-height:34px;padding:6px 10px}
 textarea{min-height:64px;padding:6px 10px}
-#cap .r2 input{min-height:32px}
 .seg{height:52px}
 .kb{height:20px;line-height:20px}
 .pill{min-height:24px;padding:0 8px}button.pill{min-height:26px}
@@ -200,13 +218,7 @@ input.prio{width:48px;min-height:30px;height:30px}
 <header class="top">
 <div class="wrap">
 <div class="hrow"><h1>업무 관리</h1><div id="dsw" class="spd dsw" role="group" aria-label="보기 범위" hidden><button type="button" data-dv="all">전체</button><button type="button" data-dv="w">회사</button><button type="button" data-dv="p">개인</button></div></div>
-<form id="cap" autocomplete="off" hidden>
-<div class="r1"><div class="seg" role="group" aria-label="종류"><button type="button" data-kind="todo" class="on">To-do</button><button type="button" data-kind="note">지식</button><button type="button" data-kind="meet">회의</button><button type="button" data-kind="event">일정</button></div>
-<div id="capIn" class="rte" contenteditable="true" role="textbox" aria-multiline="true" data-ph="떠오른 일을 바로 적고 Enter (줄바꿈은 Shift+Enter)" aria-label="새 항목 입력"></div>
-<button class="pri" id="capBtn">담기</button></div>
-<div id="capTb"></div>
-<div class="r2"><div class="spd dseg" id="capDom" role="group" aria-label="회사 또는 개인"><button type="button" data-cd="w">회사</button><button type="button" data-cd="p">개인</button></div><input id="capPri" type="number" inputmode="numeric" min="1" placeholder="우선순위" aria-label="우선순위 (비우면 맨 뒤)"><input id="capUrl" type="url" inputmode="url" placeholder="출처 URL (선택)" aria-label="출처 URL"><input id="capWhen" type="datetime-local" aria-label="회의 일시" style="display:none"><input id="capFrom" placeholder="누구로부터 (선택)" aria-label="누구로부터"></div>
-</form>
+
 <nav id="tabs" aria-label="보기" hidden>
 <button data-tab="inbox">Inbox 회사<span class="n" id="n-inbox">0</span></button>
 <button data-tab="inboxp">Inbox 개인<span class="n" id="n-inboxp">0</span></button>
@@ -225,6 +237,17 @@ input.prio{width:48px;min-height:30px;height:30px}
 <div id="mini" aria-hidden="true"><div class="wrap mrow"><div id="dswM" class="spd dsw" role="group" aria-label="보기 범위"><button type="button" data-dv="all">전체</button><button type="button" data-dv="w">회사</button><button type="button" data-dv="p">개인</button></div><form id="mcap" autocomplete="off"><div class="seg" role="group" aria-label="종류"><button type="button" data-kind="todo">To-do</button><button type="button" data-kind="note">지식</button><button type="button" data-kind="meet">회의</button><button type="button" data-kind="event">일정</button></div><input id="mIn" aria-label="새 항목 한 줄 입력" enterkeyhint="done"><button class="pri">담기</button></form></div></div>
 <button type="button" id="toTop" aria-label="맨 위로" tabindex="-1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
 <main class="wrap" id="view"><p class="empty" style="margin-top:20px">불러오는 중입니다.</p></main>
+<div id="capSheet" aria-hidden="true"><div class="sh" role="dialog" aria-label="새로 담기">
+<form id="cap" autocomplete="off" hidden>
+<div class="grab" aria-hidden="true"></div>
+<div class="shtop"><h2>새로 담기</h2><div class="spd dseg" id="capDom" role="group" aria-label="회사 또는 개인"><button type="button" data-cd="w">회사</button><button type="button" data-cd="p">개인</button></div><span style="flex:1"></span><button type="button" class="ghost" id="capClose" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="seg" role="group" aria-label="종류"><button type="button" data-kind="todo" class="on">To-do</button><button type="button" data-kind="note">지식</button><button type="button" data-kind="meet">회의</button><button type="button" data-kind="event">일정</button></div>
+<div class="capbox"><div id="capIn" class="rte" contenteditable="true" role="textbox" aria-multiline="true" data-ph="떠오른 일 적기" aria-label="새 항목 입력"></div>
+<div id="capTb"></div></div>
+<div class="r2"><input id="capPri" type="number" inputmode="numeric" min="1" placeholder="우선순위" aria-label="우선순위 (비우면 맨 뒤)"><input id="capUrl" type="url" inputmode="url" placeholder="출처 URL (선택)" aria-label="출처 URL"><input id="capWhen" type="datetime-local" aria-label="회의 일시" style="display:none"><input id="capFrom" placeholder="누구로부터 (선택)" aria-label="누구로부터"></div>
+<button class="pri" id="capBtn">담기</button>
+</form></div></div>
+<button type="button" id="capOpen" aria-label="새로 등록" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>등록</button>
 <footer class="wrap" id="foot" hidden><button class="ghost" id="logout">로그아웃</button></footer>
 <script type="module">
 
@@ -558,7 +581,7 @@ const mSort=(a,b)=>((b.when||b.createdAt||'')).localeCompare(a.when||a.createdAt
 function vMeets(){
   const list=S.meets.filter(m=>m.place!=='inbox'&&vis(m)).sort(mSort);
   let h='<div class="sum"><span><b>'+list.length+'</b>건 회의 기록</span></div>';
-  if(!list.length)return h+'<p class="empty">정리된 회의가 없습니다. 위 입력창에서 \'회의\'를 골라 메모를 적고, Inbox에서 \'정리 완료\'를 누르면 여기로 들어옵니다.</p>';
+  if(!list.length)return h+'<p class="empty">정리된 회의가 없습니다. 아래 \'등록\'에서 \'회의\'를 골라 메모를 적고, Inbox에서 \'정리 완료\'를 누르면 여기로 들어옵니다.</p>';
   return h+list.map(m=>meetRow(m,0,false)).join('');
 }
 
@@ -586,7 +609,7 @@ function vEvents(){
   let h='<div class="sum"><span><b>'+tdL.length+'</b>건 오늘 일정</span><span><b>'+wkL.length+'</b>건 이번 주 남은 일정</span></div>';
   h+='<div class="fbar" role="group" aria-label="일정 보기">'+[['list','목록'],['cal','달력']].map(([k,l])=>'<button data-act="evv" data-v="'+k+'" aria-pressed="'+(S.evView===k)+'"'+(S.evView===k?' class="on"':'')+'>'+l+'</button>').join('')+'</div>';
   if(S.evView==='cal')return h+vCal(all,t);
-  if(!all.length)return h+'<p class="empty">등록된 일정이 없습니다. 위 입력창에서 \'일정\'을 골라 적고, Inbox에서 \'일정 탭으로\'를 누르면 여기로 들어옵니다.</p>';
+  if(!all.length)return h+'<p class="empty">등록된 일정이 없습니다. 아래 \'등록\'에서 \'일정\'을 골라 적고, Inbox에서 \'일정 탭으로\'를 누르면 여기로 들어옵니다.</p>';
   const sec=(name,l)=>'<div class="grp"><h3><span>'+name+'</span><span class="n">'+l.length+'</span></h3>'+(l.length?l.map(v=>evRow(v,0,false)).join(''):'<p class="empty">일정이 없습니다.</p>')+'</div>';
   h+=sec('오늘',tdL)+sec('이번 주',wkL)+sec('이후',laL);
   if(paL.length)h+='<div class="grp"><h3><button class="tgl" data-act="evPast" aria-expanded="'+S.evPast+'"><span class="tri" aria-hidden="true">'+(S.evPast?'▾':'▸')+'</span>지난 일정</button><span class="n">'+paL.length+'</span></h3>'+(S.evPast?paL.map(v=>evRow(v,0,false)).join(''):'')+'</div>';
@@ -629,7 +652,7 @@ function vInbox(d){
   const t=today();
   const quick=S.items.filter(i=>dm(i)===d&&i.mode==='즉시'&&i.doneAt&&ymd(new Date(i.doneAt))===t).length;
   let h='<div class="sum"><span><b>'+list.length+'</b>건 분류 대기</span><span><b>'+quick+'</b>건 오늘 2분 처리</span></div>';
-  if(!list.length)return h+'<p class="empty">'+DOMN[d]+' Inbox가 비었습니다. 위 입력창에서 \''+DOMN[d]+'\'을 고르고 적으면 여기로 들어옵니다.</p>';
+  if(!list.length)return h+'<p class="empty">'+DOMN[d]+' Inbox가 비었습니다. 아래 \'등록\'에서 \''+DOMN[d]+'\'을 고르고 적으면 여기로 들어옵니다.</p>';
   const grp=e=>e.col==='events'?'ev':e.col==='meets'?'meet':e.col==='notes'?'note':e.o.speed==='즉시'?'now':e.o.speed==='시간'?'slow':'none';
   const FL=[['all','전체'],['now','즉시'],['slow','시간 필요'],['none','미판단'],['note','지식'],['meet','회의'],['ev','일정']];
   const cnt=f=>f==='all'?list.length:list.filter(e=>grp(e)===f).length;
@@ -693,7 +716,7 @@ function noteRow(n,showProj,num){
 }
 function vNotes(){
   const total=S.notes.filter(n=>n.place!=='inbox'&&vis(n)).length;
-  if(!total)return '<p class="empty" style="margin-top:20px">모아 둔 지식이 없습니다. 입력창에서 지식을 고르고 적으면 Inbox를 거쳐 여기로 옵니다.</p>';
+  if(!total)return '<p class="empty" style="margin-top:20px">모아 둔 지식이 없습니다. 아래 \'등록\'에서 \'지식\'을 고르고 적으면 Inbox를 거쳐 여기로 옵니다.</p>';
   let h='<div class="sum"><span><b>'+total+'</b>건 지식</span></div>';
   const gs=projSorted().map(p=>({p,l:ent('note:'+p.id)})).filter(g=>g.l.length);
   const none=ent('note:');
@@ -815,7 +838,7 @@ $('#cap').addEventListener('submit',async e=>{
   await addAt('items',{dom,title:t,html,place:'inbox',mode:'',status:'시작 전',project:'',due:'',repeat:'',rr:'',collab:'',share:'',basis:'',url,from,device,createdAt:new Date().toISOString()},pos);
 });
 
-function setKind(k){const prev=S.capKind;S.capKind=k;const cw=$('#capWhen'),cf=$('#capFrom');const tw=k==='meet'||k==='event';if(cw){cw.parentElement.classList.toggle('m4',tw);cw.style.display=tw?'':'none';cw.setAttribute('aria-label',k==='event'?'일정 시작 일시':'회의 일시');cw.title=k==='event'?'일정 시작 일시 (비우면 오늘 날짜, 시간 미정)':'회의 일시';if(k==='meet'&&(!cw.value||prev!=='meet'))cw.value=nowLocal();if(k==='event'&&prev!=='event')cw.value=''}if(cf){cf.placeholder=k==='meet'?'참석자 (선택)':k==='event'?'장소 (선택)':'누구로부터 (선택)';cf.setAttribute('aria-label',k==='meet'?'참석자':k==='event'?'장소':'누구로부터')}document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.kind===k));$('#capIn').dataset.ph=k==='event'?'일정 제목을 적고 Enter (시작 일시는 아래 칸)':k==='meet'?'회의 메모를 적고 Enter (줄바꿈은 Shift+Enter)':k==='note'?'알아 둘 내용을 적고 Enter (줄바꿈은 Shift+Enter)':'떠오른 일을 바로 적고 Enter (줄바꿈은 Shift+Enter)';try{localStorage.setItem('wm-kind',k)}catch(e){}miniPh()}
+function setKind(k){const prev=S.capKind;S.capKind=k;const cw=$('#capWhen'),cf=$('#capFrom');const tw=k==='meet'||k==='event';if(cw){cw.parentElement.classList.toggle('m4',tw);cw.style.display=tw?'':'none';cw.setAttribute('aria-label',k==='event'?'일정 시작 일시':'회의 일시');cw.title=k==='event'?'일정 시작 일시 (비우면 오늘 날짜, 시간 미정)':'회의 일시';if(k==='meet'&&(!cw.value||prev!=='meet'))cw.value=nowLocal();if(k==='event'&&prev!=='event')cw.value=''}if(cf){cf.placeholder=k==='meet'?'참석자 (선택)':k==='event'?'장소 (선택)':'누구로부터 (선택)';cf.setAttribute('aria-label',k==='meet'?'참석자':k==='event'?'장소':'누구로부터')}document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.kind===k));$('#capIn').dataset.ph=k==='event'?'일정 제목 적기 (시작 일시는 아래 칸)':k==='meet'?'회의 메모 적기':k==='note'?'알아 둘 내용 적기':'떠오른 일 적기';try{localStorage.setItem('wm-kind',k)}catch(e){}miniPh()}
 setKind(S.capKind);
 $('#capTb').innerHTML=toolbar('capIn');
 $('#capIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229&&!inList()){e.preventDefault();$('#cap').requestSubmit()}});
@@ -823,7 +846,7 @@ view.addEventListener('keydown',e=>{
   const t=e.target;if(!t.dataset||!t.dataset.enter||e.key!=='Enter'||e.shiftKey||e.isComposing||e.keyCode===229||inList())return;
   e.preventDefault();const b=view.querySelector('button[data-act="'+t.dataset.enter+'"][data-id="'+CSS.escape(t.dataset.id)+'"]');if(b)b.click();
 });
-$('.seg').addEventListener('click',e=>{const b=e.target.closest('button[data-kind]');if(b){setKind(b.dataset.kind);$('#capIn').focus()}});
+$('#cap .seg').addEventListener('click',e=>{const b=e.target.closest('button[data-kind]');if(b){setKind(b.dataset.kind);$('#capIn').focus()}});
 function miniPh(){const m=$('#mIn');if(m)m.placeholder=DOMN[S.capDom==='p'?'p':'w']+' Inbox · '+({todo:'To-do',note:'지식',meet:'회의 메모',event:'일정'}[S.capKind]||'To-do')}
 const onDsw=e=>{const b=e.target.closest('button[data-dv]');if(!b)return;S.dom=b.dataset.dv;try{localStorage.setItem('wm-dom',S.dom)}catch(x){}if(S.tab!=='inbox'&&S.tab!=='inboxp'&&S.dom!=='all')S.capDom=S.dom;S.open=null;S.nopen=null;S.mopen=null;S.eopen=null;S.ropen=null;S.pick=null;S.rpick=null;S.bpick=null;if(S.proj){const p=S.projects.find(x=>x.id===S.proj);if(p&&!vis(p)){S.proj=null;S.pedit=false}}render(true)};
 $('#dsw').addEventListener('click',onDsw);$('#dswM').addEventListener('click',onDsw);
@@ -831,6 +854,12 @@ $('#mcap .seg').addEventListener('click',e=>{const b=e.target.closest('button[da
 $('#mcap').addEventListener('submit',e=>{e.preventDefault();const v=$('#mIn').value.trim();if(!v){$('#mIn').focus();return}$('#capIn').textContent=v;$('#mIn').value='';S.fromMini=true;$('#cap').requestSubmit()});
 $('#moreBtn').addEventListener('click',()=>{const n=$('#tabs');const o=n.classList.toggle('open');$('#moreBtn').textContent=o?'접기 ▴':'더보기 ▾';$('#moreBtn').setAttribute('aria-expanded',o)});
 const hdr=$('header.top');new IntersectionObserver(es=>{const on=!es[0].isIntersecting&&!$('#cap').hidden;const m=$('#mini');m.classList.toggle('show',on);m.setAttribute('aria-hidden',!on)}).observe(hdr);
+$('#capOpen').addEventListener('click',()=>openSheet(true));
+$('#capClose').addEventListener('click',closeSheet);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#capSheet').classList.contains('open')){const sws=$('#capTb .sws:not([hidden])');if(sws){sws.hidden=true;return}closeSheet()}});
+addEventListener('scroll',()=>{const sh=$('#capSheet');if(!sh.classList.contains('open'))return;if(sh.contains(document.activeElement)){sheetY=scrollY;return}if(Math.abs(scrollY-sheetY)>24)closeSheet()},{passive:true});
+$('#capIn').addEventListener('focus',()=>$('#capIn').closest('.capbox').classList.add('tbon'));
+$('#capSheet').addEventListener('focusout',e=>{const r=e.relatedTarget;if(r&&!$('#capSheet').contains(r))$('#capIn').closest('.capbox').classList.remove('tbon')});
 const tt=$('#toTop');let ttOn=false;addEventListener('scroll',()=>{const on=scrollY>600&&!$('#cap').hidden;if(on!==ttOn){ttOn=on;tt.classList.toggle('show',on);tt.tabIndex=on?0:-1}},{passive:true});
 tt.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
 $('#capDom').addEventListener('click',e=>{const b=e.target.closest('button[data-cd]');if(!b)return;S.capDom=b.dataset.cd;counts()});
@@ -948,9 +977,12 @@ function subscribeAll(){
   const sub=(col,key,sort)=>db.collection(col).onSnapshot(s=>{S[key]=s.docs.map(d=>Object.assign({id:d.id},d.data()));if(sort)S[key].sort(sort);S.loaded[col]=1;if(Object.keys(S.loaded).length===SNAP.length){clearTimeout(timer);if(S.err.startsWith('데이터를'))S.err=''}saveSnap();render()},err=>{clearTimeout(timer);S.err='데이터 연결이 끊겼습니다. 페이지를 다시 열어 주세요. ('+(err&&err.code||'error')+')';render(true)});
   unsubs=[sub('projects','projects',(a,b)=>(a.order||0)-(b.order||0)),sub('items','items'),sub('logs','logs'),sub('notes','notes'),sub('meets','meets'),sub('events','events')];
 }
-function showApp(){$('#cap').hidden=false;$('#tabs').hidden=false;$('#dsw').hidden=false;$('#foot').hidden=!!window.__TEST_DB;S.ready=true;render(true)}
+let sheetY=0,sheetShown=false;
+function openSheet(focus){const sh=$('#capSheet');sh.classList.add('open');sh.setAttribute('aria-hidden','false');$('#capOpen').classList.add('away');sheetY=scrollY;if(focus)setTimeout(()=>{try{$('#capIn').focus({preventScroll:true})}catch(e){}},60)}
+function closeSheet(){const sh=$('#capSheet');if(!sh.classList.contains('open'))return;sh.classList.remove('open');sh.setAttribute('aria-hidden','true');$('#capOpen').classList.remove('away');$('#capIn').closest('.capbox').classList.remove('tbon');const a=document.activeElement;if(a&&sh.contains(a))a.blur()}
+function showApp(){$('#cap').hidden=false;$('#capOpen').hidden=false;if(!sheetShown){sheetShown=true;setTimeout(()=>openSheet(!matchMedia('(pointer:coarse)').matches),250)}$('#tabs').hidden=false;$('#dsw').hidden=false;$('#foot').hidden=!!window.__TEST_DB;S.ready=true;render(true)}
 function showLogin(msg){
-  $('#cap').hidden=true;$('#tabs').hidden=true;$('#dsw').hidden=true;$('#mini').classList.remove('show');$('#toTop').classList.remove('show');$('#foot').hidden=true;S.projects=[];S.items=[];S.logs=[];S.notes=[];S.meets=[];S.events=[];
+  $('#cap').hidden=true;$('#capOpen').hidden=true;closeSheet();$('#tabs').hidden=true;$('#dsw').hidden=true;$('#mini').classList.remove('show');$('#toTop').classList.remove('show');$('#foot').hidden=true;S.projects=[];S.items=[];S.logs=[];S.notes=[];S.meets=[];S.events=[];
   view.innerHTML='<form id="login" class="box" style="max-width:420px;margin:28px auto;display:grid;gap:12px"><h2 style="margin:0">로그인</h2><label class="lab" for="lg-email">이메일</label><input id="lg-email" type="email" autocomplete="username" required><label class="lab" for="lg-pw">비밀번호</label><input id="lg-pw" type="password" autocomplete="current-password" required>'+(msg?'<p class="note" style="margin:0">'+esc(msg)+'</p>':'')+'<button class="pri" type="submit">로그인</button><p class="empty" style="margin:0;font-size:14px">한 번 로그인하면 이 기기에서는 로그아웃할 때까지 유지됩니다.</p></form>';
 }
 const wrap=(fs,uid)=>({collection:c=>{const ref=collection(fs,'users',uid,c);return{
