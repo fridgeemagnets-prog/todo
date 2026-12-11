@@ -430,7 +430,7 @@ const inList=()=>{const s=getSelection();const n=s.anchorNode;const el=n&&(n.nod
 const srcLink=i=>(safeUrl(i.url)?'<a class="src" href="'+esc(safeUrl(i.url))+'" target="_blank" rel="noopener noreferrer">출처 ↗</a>':'')+mSrc(i);
 const mSrc=i=>{if(!i.src||!String(i.src).startsWith('meet:'))return '';const m=S.meets.find(x=>x.id===i.src.slice(5));return m?'<button type="button" class="lnk" data-act="goMeet" data-id="'+esc(m.id)+'">출처: '+esc(mWhen(m,true))+' 회의</button>':''};
 const scls=s=>'s-'+String(s||'').replace(/\s/g,'');
-try{S.tab=localStorage.getItem('wm-tab')||'inbox';S.capKind=localStorage.getItem('wm-kind')||'todo';S.dom=localStorage.getItem('wm-dom')||'all';S.evView=localStorage.getItem('wm-evview')||'list'}catch(e){}
+try{S.tab=localStorage.getItem('wm-tab')||'inbox';S.capKind='todo';S.dom=localStorage.getItem('wm-dom')||'all';S.evView=localStorage.getItem('wm-evview')||'list'}catch(e){}
 if(!['all','w','p'].includes(S.dom))S.dom='all';
 S.capDom=S.tab==='inboxp'?'p':S.tab==='inbox'?'w':S.dom==='p'?'p':'w';
 const iso=v=>v?new Date(v+'T09:00:00').toISOString():new Date().toISOString();
