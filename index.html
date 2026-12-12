@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="app-build" content="20261213015754">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1617,6 +1618,23 @@ let sheetY=0,sheetShown=false;
   sh.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;begin(e.clientX,e.clientY,e.target,true)});
   addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&cg&&cg.mouse)move(e.clientX,e.clientY)});
   addEventListener('pointerup',e=>{if(e.pointerType==='mouse'&&cg&&cg.mouse)finish()});
+})();
+/* 새 버전 자동 반영: 열 때·다시 돌아올 때 최신 파일인지 확인 */
+(()=>{
+  const cur=(document.querySelector('meta[name="app-build"]')||{}).content||'';let pend='',last=0;
+  const safe=()=>!DTL&&!$('#capSheet').classList.contains('open')&&!asOn&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('input,textarea,select,[contenteditable]'))&&!sw;
+  const go=()=>{try{sessionStorage.setItem('wm-upd',pend)}catch(x){}location.reload()};
+  async function check(){
+    if(!cur||cur==='BUILD'||Date.now()-last<30000)return;last=Date.now();
+    try{const r=await fetch(location.href.split('#')[0],{cache:'reload'});const t=await r.text();const m=t.match(/name="app-build" content="([^"]+)"/);if(!m||m[1]===cur)return;
+      pend=m[1];let tried='';try{tried=sessionStorage.getItem('wm-upd')||''}catch(x){}
+      if(tried===pend){pend='';toast('새 버전이 있습니다. 잠시 뒤 다시 열면 반영됩니다');return}
+      if(safe())go();else toast('새 버전이 있습니다. 작성 중인 내용을 마치면 새로고침됩니다');
+    }catch(x){}
+  }
+  setInterval(()=>{if(pend&&safe())go()},4000);
+  setTimeout(check,1500);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
 })();
 function openSheet(focus){S.capDom=S.dom;counts();const sh=$('#capSheet');sh.classList.add('open');$('#capDim').classList.add('on');document.documentElement.classList.add('sheetOn');navOv();sh.setAttribute('aria-hidden','false');$('#capOpen').classList.add('away');sheetY=scrollY;if(focus)setTimeout(()=>{try{$('#capIn').focus({preventScroll:true})}catch(e){}},60)}
 function closeSheet(){const sh=$('#capSheet');if(!sh.classList.contains('open'))return;sh.classList.remove('open');$('#capDim').classList.remove('on');document.documentElement.classList.remove('sheetOn');sh.setAttribute('aria-hidden','true');$('#capOpen').classList.remove('away');$('#capIn').closest('.capbox').classList.remove('tbon');const a=document.activeElement;if(a&&sh.contains(a))a.blur();navOvClosed()}
