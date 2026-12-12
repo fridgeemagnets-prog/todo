@@ -951,7 +951,7 @@ function vHist(){
   const list=flowList('hist').sort((a,b)=>String(b.histAt||b.doneAt||'').localeCompare(String(a.histAt||a.doneAt||'')));
   return '<div class="sum"><span><b>'+list.length+'</b>건 히스토리</span></div>'+trkSecs(list,i=>actionRow(i,true,0,fBtns(i,FDEF.hist),doneTxt(i)));
 }
-function modeSw(){const el=$('#modeSw');if(!el)return;const t=today();el.innerHTML=['w','p'].map(d=>{const on=S.dom===d;let x='';if(!on){const ib=entriesOf(kd('inbox',d)).length;const late=S.items.filter(i=>dm(i)===d&&i.place==='active'&&!i.hist&&i.status!=='완료'&&i.due&&i.due<t).length;x=(ib?'<span class="n" title="'+DOMN[d]+' Inbox">'+ib+'</span>':'')+(late?'<span class="mlate" title="'+DOMN[d]+' 마감 지남">'+late+'</span>':'')}return '<button type="button" data-m="'+d+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+DOMN[d]+x+'</button>'}).join('')}
+function modeSw(){const el=$('#modeSw');if(!el)return;const t=today();const nh=['w','p'].map(d=>{const on=S.dom===d;let x='';if(!on){const ib=entriesOf(kd('inbox',d)).length;const late=S.items.filter(i=>dm(i)===d&&i.place==='active'&&!i.hist&&i.status!=='완료'&&i.due&&i.due<t).length;x=(ib?'<span class="n" title="'+DOMN[d]+' Inbox">'+ib+'</span>':'')+(late?'<span class="mlate" title="'+DOMN[d]+' 마감 지남">'+late+'</span>':'')}return '<button type="button" data-m="'+d+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+DOMN[d]+x+'</button>'}).join('');if(el.__h!==nh){el.innerHTML=nh;el.__h=nh}}
 function vBacklog(){
   const list=ent('backlog');
   if(!list.length)return '<p class="empty" style="margin-top:20px">백로그가 비었습니다.</p>';
@@ -1208,7 +1208,7 @@ function vTrash(){
 }
 
 const rvIO='IntersectionObserver' in window?new IntersectionObserver(es=>{let n=0;es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;el.style.transitionDelay=Math.min(n++*45,225)+'ms';el.classList.add('rv-in');rvIO.unobserve(el);setTimeout(()=>{el.classList.remove('rv','rv-in');el.style.transitionDelay=''},800)})},{rootMargin:'0px 0px -30px 0px'}):null;
-function reveal(){if(!rvIO)return;rvIO.disconnect();if(RMQ.matches)return;const h=innerHeight;view.querySelectorAll('.row,.card,.grp>h3,.box,.cal').forEach(el=>{if(el.parentElement.closest('.row,.card,#dtl'))return;if(el.getBoundingClientRect().top>h){el.classList.add('rv');rvIO.observe(el)}})}
+function reveal(){if(!rvIO)return;if(rvTab===S.tab+'|'+S.dom+'|'+(S.proj||''))return;rvTab=S.tab+'|'+S.dom+'|'+(S.proj||'');rvIO.disconnect();if(RMQ.matches)return;const h=innerHeight;view.querySelectorAll('.row,.card,.grp>h3,.box,.cal').forEach(el=>{if(el.parentElement.closest('.row,.card,#dtl'))return;if(el.getBoundingClientRect().top>h){el.classList.add('rv');rvIO.observe(el)}})}
 /* ===== 검색 ===== */
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',JUNG=['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅗㅏ','ㅗㅐ','ㅗㅣ','ㅛ','ㅜ','ㅜㅓ','ㅜㅔ','ㅜㅣ','ㅠ','ㅡ','ㅡㅣ','ㅣ'],JONG=['','ㄱ','ㄲ','ㄱㅅ','ㄴ','ㄴㅈ','ㄴㅎ','ㄷ','ㄹ','ㄹㄱ','ㄹㅁ','ㄹㅂ','ㄹㅅ','ㄹㅌ','ㄹㅍ','ㄹㅎ','ㅁ','ㅂ','ㅂㅅ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
 const CJ={'ㄳ':'ㄱㅅ','ㄵ':'ㄴㅈ','ㄶ':'ㄴㅎ','ㄺ':'ㄹㄱ','ㄻ':'ㄹㅁ','ㄼ':'ㄹㅂ','ㄽ':'ㄹㅅ','ㄾ':'ㄹㅌ','ㄿ':'ㄹㅍ','ㅀ':'ㄹㅎ','ㅄ':'ㅂㅅ','ㅘ':'ㅗㅏ','ㅙ':'ㅗㅐ','ㅚ':'ㅗㅣ','ㅝ':'ㅜㅓ','ㅞ':'ㅜㅔ','ㅟ':'ㅜㅣ','ㅢ':'ㅡㅣ'};
@@ -1252,8 +1252,10 @@ function sGo(col,id){const o=(S[col]||[]).find(x=>x.id===id);if(!o)return;if(!vi
 /* ===== 등록 토스트 ===== */
 let toastT=0;function toast(msg){const t=$('#toast');if(!t)return;t.textContent=msg;t.classList.remove('go');void t.offsetWidth;t.classList.add('go');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('go'),5400)}
 
+let rdT=0;function schedRender(){clearTimeout(rdT);rdT=setTimeout(()=>{rdT=0;render()},70)}
+let rvTab='';
 function render(force){
-  navTrack();counts();
+  clearTimeout(rdT);rdT=0;navTrack();counts();
   const a=document.activeElement;
   if(!force&&a&&view.contains(a)&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable)){S.pending=true;return}
   S.pending=false;
@@ -1291,7 +1293,7 @@ view.addEventListener('change',async e=>{
   const t=e.target;if(!t.classList||!t.classList.contains('prio'))return;
   const n=parseInt(t.value,10);t.blur();
   if(!(n>=1)){render(true);return}
-  await place(t.dataset.col,t.dataset.id,{},n);render(true);
+  await place(t.dataset.col,t.dataset.id,{},n);schedRender();
 });
 view.addEventListener('keydown',e=>{
   const t=e.target;
@@ -1516,7 +1518,7 @@ function clearSnap(){try{const u=localStorage.getItem('wm.uid');if(u)localStorag
 function subscribeAll(){
   S.loaded={};S.err='';S.tr={};
   const timer=setTimeout(()=>{if(Object.keys(S.loaded).length<SNAP.length){S.err='데이터를 아직 불러오지 못했습니다. 연결 상태를 확인해 주세요.';render(true)}},10000);
-  const sub=(col,key,sort)=>db.collection(col).onSnapshot(s=>{const all=s.docs.map(d=>Object.assign({id:d.id},d.data()));S[key]=all.filter(x=>!x.trash);S.tr[col]=all.filter(x=>x.trash);if(sort)S[key].sort(sort);S.loaded[col]=1;if(Object.keys(S.loaded).length===SNAP.length){clearTimeout(timer);if(S.err.startsWith('데이터를'))S.err='';migrateGoals()}saveSnap();render()},err=>{clearTimeout(timer);S.err='데이터 연결이 끊겼습니다. 페이지를 다시 열어 주세요. ('+(err&&err.code||'error')+')';render(true)});
+  const sub=(col,key,sort)=>db.collection(col).onSnapshot(s=>{const all=s.docs.map(d=>Object.assign({id:d.id},d.data()));S[key]=all.filter(x=>!x.trash);S.tr[col]=all.filter(x=>x.trash);if(sort)S[key].sort(sort);S.loaded[col]=1;if(Object.keys(S.loaded).length===SNAP.length){clearTimeout(timer);if(S.err.startsWith('데이터를'))S.err='';migrateGoals()}saveSnap();schedRender()},err=>{clearTimeout(timer);S.err='데이터 연결이 끊겼습니다. 페이지를 다시 열어 주세요. ('+(err&&err.code||'error')+')';render(true)});
   unsubs=[sub('projects','projects',(a,b)=>(a.order||0)-(b.order||0)),sub('items','items'),sub('logs','logs'),sub('notes','notes'),sub('meets','meets'),sub('events','events'),sub('goals','goals',(a,b)=>(a.pri||0)-(b.pri||0)||String(a.createdAt||'').localeCompare(String(b.createdAt||'')))];
 }
 let sheetY=0,sheetShown=false;
