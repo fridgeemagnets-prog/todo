@@ -676,8 +676,8 @@ const pri0Txt=i=>i.pri0?'<span class="pill">처음 우선순위 '+esc(i.pri0)+'<
 function counts(){
   const c={inbox:0,quick:0,staged:0,doing:0,done:0,hold:0,backlog:0,hist:0,routine:0,events:0,notes:0,meets:0,trash:0};c.trash=Object.values(S.tr||{}).reduce((a,l)=>a+l.length,0);const td=today();
   c.inbox=entriesOf(kd('inbox',S.dom)).length;
-  for(const i of S.items){if(!vis(i))continue;const g=stg(i);if(g==='routine'){if(!i.paused&&(i.next||'')<=td){c.routine++;c.quick++}}else if(g in c&&g!=='inbox')c[g]++}
-  c.meets=S.meets.filter(m=>m.place!=='inbox'&&vis(m)).length;c.notes=S.notes.filter(n=>n.place!=='inbox'&&vis(n)).length;c.events=S.events.filter(v=>v.place!=='inbox'&&vis(v)&&v.date===td).length;
+  for(const i of S.items){if(!vis(i))continue;const g=stg(i);if(g==='routine'){c.routine++;if(!i.paused&&(i.next||'')<=td)c.quick++}else if(g in c&&g!=='inbox')c[g]++}
+  c.meets=S.meets.filter(m=>m.place!=='inbox'&&vis(m)).length;c.notes=S.notes.filter(n=>n.place!=='inbox'&&vis(n)).length;c.events=S.events.filter(v=>v.place!=='inbox'&&vis(v)&&(v.date||'')>=td).length;
   document.querySelectorAll('#capDom button').forEach(b=>{b.classList.toggle('on',b.dataset.cd===S.capDom);b.setAttribute('aria-pressed',b.dataset.cd===S.capDom)});miniPh();
   const ht=$('#capSheet .shtop h2');if(ht)ht.textContent=DOMN[S.capDom==='p'?'p':'w']+'에 담기';
   for(const k in c){const el=$('#n-'+k);if(el)el.textContent=c[k]}
@@ -1353,7 +1353,7 @@ function miniPh(){const m=$('#mIn');if(m)m.placeholder=DOMN[S.capDom==='p'?'p':'
 $('#mcap .seg').addEventListener('click',e=>{const b=e.target.closest('button[data-kind]');if(b){setKind(b.dataset.kind);$('#mIn').focus()}});
 $('#mcap').addEventListener('submit',e=>{e.preventDefault();const v=$('#mIn').value.trim();if(!v){$('#mIn').focus();return}$('#capIn').textContent=v;$('#mIn').value='';S.fromMini=true;$('#cap').requestSubmit()});
 $('#moreBtn').addEventListener('click',()=>{const n=$('#tabs');const o=n.classList.toggle('open');$('#moreBtn').textContent=o?'접기 ▴':'보기 ▾';$('#moreBtn').setAttribute('aria-expanded',o);if(o)navOv();else navOvClosed()});
-const hdr=$('header.top');new IntersectionObserver(es=>{const on=!es[0].isIntersecting&&!$('#cap').hidden;const m=$('#mini');m.classList.toggle('show',on);m.setAttribute('aria-hidden',!on)}).observe(hdr);
+const hdr=$('header.top');new IntersectionObserver(es=>{const on=false;const m=$('#mini');m.classList.toggle('show',on);m.setAttribute('aria-hidden',!on)}).observe(hdr);
 $('#capOpen').addEventListener('click',()=>openSheet(true));
 $('#capClose').addEventListener('click',closeSheet);
 $('#capDim').addEventListener('click',closeSheet);
@@ -1572,7 +1572,7 @@ let sheetY=0,sheetShown=false;
 })();
 function openSheet(focus){S.capDom=S.dom;counts();const sh=$('#capSheet');sh.classList.add('open');$('#capDim').classList.add('on');document.documentElement.classList.add('sheetOn');navOv();sh.setAttribute('aria-hidden','false');$('#capOpen').classList.add('away');sheetY=scrollY;if(focus)setTimeout(()=>{try{$('#capIn').focus({preventScroll:true})}catch(e){}},60)}
 function closeSheet(){const sh=$('#capSheet');if(!sh.classList.contains('open'))return;sh.classList.remove('open');$('#capDim').classList.remove('on');document.documentElement.classList.remove('sheetOn');sh.setAttribute('aria-hidden','true');$('#capOpen').classList.remove('away');$('#capIn').closest('.capbox').classList.remove('tbon');const a=document.activeElement;if(a&&sh.contains(a))a.blur();navOvClosed()}
-function showApp(){$('#cap').hidden=false;$('#capOpen').hidden=false;if(!sheetShown){sheetShown=true;setTimeout(()=>openSheet(!matchMedia('(pointer:coarse)').matches),250)}$('#tabs').hidden=false;$('#modeSw').hidden=false;$('#foot').hidden=!!window.__TEST_DB;S.ready=true;render(true)}
+function showApp(){$('#cap').hidden=false;$('#capOpen').hidden=false;$('#tabs').hidden=false;$('#modeSw').hidden=false;$('#foot').hidden=!!window.__TEST_DB;S.ready=true;render(true)}
 function showLogin(msg){
   $('#cap').hidden=true;$('#capOpen').hidden=true;closeSheet();$('#tabs').hidden=true;$('#modeSw').hidden=true;$('#mini').classList.remove('show');$('#toTop').classList.remove('show');$('#foot').hidden=true;S.projects=[];S.items=[];S.goals=[];S.migP=new Set();S.tr={};S.logs=[];S.notes=[];S.meets=[];S.events=[];
   view.innerHTML='<form id="login" class="box" style="max-width:420px;margin:28px auto;display:grid;gap:12px"><h2 style="margin:0">로그인</h2><label class="lab" for="lg-email">이메일</label><input id="lg-email" type="email" autocomplete="username" required><label class="lab" for="lg-pw">비밀번호</label><input id="lg-pw" type="password" autocomplete="current-password" required>'+(msg?'<p class="note" style="margin:0">'+esc(msg)+'</p>':'')+'<button class="pri" type="submit">로그인</button><p class="empty" style="margin:0;font-size:14px">한 번 로그인하면 이 기기에서는 로그아웃할 때까지 유지됩니다.</p></form>';
