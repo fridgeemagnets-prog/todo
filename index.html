@@ -118,7 +118,7 @@ h2{font-size:20px;margin:28px 0 10px;letter-spacing:-.01em}
 h3{font-size:17px;margin:0}
 #cap{display:grid;gap:8px}
 #cap .r1{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
-#cap .r2 input{min-height:40px;padding:6px 12px;font-size:15px}
+#cap .r2 input,#cap .r2 select{min-height:40px;padding:6px 12px;font-size:15px}
 .fbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .fbar button{min-height:0;height:30px;padding:0 12px;border-radius:15px;font-size:8.5pt;color:var(--mut)}
 .fbar button .n{font-variant-numeric:tabular-nums;margin-left:2px}
@@ -185,7 +185,8 @@ main{padding-bottom:80px}
 .pcol{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px}
 .age{font-size:11px;line-height:1.2;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
 .rh .rt,.rh h3{flex:1;padding-top:6px}
-input.prio{width:56px;min-height:36px;height:36px;padding:0 4px;text-align:center;font-weight:700;font-size:15px;border-radius:8px;flex:none}
+select.prio{width:56px;min-height:36px;height:36px;padding:0 4px;text-align:center;text-align-last:center;font-weight:700;font-size:15px;border-radius:8px;flex:none;appearance:none;-webkit-appearance:none;background-image:none;cursor:pointer;color:var(--ink)}
+.prio:hover{border-color:var(--bdeep,#7a5c08)}
 .rt.link{cursor:pointer}
 .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px;color:var(--mut)}
 .acts{display:flex;flex-wrap:wrap;gap:6px}
@@ -251,7 +252,7 @@ button.pill{min-height:32px;border:0}
 /* 본문 기본 글자 9pt */
 body{font-size:9pt}
 h1{font-size:14pt}h2{font-size:12pt}h3{font-size:10pt}
-input,select,textarea,button,nav#tabs button,#cap .r2 input,input.prio,.rt,.st,.tl li,.note,.sum,.big{font-size:9pt}
+input,select,textarea,button,nav#tabs button,#cap .r2 input,#cap .r2 select,select.prio,.rt,.st,.tl li,.note,.sum,.big{font-size:9pt}
 .rt{font-size:14px;font-weight:500}
 .row .acts button{min-height:28px;font-size:11px;color:var(--mut)}
 .meta,.pill,.src,.lab,.ed label,.n,.kb{font-size:8pt}
@@ -262,12 +263,12 @@ textarea{min-height:64px;padding:6px 10px}
 .seg{height:52px}
 .kb{height:20px;line-height:20px}
 .pill{min-height:24px;padding:0 8px}button.pill{min-height:26px}
-input.prio{width:48px;min-height:30px;height:30px}
+select.prio{width:48px;min-height:30px;height:30px}
 .rh .rt,.rh h3{padding-top:5px}
 .row{padding:10px 0;gap:6px}.row.td,.row.nt{padding:10px 14px;margin:12px 0}
 .st{min-height:36px}
 /* iPhone은 입력칸 글자가 16px보다 작으면 누를 때 화면이 확대되므로 터치 기기 입력칸만 16px 유지 */
-@media(pointer:coarse){input,select,textarea,.rte,#cap .r2 input{font-size:16px}.tb button{min-height:34px;height:34px}.tb .sw{width:34px}}
+@media(pointer:coarse){input,select,textarea,.rte,#cap .r2 input,#cap .r2 select{font-size:16px}.tb button{min-height:34px;height:34px}.tb .sw{width:34px}}
 @media(max-width:600px){#mini .mrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}#mcap{display:contents}#mcap .seg{grid-column:1/4;justify-self:end}#mIn{grid-column:1/3}#mcap .seg button{padding:0 8px}#moreBtn{display:block}nav#tabs:not(.open) button.mt:not(.on){display:none}nav#tabs{display:block}nav#tabs button{padding:0 4px;min-height:40px}#cap .r1{grid-template-columns:auto minmax(0,1fr)}#cap .r1 #capBtn{grid-column:1/-1;min-height:44px}.seg button{padding:0 9px}#cap .r2,#cap .r2.m4{grid-template-columns:repeat(2,minmax(0,1fr))}.cal .dc{min-height:60px}.cal .ec{font-size:7pt;padding:0 2px}h1{font-size:22px}nav#tabs button{padding:0 9px}.n{margin-left:4px}.two{grid-template-columns:minmax(0,1fr)}.tl li{grid-template-columns:46px minmax(0,1fr)}.tl li .k{grid-column:2}.tl li .x{grid-column:2}}
 #toast{position:fixed;z-index:30;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);max-width:calc(100vw - 32px);padding:12px 20px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.18);pointer-events:none;opacity:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dtlDim{position:fixed;inset:0;z-index:19;background:rgba(0,0,0,.38);touch-action:none}
@@ -358,7 +359,7 @@ html.dtlOn,html.dtlOn body{overflow:hidden;overscroll-behavior:none}
 <div class="seg" role="group" aria-label="종류"><button type="button" data-kind="todo" class="on">To-do</button><button type="button" data-kind="note">지식</button><button type="button" data-kind="meet">회의</button><button type="button" data-kind="event">일정</button></div>
 <div class="capbox"><div id="capIn" class="rte" contenteditable="true" role="textbox" aria-multiline="true" data-ph="떠오른 일 적기" aria-label="새 항목 입력"></div>
 <div id="capTb"></div></div>
-<div class="r2"><input id="capPri" type="number" inputmode="numeric" min="1" placeholder="우선순위" aria-label="우선순위 (비우면 맨 뒤)"><input id="capUrl" type="url" inputmode="url" placeholder="출처 URL (선택)" aria-label="출처 URL"><input id="capWhen" type="datetime-local" aria-label="회의 일시" style="display:none"><input id="capFrom" placeholder="누구로부터 (선택)" aria-label="누구로부터"></div>
+<div class="r2"><select id="capPri" aria-label="우선순위 (맨 뒤가 기본)"><option value="">우선순위 · 맨 뒤</option><option value="1">우선순위 1</option><option value="2">우선순위 2</option><option value="3">우선순위 3</option><option value="4">우선순위 4</option><option value="5">우선순위 5</option><option value="6">우선순위 6</option><option value="7">우선순위 7</option><option value="8">우선순위 8</option><option value="9">우선순위 9</option><option value="10">우선순위 10</option><option value="11">우선순위 11</option><option value="12">우선순위 12</option><option value="13">우선순위 13</option><option value="14">우선순위 14</option><option value="15">우선순위 15</option><option value="16">우선순위 16</option><option value="17">우선순위 17</option><option value="18">우선순위 18</option><option value="19">우선순위 19</option><option value="20">우선순위 20</option></select><input id="capUrl" type="url" inputmode="url" placeholder="출처 URL (선택)" aria-label="출처 URL"><input id="capWhen" type="datetime-local" aria-label="회의 일시" style="display:none"><input id="capFrom" placeholder="누구로부터 (선택)" aria-label="누구로부터"></div>
 <button class="pri" id="capBtn">담기</button>
 </form></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -657,7 +658,8 @@ async function remove(col,id,hard){
   await Promise.all(rest.map((e,i)=>e.o.pri!==i+1?upd(e.col,e.o.id,{pri:i+1}):null));
 }
 async function normalize(key){await Promise.all(entriesOf(key).map((e,i)=>e.o.pri!==i+1?upd(e.col,e.o.id,{pri:i+1}):null))}
-const pbox=(col,id,n)=>'<input class="prio" type="number" inputmode="numeric" min="1" value="'+n+'" data-col="'+col+'" data-id="'+esc(id)+'" aria-label="우선순위" title="우선순위: 숫자를 바꾸면 순서가 바뀝니다">';
+const pbox=(col,id,n)=>{const o=(S[col]||[]).find(x=>x.id===id);const k=o?keyOf(col,o):null;const N=Math.max(n,Math.min(20,k?entriesOf(k).length:n));let h='';for(let v=1;v<=N;v++)h+='<option value="'+v+'"'+(v===n?' selected':'')+'>'+v+'</option>';return '<select class="prio" data-col="'+col+'" data-id="'+esc(id)+'" aria-label="우선순위" title="우선순위: 고르면 순서가 바뀝니다">'+h+'</select>'};
+const posOpts=v=>'<option value="">맨 뒤</option>'+Array.from({length:20},(_,k)=>'<option value="'+(k+1)+'"'+(String(k+1)===String(v||'')?' selected':'')+'>'+(k+1)+'</option>').join('');
 function ageTxt(c){const d=c?new Date(c):null;if(!d||isNaN(d))return '';const a=new Date(d.getFullYear(),d.getMonth(),d.getDate()),t=new Date();const n=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-a)/864e5);return n<=0?'오늘':n+'일째'}
 const pcol=(pb,c)=>{const t=ageTxt(c);return t?'<div class="pcol">'+pb+'<span class="age" title="등록일부터 지난 날">'+t+'</span></div>':pb};
 const pri0Txt=i=>i.pri0?'<span class="pill">처음 우선순위 '+esc(i.pri0)+'</span>':'';
@@ -705,7 +707,7 @@ const rtDOpts=(k,v)=>k==='week'?DOW.map((n,i)=>'<option value="'+i+'"'+(String(v
 function rtCycFields(c){c=c||{k:'biz',d:''};const showD=c.k==='week'||c.k==='month';
   return '<label>주기<select id="rt-k">'+RK.map(([k,l])=>'<option value="'+k+'"'+(c.k===k?' selected':'')+'>'+l+'</option>').join('')+'</select></label><label id="rt-dl"'+(showD?'':' style="display:none"')+'>날짜<select id="rt-d">'+rtDOpts(c.k,c.d)+'</select></label>'}
 function rtPickRow(i){
-  return '<div class="ed">'+rtCycFields(null)+'<label>시작일<input type="date" id="rt-start" value="'+today()+'"></label><label>목적'+pSel('rt-proj',i.project)+'</label>'+pBox('rt-proj',dm(i))+'<label>루틴 우선순위<input type="number" inputmode="numeric" min="1" id="rt-pri" placeholder="비우면 맨 뒤"></label><div class="acts full"><button class="pri" data-act="rtOk" data-id="'+esc(i.id)+'">루틴으로 넣기</button><button class="ghost" data-act="rtNo">취소</button></div></div>';
+  return '<div class="ed">'+rtCycFields(null)+'<label>시작일<input type="date" id="rt-start" value="'+today()+'"></label><label>목적'+pSel('rt-proj',i.project)+'</label>'+pBox('rt-proj',dm(i))+'<label>루틴 우선순위<select id="rt-pri">'+posOpts('')+'</select></label><div class="acts full"><button class="pri" data-act="rtOk" data-id="'+esc(i.id)+'">루틴으로 넣기</button><button class="ghost" data-act="rtNo">취소</button></div></div>';
 }
 function rtEditForm(i){
   return '<div class="ed" data-auto="1"><div class="full fld">루틴'+toolbar('rt-title')+'<div id="rt-title" class="rte" contenteditable="true" role="textbox" aria-multiline="true" data-enter="rtSave" data-id="'+esc(i.id)+'">'+rich(i,'title')+'</div></div>'+rtCycFields(i.cyc)+'<label>다음 날짜<input type="date" id="rt-next" value="'+esc(i.next||'')+'"></label><label>목적'+pSel('rt-proj',i.project)+'</label>'+pBox('rt-proj',dm(i))+domSel('rt-dom',i)+'</div>';
@@ -800,7 +802,7 @@ function vCal(all,t){
 }
 
 function bpickRow(i){
-  return '<div class="ed"><label>백로그 우선순위<input type="number" inputmode="numeric" min="1" id="bk-pri" placeholder="비우면 맨 뒤"></label><div class="acts full"><button class="pri" data-act="bpickOk" data-id="'+esc(i.id)+'">백로그로 보내기</button><button class="ghost" data-act="bpickNo">취소</button></div></div>';
+  return '<div class="ed"><label>백로그 우선순위<select id="bk-pri">'+posOpts('')+'</select></label><div class="acts full"><button class="pri" data-act="bpickOk" data-id="'+esc(i.id)+'">백로그로 보내기</button><button class="ghost" data-act="bpickNo">취소</button></div></div>';
 }
 
 function itemForm(i){
@@ -838,7 +840,7 @@ function vInbox(d){
     const spd=isN?'':'<span class="spd mv" role="group" aria-label="분류해서 옮기기"><button data-act="toQuick" data-id="'+esc(i.id)+'">즉시진행</button><button data-act="pick" data-id="'+esc(i.id)+'"'+(S.pick===i.id?' class="on"':'')+'>단계진행</button></span>';
     const meta='<div class="meta">'+spd+'<span>등록 '+full(i.createdAt)+'</span><span>'+esc(i.device||'')+'</span>'+(i.from?'<span>'+esc(i.from)+'에게서</span>':'')+srcLink(i)+'</div>';
     const head='<div class="rh">'+pcol(pbox(col,i.id,k+1),i.createdAt)+'<div class="rt link" data-act="'+(isN?'nopen':'open')+'" data-id="'+esc(i.id)+'">'+rich(i,isN?'text':'title')+'</div></div>';
-    if(isN)return '<div class="row nt"'+swA('notes',i.id,'nopen')+'>'+head+meta+'<div class="acts"><button class="pri" data-act="npick" data-id="'+esc(i.id)+'">목적에 넣기</button><button data-act="toTodo" data-id="'+esc(i.id)+'">To-do로 바꾸기</button>'+'<button class="ghost" data-act="ndel" data-id="'+esc(i.id)+'">삭제</button></div>'+(S.npick===i.id?'<div class="ed"><label>목적<select id="np-proj">'+projOpts(S.npProj)+'<option value="__new">+ 새 목적 등록</option></select></label><label>Action (선택)<select id="np-item">'+actOptsFor(S.npProj,S.npItem||i.item||'')+'</select></label><div class="full newp" id="np-new" hidden><label>새 목적 이름<input id="np-pname" placeholder="예: 상품등록 이관"></label><label>목표 구분<select id="np-pgroup">'+(groupsOrder().length?groupsOrder():['현재 목표','다음 목표']).map(g=>'<option>'+esc(g)+'</option>').join('')+'</select></label>'+domSel('np-pdom',{dom:d})+'<div class="acts"><button class="pri" data-act="npNewOk">목적 만들기</button><button class="ghost" data-act="npNewNo">취소</button></div></div><div class="full newp" id="np-anew" hidden><label>새 Action 이름<input id="np-aname" placeholder="예: 상품등록 양식 정리"></label><p class="hint" id="np-awhere">'+anewWhere(S.npProj)+'</p><div class="acts"><button class="pri" data-act="npANewOk">Action 만들기</button><button class="ghost" data-act="npANewNo">취소</button></div></div><label>누구로부터<input id="np-from" value="'+esc(S.npDraft?S.npDraft.from:(i.from||''))+'"></label><label>목적 안 우선순위<input type="number" inputmode="numeric" min="1" id="np-pri" placeholder="비우면 맨 뒤" value="'+esc(S.npDraft?S.npDraft.pri:'')+'"></label><div class="acts full"><button class="pri" data-act="npickOk" data-id="'+esc(i.id)+'">넣기</button><button class="ghost" data-act="npickNo">취소</button></div></div>':'')+dtl('nopen',i.id,()=>noteForm(i))+'</div>';
+    if(isN)return '<div class="row nt"'+swA('notes',i.id,'nopen')+'>'+head+meta+'<div class="acts"><button class="pri" data-act="npick" data-id="'+esc(i.id)+'">목적에 넣기</button><button data-act="toTodo" data-id="'+esc(i.id)+'">To-do로 바꾸기</button>'+'<button class="ghost" data-act="ndel" data-id="'+esc(i.id)+'">삭제</button></div>'+(S.npick===i.id?'<div class="ed"><label>목적<select id="np-proj">'+projOpts(S.npProj)+'<option value="__new">+ 새 목적 등록</option></select></label><label>Action (선택)<select id="np-item">'+actOptsFor(S.npProj,S.npItem||i.item||'')+'</select></label><div class="full newp" id="np-new" hidden><label>새 목적 이름<input id="np-pname" placeholder="예: 상품등록 이관"></label><label>목표 구분<select id="np-pgroup">'+(groupsOrder().length?groupsOrder():['현재 목표','다음 목표']).map(g=>'<option>'+esc(g)+'</option>').join('')+'</select></label>'+domSel('np-pdom',{dom:d})+'<div class="acts"><button class="pri" data-act="npNewOk">목적 만들기</button><button class="ghost" data-act="npNewNo">취소</button></div></div><div class="full newp" id="np-anew" hidden><label>새 Action 이름<input id="np-aname" placeholder="예: 상품등록 양식 정리"></label><p class="hint" id="np-awhere">'+anewWhere(S.npProj)+'</p><div class="acts"><button class="pri" data-act="npANewOk">Action 만들기</button><button class="ghost" data-act="npANewNo">취소</button></div></div><label>누구로부터<input id="np-from" value="'+esc(S.npDraft?S.npDraft.from:(i.from||''))+'"></label><label>목적 안 우선순위<select id="np-pri">'+posOpts(S.npDraft?S.npDraft.pri:'')+'</select></label><div class="acts full"><button class="pri" data-act="npickOk" data-id="'+esc(i.id)+'">넣기</button><button class="ghost" data-act="npickNo">취소</button></div></div>':'')+dtl('nopen',i.id,()=>noteForm(i))+'</div>';
     return '<div class="row td"'+swA('items',i.id,'open')+'>'+head+meta+'<div class="acts"><button data-act="rtPick" data-id="'+esc(i.id)+'">루틴으로</button><button data-act="toBacklog" data-id="'+esc(i.id)+'">백로그</button><button data-act="toNote" data-id="'+esc(i.id)+'">지식으로 바꾸기</button>'+'<button class="ghost" data-act="del" data-id="'+esc(i.id)+'">삭제</button></div>'+(S.pick===i.id?pickRow(i):'')+(S.rpick===i.id?rtPickRow(i):'')+(S.bpick===i.id&&S.open!==i.id?bpickRow(i):'')+dtl('open',i.id,()=>itemForm(i))+'</div>';
   }).join('');
 }
@@ -1161,7 +1163,7 @@ document.addEventListener('touchstart',e=>{
   sw=null;swTap=null;if(e.touches.length!==1)return;
   const db=t.closest&&t.closest('.swDel');if(db){swTap={b:db,x:e.touches[0].clientX,y:e.touches[0].clientY};return}
   const r=t.closest&&t.closest('[data-swc]');
-  if(!r||!view.contains(r)||t.closest('input:not(.prio),select,textarea,.rte,.ed,.tb'))return;
+  if(!r||!view.contains(r)||t.closest('input,select:not(.prio),textarea,.rte,.ed,.tb'))return;
   sw={r,x:e.touches[0].clientX,y:e.touches[0].clientY,lock:0,base:r===swOpen?-SWW:0,t:0};
 },{passive:true});
 document.addEventListener('touchmove',e=>{
