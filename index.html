@@ -104,7 +104,13 @@ header nav#tabs{display:block;overflow:visible;margin-top:12px}
 .pur{margin:16px 0;padding:14px 14px 10px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
 .purh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .purn{all:unset;cursor:pointer;font-size:16px;font-weight:700;color:var(--ink)}.purn:hover{text-decoration:underline;text-underline-offset:3px}.purn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.purm{font-size:12px;color:var(--mut)}
+.purm{font-size:12px;color:var(--mut);font-weight:400}
+.purt{all:unset;flex:1;min-width:0;display:grid;grid-template-columns:14px minmax(0,1fr);column-gap:8px;align-items:baseline;cursor:pointer;padding:4px 0;min-height:32px}
+.purtx{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:2px;min-width:0}.purt:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+.purt .tri{width:14px;color:var(--mut);font-size:12px;flex:none}.purnm{font-size:16px;font-weight:700;color:var(--ink)}
+.purd{flex:none;min-height:30px;padding:0 10px;font-size:12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--mut)}
+.pur:not(.open){padding-bottom:8px}.pur:not(.open) .purh{margin-bottom:0}
+.pur .purh{align-items:center}
 .gl{margin:10px 0 4px 10px;padding-left:12px;border-left:2px solid var(--cardln)}
 .glh{display:flex;align-items:center;gap:8px;margin:12px 0 4px;font-size:14px}
 .gtag{font-size:11px;font-weight:700;padding:0 7px;line-height:20px;border-radius:6px;background:var(--soft);color:var(--mut)}
@@ -905,9 +911,13 @@ function grpByPG(list,row){
     h+='</div>'}
   return h;
 }
+const purOpen=new Set((()=>{try{return JSON.parse(localStorage.getItem('wm-pur')||'[]')}catch(x){return []}})());
+const purSave=()=>{try{localStorage.setItem('wm-pur',JSON.stringify([...purOpen]))}catch(x){}};
 function purposeBlock(p,mode){
   const gl=goalsOf(p.id);let dn=0,nn=0;gl.forEach(g=>{const r=gProg(g.id);dn+=r.d;nn+=r.n});
-  let h='<div class="pur"><div class="purh"><button type="button" class="purn" data-act="proj" data-id="'+esc(p.id)+'">'+esc(p.name)+'</button><span class="purm">목표 '+gl.length+' · 액션 '+dn+'/'+nn+' 완료</span></div>';
+  const fold=mode==='staged',open=!fold||purOpen.has(p.id);
+  let h='<div class="pur'+(open?' open':'')+'"><div class="purh">'+(fold?'<button type="button" class="purt" data-act="purT" data-id="'+esc(p.id)+'" aria-expanded="'+open+'"><span class="tri" aria-hidden="true">'+(open?'▾':'▸')+'</span><span class="purtx"><span class="purnm">'+esc(p.name)+'</span><span class="purm">목표 '+gl.length+' · 액션 '+dn+'/'+nn+' 완료</span></span></button><button type="button" class="purd" data-act="proj" data-id="'+esc(p.id)+'">목적 상세</button>':'<button type="button" class="purn" data-act="proj" data-id="'+esc(p.id)+'">'+esc(p.name)+'</button><span class="purm">목표 '+gl.length+' · 액션 '+dn+'/'+nn+' 완료</span>')+'</div>';
+  if(!open)return h+'</div>';
   for(const g of gl){const r=gProg(g.id);
     const rows=mode==='staged'?ent('g:'+g.id).map(e=>actionRow(e.o,false,e.k,fBtns(e.o,FDEF.staged))).join(''):S.items.filter(i=>i.goal===g.id&&i.place==='active'&&vis(i)).sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||''))).map(i=>actionRow(i,false,0,'','<span>'+TABN[stg(i)]+'</span>')).join('');
     h+='<div class="gl"><div class="glh"><span class="gtag">목표</span><b>'+esc(g.name)+'</b><span class="gp"><i style="width:'+(r.n?Math.round(r.d/r.n*100):0)+'%"></i></span><span class="purm">'+r.d+'/'+r.n+'</span></div>'+rows+'<input class="qadd" data-q="act" data-p="'+esc(p.id)+'" data-g="'+esc(g.id)+'" placeholder="+ 액션 추가 (Enter)" aria-label="'+esc(g.name)+'에 액션 추가"></div>'}
@@ -1466,6 +1476,7 @@ view.addEventListener('click',async e=>{
   if(act==='evDay'){S.evDay=b.dataset.d;S.evMonth=b.dataset.d.slice(0,7);S.eopen=null;render(true);return}
   if(act==='sgo'){sGo(b.dataset.col,id);return}
   if(act==='dtlX'){dtlClose();return}
+  if(act==='purT'){if(purOpen.has(id))purOpen.delete(id);else purOpen.add(id);purSave();render(true);return}
   if(act==='dueClr'){const el=document.getElementById(b.dataset.for);if(el){el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}b.hidden=true;return}
   if(act==='st'||act==='hist'||act==='toQuick'){const it0=S.items.find(x=>x.id===id);if(!it0)return;const now=new Date().toISOString();let d;
     if(act==='st'){const ns=b.dataset.v;d={status:ns,doneAt:ns==='완료'?(it0.doneAt||now):''};if(it0.place==='done'&&ns!=='완료')d.place='active';if(it0.hist)d.hist=false}
@@ -1490,7 +1501,7 @@ view.addEventListener('click',async e=>{
   else if(act==='pickOk'){const project=val('pk-proj');
     if(project==='__newP'){const pid='p'+Date.now().toString(36);const group=groupsOrder()[0]||'현재 목표';const pdom=dm(it);const order=Math.max(0,...S.projects.map(p=>p.order||0))+1;const pri=entriesOf(kd('proj:'+group,pdom)).length+1;
       try{await db.collection('projects').doc(pid).set({name:it.title||'(제목 없음)',group,dom:pdom,order,pri,goal:'',background:'',flow:[],step:0,kpi:'',url:it.url||'',from:it.from||'',createdAt:it.createdAt||new Date().toISOString()})}catch(err){note('목적을 만들지 못했습니다. ('+(err&&err.code||'error')+')');return}
-      S.pick=null;await remove('items',id,true);S.tab='staged';try{localStorage.setItem('wm-tab','staged')}catch(x){}render(true);window.scrollTo(0,0);toast('목적으로 만들었습니다 · 목표를 추가하세요');
+      S.pick=null;purOpen.add(pid);purSave();await remove('items',id,true);S.tab='staged';try{localStorage.setItem('wm-tab','staged')}catch(x){}render(true);window.scrollTo(0,0);toast('목적으로 만들었습니다 · 목표를 추가하세요');
       setTimeout(()=>{const q=document.querySelector('.qadd.qg[data-p="'+pid+'"]');if(q){q.scrollIntoView({block:'center'});try{q.focus({preventScroll:true})}catch(x){}}},120);return}
     let goal=val('pk-goal');if(goal==='__newG'){goal=await addGoal(project,val('pk-gname')||'기본 목표');if(!goal)return}
     S.pick=null;const pd={place:'active',mode:'단계',status:it&&it.status&&it.status!=='완료'?it.status:'시작 전',project,goal:goal||'',hist:false};await place('items',id,pd);toast(TABN[stg(Object.assign({},it,pd))]+' 탭으로 옮겼습니다')}
@@ -1527,7 +1538,7 @@ view.addEventListener('click',async e=>{
   else if(act==='cycle'){const k=STATUS.indexOf(it.status||'시작 전');const ns=STATUS[(k+1)%STATUS.length];const cd={status:ns,doneAt:ns==='완료'?new Date().toISOString():''};if(it.hist)cd.hist=false;const g0=stg(it),g1=stg(Object.assign({},it,cd));await place('items',id,cd);if(g0!==g1)toast(TABN[g1]+' 탭으로 옮겼습니다')}
   else if(act==='undo'){if(it.place==='done')await place('items',id,{place:'inbox',mode:'',status:'시작 전',doneAt:''});else await place('items',id,{status:'진행 중',doneAt:''})}
   else if(act==='save'){const rv=rteVal('ed-title');const d={title:(rv&&rv.text)||it.title,html:rv&&rv.text?rv.html:(it.html||''),project:val('ed-project'),status:val('ed-status'),due:val('ed-due'),repeat:val('ed-repeat'),rr:val('ed-rr'),collab:val('ed-collab'),share:val('ed-share'),basis:val('ed-basis'),url:safeUrl(val('ed-url')),from:val('ed-from'),dom:val('ed-dom')||dm(it)};const cd=val('ed-created');if(cd&&cd!==full(it.createdAt)){const ci=parseFull(cd);if(!ci){badDate('ed-created');return}d.createdAt=ci}d.doneAt=d.status==='완료'?(it.doneAt||new Date().toISOString()):'';S.open=null;S.bpick=null;await place('items',id,d);render(true)}
-  else if(act==='proj'){S.proj=id;S.pedit=false;S.open=null;render(true);window.scrollTo(0,0)}
+  else if(act==='proj'){S.proj=id;S.pedit=false;S.open=null;if(S.tab!=='projects'){S.tab='projects';try{localStorage.setItem('wm-tab','projects')}catch(x){}}render(true);window.scrollTo(0,0)}
   else if(act==='projBack'){S.proj=null;S.pedit=false;render(true)}
   else if(act==='projEdit'){S.pedit=true;render(true)}
   else if(act==='projEditOff'){S.pedit=false;render(true)}
