@@ -113,6 +113,8 @@ header nav#tabs{display:block;overflow:visible;margin-top:12px}
 .pur .purh{align-items:center}
 .gl{margin:10px 0 4px 10px;padding-left:12px;border-left:2px solid var(--cardln)}
 .glh{display:flex;align-items:center;gap:8px;margin:12px 0 4px;font-size:14px}
+.glt{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;cursor:pointer;min-height:36px;border-radius:8px;padding:2px 4px;margin:10px 0 4px -4px}.glt:hover{background:var(--soft)}.glt:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.glt .tri{width:14px;color:var(--mut);font-size:12px;flex:none}.glt b{min-width:0;overflow-wrap:anywhere}
 .gtag{font-size:11px;font-weight:700;padding:0 7px;line-height:20px;border-radius:6px;background:var(--soft);color:var(--mut)}
 .gp{width:60px;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.gp i{display:block;height:100%;background:var(--pri)}
 .qadd{margin:6px 0 2px;min-height:38px;height:38px;border:1px dashed var(--line);background:transparent;font-size:14px}.qadd:focus{border-style:solid;background:var(--bg)}
@@ -913,6 +915,8 @@ function grpByPG(list,row){
 }
 const purOpen=new Set((()=>{try{return JSON.parse(localStorage.getItem('wm-pur')||'[]')}catch(x){return []}})());
 const purSave=()=>{try{localStorage.setItem('wm-pur',JSON.stringify([...purOpen]))}catch(x){}};
+const goalOpen=new Set((()=>{try{return JSON.parse(localStorage.getItem('wm-goal')||'[]')}catch(x){return []}})());
+const goalSave=()=>{try{localStorage.setItem('wm-goal',JSON.stringify([...goalOpen]))}catch(x){}};
 function purposeBlock(p,mode){
   const gl=goalsOf(p.id);let dn=0,nn=0;gl.forEach(g=>{const r=gProg(g.id);dn+=r.d;nn+=r.n});
   const fold=mode==='staged',open=!fold||purOpen.has(p.id);
@@ -920,7 +924,8 @@ function purposeBlock(p,mode){
   if(!open)return h+'</div>';
   for(const g of gl){const r=gProg(g.id);
     const rows=mode==='staged'?ent('g:'+g.id).map(e=>actionRow(e.o,false,e.k,fBtns(e.o,FDEF.staged))).join(''):S.items.filter(i=>i.goal===g.id&&i.place==='active'&&vis(i)).sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||''))).map(i=>actionRow(i,false,0,'','<span>'+TABN[stg(i)]+'</span>')).join('');
-    h+='<div class="gl"><div class="glh"><span class="gtag">목표</span><b>'+esc(g.name)+'</b><span class="gp"><i style="width:'+(r.n?Math.round(r.d/r.n*100):0)+'%"></i></span><span class="purm">'+r.d+'/'+r.n+'</span></div>'+rows+'<input class="qadd" data-q="act" data-p="'+esc(p.id)+'" data-g="'+esc(g.id)+'" placeholder="+ 액션 추가 (Enter)" aria-label="'+esc(g.name)+'에 액션 추가"></div>'}
+    const go=goalOpen.has(g.id);
+    h+='<div class="gl'+(go?' open':'')+'"><button type="button" class="glh glt" data-act="goalT" data-id="'+esc(g.id)+'" aria-expanded="'+go+'"><span class="tri" aria-hidden="true">'+(go?'▾':'▸')+'</span><span class="gtag">목표</span><b>'+esc(g.name)+'</b><span class="gp"><i style="width:'+(r.n?Math.round(r.d/r.n*100):0)+'%"></i></span><span class="purm">'+r.d+'/'+r.n+'</span></button>'+(go?rows+'<input class="qadd" data-q="act" data-p="'+esc(p.id)+'" data-g="'+esc(g.id)+'" placeholder="+ 액션 추가 (Enter)" aria-label="'+esc(g.name)+'에 액션 추가">':'')+'</div>'}
   h+='<input class="qadd qg" data-q="goal" data-p="'+esc(p.id)+'" placeholder="+ 목표 추가 (Enter)" aria-label="'+esc(p.name)+'에 목표 추가"></div>';
   return h;
 }
@@ -1400,7 +1405,7 @@ $('#capClose').addEventListener('click',closeSheet);
 $('#capDim').addEventListener('click',closeSheet);
 ['touchmove','wheel'].forEach(ev=>$('#capDim').addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 view.addEventListener('keydown',async e=>{const t=e.target;if(!t.classList||!t.classList.contains('qadd')||e.key!=='Enter'||e.isComposing||e.keyCode===229)return;e.preventDefault();const v=t.value.trim();if(!v)return;t.value='';t.blur();
-  if(t.dataset.q==='goal'){const gid=await addGoal(t.dataset.p,v);if(gid){toast('목표를 추가했습니다');setTimeout(()=>{const q=document.querySelector('.qadd[data-g="'+gid+'"]');if(q)try{q.focus({preventScroll:true})}catch(x){}},150)}}
+  if(t.dataset.q==='goal'){const gid=await addGoal(t.dataset.p,v);if(gid){goalOpen.add(gid);goalSave();toast('목표를 추가했습니다');setTimeout(()=>{const q=document.querySelector('.qadd[data-g="'+gid+'"]');if(q)try{q.focus({preventScroll:true})}catch(x){}},150)}}
   else{await addAction(t.dataset.p,t.dataset.g,v);toast('액션을 추가했습니다');setTimeout(()=>{const q=document.querySelector('.qadd[data-g="'+t.dataset.g+'"]');if(q)try{q.focus({preventScroll:true})}catch(x){}},150)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#capSheet').classList.contains('open')&&DTL&&$('#dtl')){dtlClose();return}if(e.key==='Escape'&&$('#capSheet').classList.contains('open')){const sws=$('#capTb .sws:not([hidden])');if(sws){sws.hidden=true;return}closeSheet()}});
 addEventListener('scroll',()=>{const sh=$('#capSheet');if(!sh.classList.contains('open'))return;if(sh.contains(document.activeElement)){sheetY=scrollY;return}if(Math.abs(scrollY-sheetY)>24)closeSheet()},{passive:true});
@@ -1476,6 +1481,7 @@ view.addEventListener('click',async e=>{
   if(act==='evDay'){S.evDay=b.dataset.d;S.evMonth=b.dataset.d.slice(0,7);S.eopen=null;render(true);return}
   if(act==='sgo'){sGo(b.dataset.col,id);return}
   if(act==='dtlX'){dtlClose();return}
+  if(act==='goalT'){if(goalOpen.has(id))goalOpen.delete(id);else goalOpen.add(id);goalSave();render(true);return}
   if(act==='purT'){if(purOpen.has(id))purOpen.delete(id);else purOpen.add(id);purSave();render(true);return}
   if(act==='dueClr'){const el=document.getElementById(b.dataset.for);if(el){el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}b.hidden=true;return}
   if(act==='st'||act==='hist'||act==='toQuick'){const it0=S.items.find(x=>x.id===id);if(!it0)return;const now=new Date().toISOString();let d;
