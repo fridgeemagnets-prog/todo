@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261213081237">
+<meta name="app-build" content="20261213234534">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1172,7 +1172,8 @@ async function addRowOk(row){
     if(!cur.includes(v)){try{await db.collection('opts').doc(key).set({vals:cur.concat([v])})}catch(err){note('목록에 넣지 못했습니다. ('+(err&&err.code||'error')+')');return}}
   }
   if(![...sel.options].some(o=>o.value===val)){const o=document.createElement('option');o.value=val;o.textContent=label;const ad=sel.querySelector('option[value="__add"]');sel.insertBefore(o,ad)}
-  sel.value=val;sel.dataset.prev=val;row.remove();sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));toast('목록에 추가했습니다');
+  sel.value=val;sel.dataset.prev=val;row.remove();sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));
+  if(key==='goal'&&sel.closest('.ed[data-auto]')){asOn=true;dtlFlush();toast('새 목표 \''+v+'\'에 넣었습니다')}else toast('목록에 추가했습니다');
 }
 view.addEventListener('click',e=>{const b=e.target.closest('.addrow button');if(!b)return;e.stopPropagation();const row=b.closest('.addrow');if(b.classList.contains('pri'))addRowOk(row);else row.remove()},true);
 view.addEventListener('keydown',e=>{const t=e.target;if(t.tagName!=='INPUT'||!t.closest('.addrow'))return;if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();e.stopPropagation();addRowOk(t.closest('.addrow'))}else if(e.key==='Escape'){e.stopPropagation();t.closest('.addrow').remove()}},true);
@@ -1345,7 +1346,7 @@ function dtlPayload(){
   const has=x=>!!document.getElementById(x);let d=null;
   if(k==='open'){if(!has('ed-title'))return null;const rv=rteVal('ed-title');const fv=(fid,f)=>has(fid)?val(fid):(o[f]||'');
     d={title:(rv&&rv.text)||o.title,html:rv&&rv.text?rv.html:(o.html||''),project:fv('ed-project','project'),goal:fv('ed-goal','goal'),status:has('ed-status')?val('ed-status'):stN(o.status),due:fv('ed-due','due'),rr:fv('ed-rr','rr'),collab:fv('ed-collab','collab'),share:fv('ed-share','share'),basis:fv('ed-basis','basis'),url:has('ed-url')?safeUrl(val('ed-url')):(o.url||''),from:fv('ed-from','from'),dom:val('ed-dom')||dm(o),waitWho:fv('ed-wwho','waitWho'),waitAsk:fv('ed-wask','waitAsk'),checkOn:fv('ed-check','checkOn'),revisit:fv('ed-revisit','revisit'),pre:fv('ed-pre','pre')};
-    if(d.project==='__new'||d.project==='__newP')d.project=o.project||'';if(d.goal==='__add')d.goal=o.goal||'';
+    if(d.project==='__new'||d.project==='__newP')d.project=o.project||'';if(d.goal==='__add')d.goal=o.goal||'';{const gg=d.goal&&S.goals.find(g=>g.id===d.goal);if(gg&&gg.project!==d.project)d.goal=''}
     if(d.status===stN(o.status))d.status=o.status||'시작 전';
     const cd=val('ed-created');if(cd&&cd!==full(o.createdAt)){const ci=parseFull(cd);if(ci)d.createdAt=ci}
     d.doneAt=d.status==='완료'?(o.doneAt||new Date().toISOString()):'';
@@ -2311,7 +2312,10 @@ view.addEventListener('click',async e=>{
     const group=val(fid+'-pgroup')||'현재 목표';const pdom=val(fid+'-pdom')||'w';const pid='p'+Date.now().toString(36);const pri=entriesOf(kd('proj:'+group,pdom)).length+1;const order=Math.max(0,...S.projects.map(p=>p.order||0))+1;
     const form=b.closest('.ed'),dr={};if(form)form.querySelectorAll('[id]').forEach(el=>{if(el.closest('.newp'))return;if(el.isContentEditable)dr[el.id]=el.innerHTML;else if('value' in el&&el.tagName!=='BUTTON')dr[el.id]=el.value});dr[fid]=pid;S.fdraft=dr;
     try{await db.collection('projects').doc(pid).set({name,group,dom:pdom,order,pri,goal:'',background:'',flow:[],step:0,kpi:'',createdAt:new Date().toISOString()})}catch(err){S.fdraft=null;note('목적을 만들지 못했습니다. ('+(err&&err.code||'error')+')');return}
-    render(true)}
+    addLog({project:pid,dom:pdom,kind:'목적',text:'목적 만듦',auto:true},true);
+    render(true);
+    {const sel=document.getElementById(fid);if(sel&&sel.closest('.ed[data-auto]')){if(![...sel.options].some(o=>o.value===pid)){const o=document.createElement('option');o.value=pid;o.textContent=name;sel.insertBefore(o,sel.querySelector('option[value="__new"]'))}
+      sel.value=pid;sel.dataset.prev=pid;S.fdraft=null;asOn=true;dtlFlush();toast('새 목적 \''+name+'\'에 넣었습니다')}}}
   else if(act==='npNewNo'){const bx=document.getElementById('np-new');if(bx)bx.hidden=true}
   else if(act==='npNewOk'){const name=val('np-pname');if(!name){const f=document.getElementById('np-pname');if(f)f.focus();return}
     const group=val('np-pgroup')||'현재 목표';const pdom=val('np-pdom')||'w';const pid='p'+Date.now().toString(36);const pri=entriesOf(kd('proj:'+group,pdom)).length+1;const order=Math.max(0,...S.projects.map(p=>p.order||0))+1;
