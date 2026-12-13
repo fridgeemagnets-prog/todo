@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261212182517">
+<meta name="app-build" content="20261213062739">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -535,6 +535,7 @@ html.lsOn,html.lsOn body{overflow:hidden}
 .lsh label.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--ink);cursor:pointer}.chk input{width:22px;min-height:22px;height:22px;accent-color:var(--bdeep);margin:0}
 .lsbtn{display:flex;gap:8px;justify-content:flex-end}.lsbtn .pri{min-width:120px}
 #lsX{min-height:0;width:40px;height:40px;padding:0}
+.grp h3.pgh{gap:8px;align-items:center}.pgt{all:unset;box-sizing:border-box;flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer;border-radius:8px}.pgt:hover .pgn{text-decoration:underline}.pgt:focus-visible{outline:2px solid var(--bdeep);outline-offset:2px}.pgt .tg{width:14px;color:var(--mut)}.pgt .pgn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pgrp.shut{margin-bottom:4px}
 .row button.pri,.row .ibar button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500}
 .inl:hover{background:transparent}@media(hover:hover){.inl:hover{background:var(--soft)}}
 .tile input,.tile select{font-size:15px}.tile .dwrap input{padding-right:28px}.tile .dclr{right:0;width:26px;height:26px;margin-top:-13px}
@@ -1107,12 +1108,15 @@ function grpByPG(list,row){
   const pidOrder=projSorted().map(p=>p.id).concat(['']);let h='';
   for(const pid of pidOrder){const ks=[...by.keys()].filter(k=>k.split('|')[0]===pid);if(!ks.length)continue;
     const pn=pid?pname(pid):'목적 없음';const tot=ks.reduce((a,k)=>a+by.get(k).length,0);
-    h+='<div class="grp pgrp"><h3><span>'+esc(pn)+'</span><span class="n">'+tot+'</span></h3>';
+    const gk=(S.tab==='progress'?S.pg:S.tab)+':'+(pid||'_none');const op=!grpShut.has(gk);
+    h+='<div class="grp pgrp'+(op?'':' shut')+'"><h3 class="pgh"><button type="button" class="pgt" data-act="grpT" data-v="'+esc(gk)+'" aria-expanded="'+op+'"><span class="tg" aria-hidden="true">'+(op?'▾':'▸')+'</span><span class="pgn">'+esc(pn)+'</span><span class="n">'+tot+'</span></button>'+(pid?'<button type="button" class="purd" data-act="proj" data-id="'+esc(pid)+'">목적 상세</button>':'')+'</h3>';
+    if(!op){h+='</div>';continue}
     const gOrder=goalsOf(pid).map(g=>g.id).concat(['']);
     for(const gid of gOrder){const k=pid+'|'+gid;if(!by.has(k))continue;h+=(gid?'<div class="glh"><span class="gtag">목표</span><b>'+esc(gname(gid))+'</b></div>':'')+by.get(k).map(row).join('')}
     h+='</div>'}
   return h;
 }
+const grpShut=new Set((()=>{try{return JSON.parse(localStorage.getItem('wm-grpc')||'[]')}catch(x){return []}})());
 const purOpen=new Set((()=>{try{return JSON.parse(localStorage.getItem('wm-pur')||'[]')}catch(x){return []}})());
 const purSave=()=>{try{localStorage.setItem('wm-pur',JSON.stringify([...purOpen]))}catch(x){}};
 const goalOpen=new Set((()=>{try{return JSON.parse(localStorage.getItem('wm-goal')||'[]')}catch(x){return []}})());
@@ -1884,6 +1888,7 @@ function exportJson(){
 async function v2Act(act,id,b){
   const v=b.dataset.v;const it=id?S.items.find(x=>x.id===id):null;
   switch(act){
+    case 'grpT':if(grpShut.has(v))grpShut.delete(v);else grpShut.add(v);try{localStorage.setItem('wm-grpc',JSON.stringify([...grpShut]))}catch(x){}render(true);return true;
     case 'go':goTab(v);return true;
     case 'pg':S.pg=v;try{localStorage.setItem('wm-pg',v)}catch(x){}render(true);return true;
     case 'psub':S.psub=v;render(true);return true;
