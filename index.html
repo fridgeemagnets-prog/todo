@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261213234927">
+<meta name="app-build" content="20261213235031">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1624,7 +1624,7 @@ function vDoneAll(){
 }
 
 /* ----- Inbox 분류 모드 ----- */
-function triNext(){S.triP='';S.triG='';S.triDue='';S.triPick=false;S.rpick=null}
+function triNext(){S.triP='';S.triG='';S.triDue='';S.triPick=false;S.rpick=null;S.triNewP=false;S.triPN=''}
 function vTriage(d){
   const allE=entriesOf(kd('inbox',d));const all=allE.filter(e=>e.col==='items');const list=all.filter(e=>!S.triSkip.has(e.o.id));const other=allE.length-all.length;
   const total=Math.max(S.triTotal||0,all.length);
@@ -1632,12 +1632,14 @@ function vTriage(d){
   if(!list.length)return h+'<div class="trc"><p class="trit">'+(all.length?'건너뛴 항목만 남았습니다.':'Inbox To-do를 모두 분류했습니다.')+'</p>'+(other?'<p class="lab">회의·지식·일정 '+other+'건은 Inbox 목록에서 정리합니다.</p>':'')+'<div class="acts">'+(all.length?'<button data-act="triReset">건너뛴 항목 다시 보기</button>':'')+'<button class="y" data-act="triClose">닫기</button></div></div>';
   const i=list[0].o,id=esc(i.id);const k=Math.max(1,Math.min(total,total-list.length+1));
   const pv=S.triP;const t=today();
-  const projO='<option value="">목적 없음</option><option value="__newP"'+(pv==='__newP'?' selected':'')+'>+ 이 항목을 새 목적으로</option>'+projSorted().filter(p=>vis(p)&&p.group!=='보관').map(p=>'<option value="'+esc(p.id)+'"'+(p.id===pv?' selected':'')+'>'+esc(p.name)+'</option>').join('');
+  const plist=projSorted().filter(p=>vis(p)&&p.group!=='보관');
+  const projO='<option value="">목적 없음</option><option value="__new">+ 새 목적 등록</option><option value="__newP"'+(pv==='__newP'?' selected':'')+'>+ 이 항목을 새 목적으로</option>'+(pv&&pv!=='__newP'&&!plist.some(p=>p.id===pv)?'<option value="'+esc(pv)+'" selected>'+esc(S.triPN||pname(pv))+'</option>':'')+plist.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===pv?' selected':'')+'>'+esc(p.name)+'</option>').join('');
   const gsel=pv&&pv!=='__newP'?'<label>목표<select id="tr-goal">'+goalOpts(pv,S.triG||'')+'</select></label>':'';
   const DC=[['','없음'],[t,'오늘'],[plus(1),'내일'],[friOf(t),'이번 주 금']];const dv=S.triDue||'';
   h+='<div class="trc"><div class="trih"><span><b>'+k+'</b> / '+total+'</span><span>'+esc(ageTxt(i.createdAt))+(i.from?' · '+esc(i.from)+'에게서':'')+'</span></div>'
     +'<div class="trit rt">'+rich(i,'title')+'</div>'+(srcLink(i)?'<div class="meta">'+srcLink(i)+'</div>':'')
     +'<div class="trf two"><label>목적<select id="tr-proj">'+projO+'</select></label>'+gsel+'</div>'
+    +(S.triNewP?'<div class="trf"><span class="lab">새 목적 이름</span><div class="ibar two" style="margin:0"><input id="tr-pname" placeholder="예: 상품등록 이관" aria-label="새 목적 이름" data-enter="triNewP" data-id="np" enterkeyhint="done"><button type="button" class="pri" data-act="triNewP" data-id="np">만들기</button></div><div><button type="button" class="ghost" data-act="triNewNo">취소</button></div></div>':'')
     +'<div class="trf"><span class="lab">Due-Date</span><div class="chips">'+DC.map(([v,l])=>'<button type="button" data-act="triDue" data-v="'+v+'" aria-pressed="'+(!S.triPick&&v===dv)+'"'+(!S.triPick&&v===dv?' class="on"':'')+'>'+l+'</button>').join('')+'<button type="button" data-act="triDue" data-v="pick"'+(S.triPick?' class="on"':'')+'>날짜 고르기</button></div>'+(S.triPick?'<input type="date" id="tr-due" aria-label="Due-Date" value="'+esc(dv)+'">':'')+'</div>'
     +'<div class="tropt"><button data-act="triQ" data-id="'+id+'" data-kk="1">2분 안에 끝남<kbd>1</kbd></button><button data-act="triI" data-id="'+id+'" data-kk="2">즉시 진행<kbd>2</kbd></button><button data-act="triS" data-id="'+id+'" data-kk="3">단계 진행<kbd>3</kbd></button></div>'
     +'<div class="trsec"><button data-act="triB" data-id="'+id+'" data-kk="b">백로그<kbd>B</kbd></button><button data-act="triK" data-id="'+id+'" data-kk="k">지식으로<kbd>K</kbd></button><button data-act="rtPick" data-id="'+id+'" data-kk="r">루틴으로<kbd>R</kbd></button><button class="ghost" data-act="triD" data-id="'+id+'" data-kk="Delete">삭제<kbd>Del</kbd></button></div>'
@@ -1947,6 +1949,11 @@ async function v2Act(act,id,b){
     case 'triOpen':S.tab='inbox';S.tri=true;S.triSkip=new Set();S.triTotal=entriesOf(kd('inbox',S.dom)).filter(e=>e.col==='items').length;triNext();DTLKEYS.forEach(k=>S[k]=null);try{localStorage.setItem('wm-tab','inbox')}catch(x){}render(true);window.scrollTo(0,0);return true;
     case 'triClose':S.tri=false;triNext();render(true);window.scrollTo(0,0);return true;
     case 'triReset':S.triSkip=new Set();render(true);return true;
+    case 'triNewNo':S.triNewP=false;render(true);return true;
+    case 'triNewP':{const name=val('tr-pname');if(!name){const f=$('#tr-pname');if(f)f.focus();return true}
+      const pid='p'+Date.now().toString(36);const group=groupsOrder().filter(g=>g!=='보관')[0]||'현재 목표';const pdom=S.dom==='p'?'p':'w';const order=Math.max(0,...S.projects.map(p=>p.order||0))+1;const pri=entriesOf(kd('proj:'+group,pdom)).length+1;
+      try{await db.collection('projects').doc(pid).set({name,group,dom:pdom,order,pri,goal:'',background:'',flow:[],step:0,kpi:'',createdAt:new Date().toISOString()})}catch(err){note('목적을 만들지 못했습니다. ('+(err&&err.code||'error')+')');return true}
+      addLog({project:pid,dom:pdom,kind:'목적',text:'목적 만듦',auto:true},true);S.triNewP=false;S.triP=pid;S.triPN=name;S.triG='';render(true);toast('새 목적 · '+name);return true}
     case 'triSkip':S.triSkip.add(id);triNext();render(true);return true;
     case 'triDue':if(v==='pick'){S.triPick=true;S.triDue=''}else{S.triDue=v;S.triPick=false}render(true);if(v==='pick')setTimeout(()=>{const d=$('#tr-due');if(d)try{d.focus();if(d.showPicker)d.showPicker()}catch(x){}},40);return true;
     case 'triQ':case 'triI':case 'triS':case 'triB':case 'triK':case 'triD':await triDo(act,id);return true;
@@ -1984,7 +1991,7 @@ async function v2Act(act,id,b){
 }
 view.addEventListener('change',async e=>{
   const t=e.target;if(!t.dataset)return;
-  if(t.id==='tr-proj'){S.triP=t.value;S.triG='';render(true);return}
+  if(t.id==='tr-proj'){if(t.value==='__new'){S.triNewP=true;render(true);setTimeout(()=>{const f=$('#tr-pname');if(f)f.focus()},40);return}S.triNewP=false;S.triP=t.value;S.triG='';render(true);return}
   if(t.id==='tr-goal'){S.triG=t.value;return}
   if(t.id==='tr-due'){S.triDue=t.value;return}
   if(t.id==='fl-imp'){const x=S.projects.find(p=>p.id===t.value);if(x&&S.fl){S.fl.steps=x.flow.slice();S.fl.cur=-1;render(true)}return}
