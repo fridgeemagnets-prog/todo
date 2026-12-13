@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261213234534">
+<meta name="app-build" content="20261213234713">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -923,7 +923,7 @@ function dueTxt(i){
 }
 
 function pickRow(i){
-  const fromInbox=i.place==='inbox';const pv=fromInbox?'__newP':(i.project||'');
+  const fromInbox=i.place==='inbox';const pv=pOk(i.project)?i.project:(fromInbox?'__newP':'');
   const gopts=pv&&pv!=='__newP'?goalOpts(pv,i.goal)+'<option value="__newG">+ 새 목표</option>':'';
   return '<div class="ed"><label>목적<select id="pk-proj"><option value="__newP"'+(pv==='__newP'?' selected':'')+'>+ 이 항목을 새 목적으로</option>'+projOpts(pv==='__newP'?'':pv)+'</select></label><label id="pk-gw"'+(pv&&pv!=='__newP'?'':' hidden')+'>목표<select id="pk-goal">'+gopts+'</select></label><label id="pk-gnw" class="full" hidden>새 목표 이름<input id="pk-gname" placeholder="예: BI 숫자 맞추기"></label><div class="acts full"><button class="y" data-act="pickOk" data-id="'+esc(i.id)+'">넣기</button><button class="ghost" data-act="pickNo">취소</button></div></div>';
 }
@@ -2239,7 +2239,7 @@ view.addEventListener('click',async e=>{
     if(act==='st'){const ns=b.dataset.v;d={status:ns,doneAt:ns==='완료'?(it0.doneAt||now):''};if(it0.place==='done'&&ns!=='완료')d.place='active';if(it0.hist)d.hist=false;if(ns===SWAIT&&stN(it0.status)!==SWAIT){if(!it0.waitAsk)d.waitAsk=today();if(!it0.checkOn||it0.checkOn<today())d.checkOn=plus(3)}if(ns==='진행 중'&&it0.revisit&&it0.revisit>today())d.revisit=''}
     else if(act==='hist'){d=b.dataset.v?{hist:true,histAt:now}:{hist:false,histAt:''}}
     else d={place:'active',mode:'즉시',status:'시작 전',doneAt:'',hist:false};
-    const prev=snapPrev(it0);const ids=await place('items',id,d);
+    const prev=snapPrev(it0);if(act==='toQuick'&&it0.place==='inbox'&&S.open===id)S.open=null;const ids=await place('items',id,d);
     if(act==='st'&&d.status==='완료'&&stN(it0.status)!=='완료')doneFx(id,prev,ids);else mvT(stg(Object.assign({},it0,d)));return}
   if(act==='dDel'){if(dtlBusy)return;clearTimeout(asTimer);asOn=false;const c=b.dataset.col,k=DTL&&DTL.key;dtlBusy=true;await dtlOutAnim();dtlBusy=false;if(k)S[k]=null;DTLKEYS.forEach(x=>{if(S[x]===id)S[x]=null});render(true);await remove(c,id);return}
   if(act==='esave'&&b.dataset.file&&$('#dtl')&&!dtlBusy){dtlBusy=true;await dtlOutAnim();dtlBusy=false}
@@ -2255,7 +2255,12 @@ view.addEventListener('click',async e=>{
   if(await v2Act(act,id,b))return;
   const it=id?S.items.find(i=>i.id===id):null;
   if(act==='quick'){const prev=snapPrev(it);const ids=await place('items',id,{place:'done',mode:'즉시',status:'완료',doneAt:new Date().toISOString()});doneFx(id,prev,ids)}
-  else if(act==='pick'){dtlFlush();S.pick=S.pick===id?null:id;if(S.pick)S.open=null;render(true)}
+  else if(act==='pick'){const inD=S.open===id;const fp=inD&&$('#ed-project')?val('ed-project'):null,fg=inD&&$('#ed-goal')?val('ed-goal'):null;dtlFlush();await saveQ;const it1=S.items.find(x=>x.id===id);
+    const pj=fp!==null&&fp!=='__new'&&fp!=='__newP'?fp:(it1&&it1.project||''),gl=fg!==null&&fg!=='__add'?fg:(it1&&it1.goal||'');
+    if(it1&&S.pick!==id&&pOk(pj)&&gl&&S.goals.some(g=>g.id===gl&&g.project===pj)){
+      const pd={place:'active',mode:'단계',status:it1.status&&it1.status!=='완료'?it1.status:'시작 전',project:pj,goal:gl,hist:false};S.pick=null;if(inD)S.open=null;await place('items',id,pd);toast('단계 진행 · '+pname(pj)+' › '+gname(gl)+'에 넣었습니다');return}
+    if(it1&&pOk(pj)&&it1.project!==pj)await place('items',id,{project:pj,goal:''});
+    S.pick=S.pick===id?null:id;if(S.pick)S.open=null;render(true)}
   else if(act==='pickNo'){S.pick=null;render(true)}
   else if(act==='pickOk'){const project=val('pk-proj');
     if(project==='__newP'){const pid=await itemToProject(it);if(!pid)return;S.pick=null;S.tab='projects';S.proj=pid;S.ptab='act';S.pedit=false;try{localStorage.setItem('wm-tab','projects')}catch(x){}render(true);window.scrollTo(0,0);toast('목적으로 만들었습니다 · 목표를 추가하세요');
