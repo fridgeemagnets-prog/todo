@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261213234713">
+<meta name="app-build" content="20261213234927">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -549,6 +549,23 @@ html.lsOn,html.lsOn body{overflow:hidden}
 .stp li{flex:1 1 0;min-width:64px}.wkp .sl{white-space:nowrap;font-size:12px}
 
 @media(min-width:901px){#logSheet{bottom:auto;top:50%;transform:translate(-50%,-50%);border-radius:18px;max-height:86dvh}}
+
+/* 당겨서 새로고침 */
+@media(pointer:coarse){html{overscroll-behavior-y:contain}}
+#ptr{position:fixed;z-index:6;left:50%;top:0;display:none;flex-direction:column;align-items:center;gap:6px;transform:translate(-50%,-80px);opacity:0;pointer-events:none}
+#ptr.on{display:flex}#ptr.back{transition:transform .28s cubic-bezier(.2,.8,.3,1),opacity .22s}
+.ptrc{position:relative;width:44px;height:44px;border-radius:50%;background:var(--bg);box-shadow:0 4px 14px rgba(0,0,0,.14),0 0 0 1px var(--line);display:flex;align-items:center;justify-content:center;transition:background-color .2s,transform .2s}
+.ptrr{position:absolute;inset:2px;width:40px;height:40px;transform:rotate(-90deg)}
+.ptrbg{fill:none;stroke:var(--line);stroke-width:3}
+.ptrarc{fill:none;stroke:var(--bdeep);stroke-width:3;stroke-linecap:round}
+.ptra{width:20px;height:20px;color:var(--bdeep)}
+.ptrt{font-size:12px;font-weight:700;color:var(--mut);background:color-mix(in srgb,var(--bg) 90%,transparent);padding:2px 10px;border-radius:10px}
+#ptr.arm .ptrc{background:var(--pri);transform:scale(1.08)}#ptr.arm .ptra{color:var(--priink)}#ptr.arm .ptrt{color:var(--ink)}
+#ptr.spin .ptrc{background:var(--pri)}#ptr.spin .ptra{display:none}#ptr.spin .ptrarc{stroke:var(--priink);stroke-dasharray:30 100!important;stroke-dashoffset:0!important}
+#ptr.spin .ptrr{animation:ptrSpin .7s linear infinite}
+@keyframes ptrSpin{to{transform:rotate(270deg)}}
+#view.ptrBack{transition:transform .28s cubic-bezier(.2,.8,.3,1)}
+@media (prefers-reduced-motion:reduce){#ptr.spin .ptrr{animation-duration:1.6s}#ptr.back,#view.ptrBack{transition:none}}
 </style>
 </head>
 <body>
@@ -2032,6 +2049,35 @@ const COARSE=matchMedia('(pointer:coarse)');
 document.addEventListener('focusin',e=>{if(!COARSE.matches)return;const t=e.target;document.documentElement.classList.toggle('kbd',!!(t&&t.closest&&t.closest('input:not([type=checkbox]):not([type=radio]):not([type=date]),textarea,[contenteditable]')))});
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!a.closest||!a.closest('input,textarea,[contenteditable]'))document.documentElement.classList.remove('kbd')},60));
 
+
+/* ===== 당겨서 새로고침 (터치 기기) ===== */
+(()=>{
+  const el=document.createElement('div');el.id='ptr';el.setAttribute('aria-hidden','true');
+  el.innerHTML='<div class="ptrc"><svg class="ptrr" viewBox="0 0 40 40"><circle class="ptrbg" cx="20" cy="20" r="16"/><circle class="ptrarc" cx="20" cy="20" r="16"/></svg><svg class="ptra" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div><span class="ptrt"></span>';
+  document.body.appendChild(el);
+  const TH=72,MAX=120,C=2*Math.PI*16;const arc=el.querySelector('.ptrarc'),arr=el.querySelector('.ptra'),txt=el.querySelector('.ptrt');arc.style.strokeDasharray=C;
+  let st=null,busy=false,armed=false,top0=0;
+  const blocked=t=>!!(DTL||LS||$('#capSheet').classList.contains('open')||document.documentElement.classList.contains('dtlOn')||(t&&t.closest&&t.closest('#dtl,#capSheet,#logSheet,#doneBar,input,textarea,select,[contenteditable],.stp,.wks,.ptabs,.fbar,.segt,.swDel')));
+  const paint=d=>{const p=Math.min(1,d/TH);el.style.transform='translate(-50%,'+(top0+d/2-34)+'px)';el.style.opacity=Math.min(1,d/28);arc.style.strokeDashoffset=C*(1-p);arr.style.transform='rotate('+(p*180)+'deg)';view.style.transform='translateY('+d+'px)';
+    const a=d>=TH;if(a!==armed){armed=a;el.classList.toggle('arm',a);txt.textContent=a?'놓으면 새로고침':'당겨서 새로고침';if(a&&navigator.vibrate)try{navigator.vibrate(10)}catch(z){}}};
+  const reset=()=>{el.classList.add('back');view.classList.add('ptrBack');el.style.transform='translate(-50%,'+(top0-70)+'px)';el.style.opacity=0;view.style.transform='';setTimeout(()=>{el.classList.remove('on','back','arm');view.classList.remove('ptrBack');armed=false},300)};
+  document.addEventListener('touchstart',e=>{st=null;if(busy||e.touches.length!==1||!COARSE.matches||window.scrollY>2||$('#nav').hidden||blocked(e.target))return;st={x:e.touches[0].clientX,y:e.touches[0].clientY,d:0,lock:0}},{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(!st)return;const dx=e.touches[0].clientX-st.x,dy=e.touches[0].clientY-st.y;
+    if(!st.lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;st.lock=dy>0&&Math.abs(dy)>Math.abs(dx)*1.3&&window.scrollY<=2?1:-1;
+      if(st.lock===1){const h=$('header.top');top0=h?h.getBoundingClientRect().bottom:0;armed=false;txt.textContent='당겨서 새로고침';el.classList.add('on')}}
+    if(st.lock!==1)return;if(e.cancelable)e.preventDefault();
+    const d=Math.max(0,Math.min(MAX,dy*.5));st.d=d;paint(d);
+  },{passive:false});
+  const end=async()=>{
+    const s=st;st=null;if(!s||s.lock!==1)return;
+    if(s.d<TH){reset();return}
+    busy=true;el.classList.add('spin');txt.textContent='새로고침 중';el.style.transform='translate(-50%,'+(top0+TH/2-34)+'px)';view.classList.add('ptrBack');view.style.transform='translateY('+TH+'px)';
+    try{dtlFlush();await Promise.race([saveQ,new Promise(r=>setTimeout(r,1500))])}catch(x){}
+    setTimeout(()=>location.reload(),450);
+  };
+  document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',()=>{if(st&&st.lock===1&&!busy)reset();st=null},{passive:true});
+})();
 
 /* ===== 검색 ===== */
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',JUNG=['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅗㅏ','ㅗㅐ','ㅗㅣ','ㅛ','ㅜ','ㅜㅓ','ㅜㅔ','ㅜㅣ','ㅠ','ㅡ','ㅡㅣ','ㅣ'],JONG=['','ㄱ','ㄲ','ㄱㅅ','ㄴ','ㄴㅈ','ㄴㅎ','ㄷ','ㄹ','ㄹㄱ','ㄹㅁ','ㄹㅂ','ㄹㅅ','ㄹㅌ','ㄹㅍ','ㄹㅎ','ㅁ','ㅂ','ㅂㅅ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
