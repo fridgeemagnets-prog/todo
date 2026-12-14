@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261214000207">
+<meta name="app-build" content="20261214000623">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -656,7 +656,8 @@ const dTag=o=>S.dom==='all'&&dm(o)==='p'?'<span class="pill dp">개인</span>':'
 const domSel=(fid,o)=>'<label>구분<select id="'+fid+'">'+['w','p'].map(d=>'<option value="'+d+'"'+(dm(o)===d?' selected':'')+'>'+DOMN[d]+'</option>').join('')+'</select></label>';
 const pSel=(fid,v)=>'<select id="'+fid+'" data-pnew="1" data-prev="'+esc(v||'')+'">'+projOpts(v||'')+'<option value="__new">+ 새 목적 등록</option></select>';
 const pBox=(fid,d)=>'<div class="full newp" id="'+fid+'-new" hidden><label>새 목적 이름<input id="'+fid+'-pname" placeholder="예: 상품등록 이관"></label><label>목표 구분'+addSel(fid+'-pgroup','group',groupsOrder().length?groupsOrder():['현재 목표','다음 목표'],'')+'</label>'+domSel(fid+'-pdom',{dom:d||(S.dom==='p'?'p':'w')})+'<div class="acts"><button class="pri" data-act="pNewOk" data-for="'+fid+'">목적 만들기</button><button class="ghost" data-act="pNewNo" data-for="'+fid+'">취소</button></div></div>';
-const projOpts=v=>'<option value="">목적 없음</option>'+S.projects.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===v?' selected':'')+'>'+esc(p.name)+(dm(p)==='p'?' (개인)':'')+'</option>').join('');
+const PNAME={},GNAME={};
+const projOpts=v=>'<option value="">목적 없음</option>'+(v&&!S.projects.some(p=>p.id===v)?'<option value="'+esc(v)+'" selected>'+esc(PNAME[v]||'목적 불러오는 중')+'</option>':'')+S.projects.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===v?' selected':'')+'>'+esc(p.name)+(dm(p)==='p'?' (개인)':'')+'</option>').join('');
 const pname=id=>(S.projects.find(p=>p.id===id)||{}).name||'';
 const isDone=i=>i.place==='done'||(i.place==='active'&&i.status==='완료');
 const WD=['일','월','화','수','목','금','토'];
@@ -1130,7 +1131,7 @@ function vActive(){
 
 const gname=id=>(S.goals.find(g=>g.id===id)||{}).name||'';
 const goalsOf=pid=>S.goals.filter(g=>g.project===pid);
-const goalOpts=(pid,v)=>{const l=goalsOf(pid);return (l.length?'':'<option value="">목표 없음</option>')+l.map(g=>'<option value="'+esc(g.id)+'"'+(g.id===v?' selected':'')+'>'+esc(g.name)+'</option>').join('')};
+const goalOpts=(pid,v)=>{const l=goalsOf(pid);const unk=v&&!S.goals.some(g=>g.id===v);return (l.length||unk?'':'<option value="">목표 없음</option>')+(unk?'<option value="'+esc(v)+'" selected>'+esc(GNAME[v]||'목표 불러오는 중')+'</option>':'')+l.map(g=>'<option value="'+esc(g.id)+'"'+(g.id===v?' selected':'')+'>'+esc(g.name)+'</option>').join('')};
 const isDoneS=i=>{const g=stg(i);return g==='done'||g==='hist'};
 const gProg=gid=>{const l=S.items.filter(i=>i.goal===gid&&i.place==='active');return {n:l.length,d:l.filter(isDoneS).length}};
 const newId=pre=>pre+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -1154,8 +1155,9 @@ async function addGoal(pid,name,auto){
   if(ex){if(auto)return ex.id;note('\''+ex.name+'\' 목표가 이 목적에 이미 있습니다. 기존 목표를 고르세요.');return null}
   const k=pid+'|'+nmKey(name);if(GPEND.has(k))return GPEND.get(k);
   const gid=auto?'gb_'+pid+'_'+nmKey(name).replace(/[^0-9a-z가-힣_-]/g,''):newId('g');
-  const job=(async()=>{try{await db.collection('goals').doc(gid).set({project:pid,name,dom:dm(p),pri:goalsOf(pid).length+1,createdAt:new Date().toISOString()});return gid}catch(e){note('목표를 만들지 못했습니다. ('+(e&&e.code||'error')+')');return null}finally{setTimeout(()=>GPEND.delete(k),3000)}})();
-  GPEND.set(k,job);return job;
+  GNAME[gid]=name;GPEND.set(k,gid);setTimeout(()=>GPEND.delete(k),5000);
+  try{db.collection('goals').doc(gid).set({project:pid,name,dom:dm(p),pri:goalsOf(pid).length+1,createdAt:new Date().toISOString()}).catch(e=>note('목표를 서버에 올리지 못했습니다. ('+(e&&e.code||'error')+')'))}catch(e){note('목표를 만들지 못했습니다. ('+(e&&e.code||'error')+')');return null}
+  return gid;
 }
 /* 같은 목적 안 같은 이름 목표를 하나로 합침 (가장 먼저 만든 것을 남기고 액션을 옮김) */
 let migDG=false;
@@ -1223,8 +1225,9 @@ async function addRowOk(row){
   if(![...sel.options].some(o=>o.value===val)){const o=document.createElement('option');o.value=val;o.textContent=label;const ad=sel.querySelector('option[value="__add"]');sel.insertBefore(o,ad)}
   sel.value=val;sel.dataset.prev=val;row.remove();sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));
   if(key==='goal'&&sel.closest('.ed[data-auto]')){asOn=true;dtlFlush();toast('새 목표 \''+v+'\'에 넣었습니다')}else toast('목록에 추가했습니다');
+  if(S.pending)setTimeout(()=>{if(S.pending)render()},300);
 }
-view.addEventListener('click',e=>{const b=e.target.closest('.addrow button');if(!b)return;e.stopPropagation();const row=b.closest('.addrow');if(b.classList.contains('pri'))addRowOk(row);else row.remove()},true);
+view.addEventListener('click',e=>{const b=e.target.closest('.addrow button');if(!b)return;e.stopPropagation();const row=b.closest('.addrow');if(b.classList.contains('pri'))addRowOk(row);else{row.remove();if(S.pending)setTimeout(()=>{if(S.pending)render()},0)}},true);
 view.addEventListener('keydown',e=>{const t=e.target;if(t.tagName!=='INPUT'||!t.closest('.addrow'))return;if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();e.stopPropagation();addRowOk(t.closest('.addrow'))}else if(e.key==='Escape'){e.stopPropagation();t.closest('.addrow').remove()}},true);
 function itSort(a,b){return (a.due||'9').localeCompare(b.due||'9')||String(a.createdAt||'').localeCompare(String(b.createdAt||''))}
 function fBtns(i,defs){return '<div class="acts">'+defs.map(([a,v,l,c])=>'<button'+(c?' class="'+c+'"':'')+' data-act="'+a+'" data-v="'+v+'" data-id="'+esc(i.id)+'">'+l+'</button>').join('')+'</div>'}
@@ -2187,6 +2190,7 @@ function render(force){
   clearTimeout(rdT);rdT=0;navTrack();counts();
   const a=document.activeElement;
   if(!force&&a&&view.contains(a)&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable)){S.pending=true;return}
+  if(!force){const dd=$('#dtl');if(dd&&dd.querySelector('.addrow:not([hidden]),.newp:not([hidden])')){S.pending=true;return}}
   S.pending=false;
   let h=S.err?'<div class="note">'+esc(S.err)+'</div>':'';
   
@@ -2208,7 +2212,7 @@ view.addEventListener('change',async e=>{
     for(const it of sd.items){const {id,...d}=it;await db.collection('items').doc(String(id)).set(Object.assign({place:'active',mode:'단계',device:'이전',createdAt:'2026-11-26T01:30:00.000Z',doneAt:''},d))}
   }catch(err){note('불러오지 못했습니다. ('+(err&&err.code||'error')+')')}
 });
-view.addEventListener('focusout',()=>setTimeout(()=>{if(S.pending)render()},0));
+view.addEventListener('focusout',()=>setTimeout(()=>{if(S.pending)render()},250));
 view.addEventListener('change',e=>{
   const as=e.target;if(as.dataset&&as.dataset.add){if(as.value==='__add'){as.value=as.dataset.prev||'';e.stopImmediatePropagation();addRowOpen(as);return}as.dataset.prev=as.value}
   const ps=e.target;if(ps.dataset&&ps.dataset.pnew){if(ps.value==='__new'){ps.value=ps.dataset.prev||'';const bx=document.getElementById(ps.id+'-new');if(bx){bx.hidden=false;const f=document.getElementById(ps.id+'-pname');if(f)f.focus()}}else ps.dataset.prev=ps.value;return}
@@ -2420,6 +2424,15 @@ view.addEventListener('click',async e=>{
   else if(act==='pNewNo'){const bx=document.getElementById(b.dataset.for+'-new');if(bx)bx.hidden=true}
   else if(act==='pNewOk'){const fid=b.dataset.for,name=val(fid+'-pname');if(!name){const f=document.getElementById(fid+'-pname');if(f)f.focus();return}if(projDup(name))return;
     const group=val(fid+'-pgroup')||'현재 목표';const pdom=val(fid+'-pdom')||'w';const pid='p'+Date.now().toString(36);const pri=entriesOf(kd('proj:'+group,pdom)).length+1;const order=Math.max(0,...S.projects.map(p=>p.order||0))+1;
+    PNAME[pid]=name;
+    {const sel=document.getElementById(fid);if(sel&&sel.closest('.ed[data-auto]')){
+      try{db.collection('projects').doc(pid).set({name,group,dom:pdom,order,pri,goal:'',background:'',flow:[],step:0,kpi:'',createdAt:new Date().toISOString()}).catch(err=>note('목적을 서버에 올리지 못했습니다. ('+(err&&err.code||'error')+')'))}catch(err){note('목적을 만들지 못했습니다. ('+(err&&err.code||'error')+')');return}
+      addLog({project:pid,dom:pdom,kind:'목적',text:'목적 만듦',auto:true},true);
+      const bx=document.getElementById(fid+'-new');if(bx)bx.hidden=true;
+      if(![...sel.options].some(o=>o.value===pid)){const o=document.createElement('option');o.value=pid;o.textContent=name;sel.insertBefore(o,sel.querySelector('option[value="__new"]'))}
+      sel.value=pid;sel.dataset.prev=pid;
+      const gs=document.querySelector('#dtl select[data-pfrom="'+fid+'"]');if(gs){gs.innerHTML='<option value="">목표 없음</option>'+ADDOPT;gs.value='';gs.dataset.prev=''}
+      asOn=true;dtlFlush();toast('새 목적 \''+name+'\'에 넣었습니다');if(S.pending)setTimeout(()=>{if(S.pending)render()},300);return}}
     const form=b.closest('.ed'),dr={};if(form)form.querySelectorAll('[id]').forEach(el=>{if(el.closest('.newp'))return;if(el.isContentEditable)dr[el.id]=el.innerHTML;else if('value' in el&&el.tagName!=='BUTTON')dr[el.id]=el.value});dr[fid]=pid;S.fdraft=dr;
     try{await db.collection('projects').doc(pid).set({name,group,dom:pdom,order,pri,goal:'',background:'',flow:[],step:0,kpi:'',createdAt:new Date().toISOString()})}catch(err){S.fdraft=null;note('목적을 만들지 못했습니다. ('+(err&&err.code||'error')+')');return}
     addLog({project:pid,dom:pdom,kind:'목적',text:'목적 만듦',auto:true},true);
