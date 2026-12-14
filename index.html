@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261214033435">
+<meta name="app-build" content="20261214033843">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -553,6 +553,17 @@ html.lsOn,html.lsOn body{overflow:hidden}
 #noteBox{position:fixed;z-index:31;top:70px;right:24px;width:min(420px,calc(100vw - 32px));max-height:70vh;overflow:auto;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg);box-shadow:0 16px 40px rgba(0,0,0,.2);font-size:14px}
 #noteBox[hidden]{display:none}#noteBox h3{margin:0 0 8px;font-size:16px}#noteBox ol{margin:0;padding:0;list-style:none;display:grid;gap:10px}#noteBox li{display:grid;gap:2px}#noteBox .nd{font-size:12px;color:var(--mut)}
 @media(max-width:600px){#tbar{font-size:13px;padding-left:10px;gap:6px}#tbar button{padding:0 8px}}
+#hqW,#hsBtn{display:none}
+@media(max-width:900px){#hsBtn:not([hidden]){display:inline-flex;align-items:center;justify-content:center;margin-left:auto;width:40px;height:40px;min-height:0;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}}
+@media(min-width:901px){
+  #hqW:not([hidden]){display:flex;align-items:center;gap:8px;margin-left:auto;width:min(360px,32vw);height:38px;box-sizing:border-box;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--mut);cursor:text}
+  #hqW:focus-within{border-color:var(--ink);color:var(--ink)}
+  #hq{all:unset;flex:1;min-width:0;font-size:15px;color:var(--ink)}#hq::placeholder{color:var(--mut)}
+  #hqW kbd{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:5px;padding:0 5px;line-height:18px;color:var(--mut)}
+  #hqW:focus-within kbd{display:none}
+  header.top #hqW:not([hidden])~#capTop:not([hidden]){margin-left:0}
+  .sbox{display:none}
+}
 #capTop,#sideFoot,.khint,.pgx{display:none}
 @media(min-width:901px){
   main.wrap,header.top .wrap,#mini .wrap{max-width:1560px;margin-left:0;margin-right:auto;padding-left:48px;padding-right:48px}
@@ -665,7 +676,7 @@ body.dragging,body.dragging *{-webkit-user-select:none!important;user-select:non
 <body>
 <header class="top">
 <div class="wrap" id="tbarW" hidden><div id="tbar" role="status" aria-live="polite"></div></div>
-<div class="wrap hbar"><h1 id="ptitle">Action_Item</h1><button type="button" id="capTop" hidden>+ 등록 <kbd>N</kbd></button><div class="mode" id="modeSw" role="group" aria-label="회사 또는 개인 화면" hidden></div></div>
+<div class="wrap hbar"><h1 id="ptitle">Action_Item</h1><label id="hqW" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="hq" type="search" autocomplete="off" enterkeyhint="search" placeholder="검색 (초성·오타도 찾음)" aria-label="검색"><kbd>/</kbd></label><button type="button" id="hsBtn" aria-label="검색" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button type="button" id="capTop" hidden>+ 등록 <kbd>N</kbd></button><div class="mode" id="modeSw" role="group" aria-label="회사 또는 개인 화면" hidden></div></div>
 </header>
 <nav id="nav" aria-label="화면" hidden><div class="side"><div class="brand">Action_Item</div><button type="button" data-tab="today">오늘<span class="n" id="n-today" hidden>0</span></button><button type="button" data-tab="inbox">Inbox<span class="n" id="n-inbox" hidden>0</span></button><button type="button" data-tab="projects">목적</button><div class="ngrp">진행</div><button type="button" data-tab="progress" data-pg="todo" class="sub">할 일<span class="n" id="n-todo" hidden>0</span></button><button type="button" data-tab="progress" data-pg="wait" class="sub">기다리는 일<span class="n" id="n-wait" hidden>0</span></button><button type="button" data-tab="progress" data-pg="done" class="sub">끝난 일<span class="n" id="n-donec" hidden>0</span></button><div class="ngrp">기록</div><button type="button" data-tab="journal" class="sub">일지</button><button type="button" data-tab="decisions" class="sub">결정 모음</button><div class="ngrp">더보기</div><button type="button" data-tab="review" class="sub">주간 점검</button><button type="button" data-tab="routine" class="sub">루틴<span class="n" id="n-routine" hidden>0</span></button><button type="button" data-tab="notes" class="sub">지식<span class="n" id="n-notes" hidden>0</span></button><button type="button" data-tab="meets" class="sub">회의<span class="n" id="n-meets" hidden>0</span></button><button type="button" data-tab="events" class="sub">일정<span class="n" id="n-events" hidden>0</span></button><button type="button" data-tab="people" class="sub">사람별</button><button type="button" data-tab="search" class="sub">검색</button><button type="button" data-tab="trash" class="sub">삭제된 항목<span class="n" id="n-trash" hidden>0</span></button><div id="sideFoot"><button type="button" id="logout2">로그아웃</button><button type="button" id="kbdBtn" aria-label="단축키 보기">? 단축키</button></div></div><div class="bot"><button type="button" data-tab="today"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span>오늘</span></button><button type="button" data-tab="inbox"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg></span><span>Inbox</span><i class="bd" id="b-inbox"></i></button><button type="button" data-tab="projects"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></span><span>목적</span></button><button type="button" data-tab="progress"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11"/><circle cx="5" cy="18" r="1.3"/></svg></span><span>진행</span></button><button type="button" data-tab="more"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></span><span>더보기</span></button></div></nav>
 <div id="mini" aria-hidden="true"><div class="wrap mrow"><form id="mcap" autocomplete="off"><div class="seg" role="group" aria-label="종류"><button type="button" data-kind="todo">To-do</button><button type="button" data-kind="note">지식</button><button type="button" data-kind="meet">회의</button><button type="button" data-kind="event">일정</button></div><input id="mIn" aria-label="새 항목 한 줄 입력" enterkeyhint="done"><button class="pri">담기</button></form></div></div>
@@ -1493,7 +1504,7 @@ const OPENA={open:'open',nopen:'nopen',mopen:'mopen',eopen:'eopen',rtOpen:'ropen
 const DTLKEYS=['open','nopen','mopen','eopen','ropen'];
 const DTLK={open:'To-do',ropen:'루틴',nopen:'지식',mopen:'회의',eopen:'일정'};
 const DTLC={open:'',ropen:'',nopen:' nt',mopen:' mt',eopen:' ev'};
-let DTL=null,dtlLast='',dtlBusy=false;const PSIDE=matchMedia('(min-width:1100px)');
+let DTL=null,dtlLast='',dtlBusy=false;const PSIDE=matchMedia('(min-width:1100px)'),PCW=matchMedia('(min-width:901px)');
 const swA=(c,id,o)=>' data-swc="'+c+'" data-swi="'+esc(id)+'" data-swo="'+o+'"';
 function dtl(key,id,fn){if(S[key]!==id)return '';const h=fn();if(!DTL)DTL={key,id,h};return ''}
 const DCOL={open:'items',ropen:'items',nopen:'notes',mopen:'meets',eopen:'events'};
@@ -1803,7 +1814,7 @@ function goTab(tab,pg){
   if(S.tab==='projects'){S.proj=null;S.pedit=false;S.fl=null}
   try{localStorage.setItem('wm-tab',S.tab);if(pg)localStorage.setItem('wm-pg',pg)}catch(e){}
   S.err='';render(true);window.scrollTo(0,0);
-  if(S.tab==='search'){closeSheet();setTimeout(()=>{const q=$('#sq');if(q)try{q.focus({preventScroll:true})}catch(x){}},50)}
+  if(S.tab==='search'){closeSheet();setTimeout(()=>{const q=PCW.matches?$('#hq'):$('#sq');if(q&&document.activeElement!==q)try{q.focus({preventScroll:true})}catch(x){}},50)}
 }
 
 /* ----- 오늘 ----- */
@@ -2454,7 +2465,7 @@ function render(force){
   hydrateImgs(view);
   view.querySelectorAll('textarea.inl').forEach(grow);
   {const co=$('#capOpen');if(co)co.classList.toggle('hid',!!(S.tri||S.tab==='review'||(S.tab==='projects'&&S.proj&&(S.pedit||S.ptab==='hist'))||(S.tab==='decisions'&&S.dopen)))}
-  autoPanel();tbarPaint();
+  autoPanel();tbarPaint();{const q=$('#hq');if(q&&document.activeElement!==q&&q.value!==(S.sq||''))q.value=S.sq||''}
 }
 /* PC 넓은 화면의 할 일: 상세 패널을 늘 보이게, 처음에는 목록 첫 줄을 엶. 직접 닫으면 다른 화면에 다녀올 때까지 닫힌 채로 */
 let apScr='',apBusy=false;
@@ -2532,8 +2543,21 @@ const hdr=$('header.top');new IntersectionObserver(es=>{const on=false;const m=$
 $('#capOpen').addEventListener('click',()=>openSheet(true));
 /* ===== PC: 등록 버튼(제목 줄)·로그아웃(사이드바)·상세 패널 이동·단축키 ===== */
 $('#capTop').addEventListener('click',()=>openSheet(true));
+/* ===== 검색: PC는 제목 줄 검색 칸, 휴대폰은 돋보기 버튼 ===== */
+{
+  const hq=$('#hq');
+  const toSearch=()=>{if(S.tab!=='search'){const b=document.querySelector('#nav .side button[data-tab="search"]');if(b)b.click()}};
+  const upd=()=>{clearTimeout(sqT);sqT=setTimeout(()=>{const r=$('#sres');if(r)r.innerHTML=sResHtml()},120)};
+  hq.addEventListener('input',()=>{S.sq=hq.value;toSearch();upd()});
+  hq.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(hq.value){hq.value='';S.sq='';upd()}else hq.blur();return}
+    if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();toSearch()}
+  });
+  $('#hsBtn').addEventListener('click',toSearch);
+}
 /* ===== 맨 위 노란 띠: 그때그때 필요한 것 하나 (연결 끊김 > 새 버전 > 업데이트 안내 > 오늘 챙길 것 > 고정 메모) ===== */
 const NOTES=[
+  {id:'n8',d:'12/14',t:'검색: PC는 제목 줄 검색 칸에 바로 입력(/ 키), 휴대폰은 제목 줄 돋보기 버튼'},
   {id:'n7',d:'12/14',t:'맨 위 노란 띠에 업데이트 안내·새 버전·오늘 챙길 것·고정 메모·연결 상태를 그때그때 하나씩 보여 줍니다'},
   {id:'n6',d:'12/14',t:'PC: 할 일 상세가 오른쪽 패널에 늘 열리고 ↑↓로 넘깁니다. 목적 상세는 두 열, 등록 버튼은 제목 줄 오른쪽'},
   {id:'n5',d:'12/14',t:'PC 단축키: N 등록 · / 검색 · ↑↓ 이동 · Enter 열기 · Esc 닫기 · ? 단축키 보기'},
@@ -2629,7 +2653,7 @@ document.addEventListener('keydown',e=>{
   if(k==='Escape'){if(kb&&!kb.hidden){kb.hidden=true;e.preventDefault();return}if(!DTL&&KF){KF=null;view.querySelectorAll('.kf').forEach(x=>x.classList.remove('kf'))}return}
   if(k==='?'||(c==='Slash'&&e.shiftKey)){e.preventDefault();kbdHelp();return}
   if(c==='KeyN'&&!e.shiftKey){e.preventDefault();openSheet(true);return}
-  if(c==='Slash'||k==='/'){e.preventDefault();const b=document.querySelector('#nav .side button[data-tab="search"]');if(b)b.click();setTimeout(()=>{const q=$('#sq');if(q)q.focus()},80);return}
+  if(c==='Slash'||k==='/'){e.preventDefault();if(PCW.matches){$('#hq').focus();return}const b=document.querySelector('#nav .side button[data-tab="search"]');if(b)b.click();setTimeout(()=>{const q=$('#sq');if(q)q.focus()},80);return}
   if(k==='ArrowDown'||k==='ArrowUp'){
     const d=k==='ArrowDown'?1:-1;
     if(DTL){e.preventDefault();dStep(d);return}
@@ -2888,9 +2912,9 @@ let sheetY=0,sheetShown=false;
 })();
 function openSheet(focus){S.capDom=S.dom;counts();const sh=$('#capSheet');sh.classList.add('open');$('#capDim').classList.add('on');document.documentElement.classList.add('sheetOn');navOv();sh.setAttribute('aria-hidden','false');$('#capOpen').classList.add('away');sheetY=scrollY;if(focus)setTimeout(()=>{try{$('#capIn').focus({preventScroll:true})}catch(e){}},60)}
 function closeSheet(){const sh=$('#capSheet');if(!sh.classList.contains('open'))return;sh.classList.remove('open');$('#capDim').classList.remove('on');document.documentElement.classList.remove('sheetOn');sh.setAttribute('aria-hidden','true');$('#capOpen').classList.remove('away');$('#capIn').closest('.capbox').classList.remove('tbon');const a=document.activeElement;if(a&&sh.contains(a))a.blur();navOvClosed()}
-function showApp(){$('#cap').hidden=false;$('#capOpen').hidden=false;$('#capTop').hidden=false;$('#nav').hidden=false;$('#modeSw').hidden=false;$('#foot').hidden=!!window.__TEST_DB;S.ready=true;render(true)}
+function showApp(){$('#cap').hidden=false;$('#capOpen').hidden=false;$('#capTop').hidden=false;$('#hqW').hidden=false;$('#hsBtn').hidden=false;$('#nav').hidden=false;$('#modeSw').hidden=false;$('#foot').hidden=!!window.__TEST_DB;S.ready=true;render(true)}
 function showLogin(msg){
-  $('#cap').hidden=true;$('#capOpen').hidden=true;$('#capTop').hidden=true;closeSheet();$('#tbarW').hidden=true;$('#nav').hidden=true;$('#modeSw').hidden=true;$('#mini').classList.remove('show');$('#toTop').classList.remove('show');$('#foot').hidden=true;S.projects=[];S.items=[];S.goals=[];S.opts=[];S.migP=new Set();S.tr={};S.logs=[];S.notes=[];S.meets=[];S.events=[];
+  $('#cap').hidden=true;$('#capOpen').hidden=true;$('#capTop').hidden=true;closeSheet();$('#tbarW').hidden=true;$('#hqW').hidden=true;$('#hsBtn').hidden=true;$('#nav').hidden=true;$('#modeSw').hidden=true;$('#mini').classList.remove('show');$('#toTop').classList.remove('show');$('#foot').hidden=true;S.projects=[];S.items=[];S.goals=[];S.opts=[];S.migP=new Set();S.tr={};S.logs=[];S.notes=[];S.meets=[];S.events=[];
   view.innerHTML='<form id="login" class="box" style="max-width:420px;margin:28px auto;display:grid;gap:12px"><h2 style="margin:0">로그인</h2><label class="lab" for="lg-email">이메일</label><input id="lg-email" type="email" autocomplete="username" required><label class="lab" for="lg-pw">비밀번호</label><input id="lg-pw" type="password" autocomplete="current-password" required>'+(msg?'<p class="note" style="margin:0">'+esc(msg)+'</p>':'')+'<button class="pri" type="submit">로그인</button><p class="empty" style="margin:0;font-size:14px">한 번 로그인하면 이 기기에서는 로그아웃할 때까지 유지됩니다.</p></form>';
 }
 const wrap=(fs,uid)=>({collection:c=>{const ref=collection(fs,'users',uid,c);return{
