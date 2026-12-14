@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261213235957">
+<meta name="app-build" content="20261214000207">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1139,11 +1139,36 @@ async function migrateGoals(){
   for(const p of S.projects){
     const acts=S.items.filter(i=>i.project===p.id&&i.place==='active'&&!(i.goal&&S.goals.some(g=>g.id===i.goal)));
     if(!acts.length||goalsOf(p.id).length||S.migP.has(p.id))continue;S.migP.add(p.id);
-    const gid=newId('g');
-    try{await db.collection('goals').doc(gid).set({project:p.id,name:'기본 목표',dom:dm(p),pri:1,createdAt:now});await Promise.all(acts.map(a=>db.collection('items').doc(a.id).update({goal:gid})))}catch(e){console.warn(e)}
+    const ex=goalByName(p.id,'기본 목표');const gid=ex?ex.id:'gb_'+p.id+'_기본목표';
+    try{if(!ex)await db.collection('goals').doc(gid).set({project:p.id,name:'기본 목표',dom:dm(p),pri:1,createdAt:now});await Promise.all(acts.map(a=>db.collection('items').doc(a.id).update({goal:gid})))}catch(e){console.warn(e)}
   }
 }
-async function addGoal(pid,name){const p=S.projects.find(x=>x.id===pid);if(!p||!name)return null;const gid=newId('g');try{await db.collection('goals').doc(gid).set({project:pid,name,dom:dm(p),pri:goalsOf(pid).length+1,createdAt:new Date().toISOString()});return gid}catch(e){note('목표를 만들지 못했습니다. ('+(e&&e.code||'error')+')');return null}}
+const nmKey=t=>String(t||'').normalize('NFC').replace(/\s+/g,'').toLowerCase();
+const goalByName=(pid,name)=>S.goals.find(g=>g.project===pid&&nmKey(g.name)===nmKey(name));
+const projByName=(name,except)=>S.projects.find(p=>p.id!==except&&nmKey(p.name)===nmKey(name));
+const projDup=(name,except)=>{const x=projByName(name,except);if(x){note('\''+x.name+'\' 목적이 이미 있습니다. 다른 이름을 쓰거나 기존 목적을 고르세요.');return true}return false};
+const GPEND=new Map();
+async function addGoal(pid,name,auto){
+  const p=S.projects.find(x=>x.id===pid);name=String(name||'').trim();if(!p||!name)return null;
+  auto=auto||name==='기본 목표';const ex=goalByName(pid,name);
+  if(ex){if(auto)return ex.id;note('\''+ex.name+'\' 목표가 이 목적에 이미 있습니다. 기존 목표를 고르세요.');return null}
+  const k=pid+'|'+nmKey(name);if(GPEND.has(k))return GPEND.get(k);
+  const gid=auto?'gb_'+pid+'_'+nmKey(name).replace(/[^0-9a-z가-힣_-]/g,''):newId('g');
+  const job=(async()=>{try{await db.collection('goals').doc(gid).set({project:pid,name,dom:dm(p),pri:goalsOf(pid).length+1,createdAt:new Date().toISOString()});return gid}catch(e){note('목표를 만들지 못했습니다. ('+(e&&e.code||'error')+')');return null}finally{setTimeout(()=>GPEND.delete(k),3000)}})();
+  GPEND.set(k,job);return job;
+}
+/* 같은 목적 안 같은 이름 목표를 하나로 합침 (가장 먼저 만든 것을 남기고 액션을 옮김) */
+let migDG=false;
+async function migrateDupGoals(){
+  if(migDG)return;migDG=true;
+  const by=new Map();S.goals.forEach(g=>{const k=g.project+'|'+nmKey(g.name);if(!by.has(k))by.set(k,[]);by.get(k).push(g)});
+  for(const gs of by.values()){if(gs.length<2)continue;
+    gs.sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||''))||String(a.id).localeCompare(String(b.id)));const keep=gs[0];
+    for(const g of gs.slice(1)){
+      for(const i of S.items.filter(x=>x.goal===g.id)){try{await db.collection('items').doc(i.id).update({goal:keep.id})}catch(e){}}
+      try{await db.collection('goals').doc(g.id).delete()}catch(e){}
+    }}
+}
 async function addAction(pid,gid,title){const p=S.projects.find(x=>x.id===pid);if(!title)return;if(pid)addLog({project:pid,kind:'액션 추가',text:'액션 추가 · '+short(title,40),auto:true},true);await addAt('items',{dom:p?dm(p):S.dom,title,html:'',place:'active',mode:'단계',status:'시작 전',project:pid||'',goal:gid||'',due:'',repeat:'',rr:'',collab:'',share:'',basis:'',url:'',from:'',device:navigator.userAgent.includes('Mobile')?'모바일':'PC',createdAt:new Date().toISOString()},'')}
 function grpByPG(list,row){
   const by=new Map();for(const i of list){const k=(i.project&&pOk(i.project)?i.project:'')+'|'+(i.goal&&S.goals.some(g=>g.id===i.goal)?i.goal:'');if(!by.has(k))by.set(k,[]);by.get(k).push(i)}
@@ -1189,7 +1214,7 @@ async function addRowOk(row){
   if(key==='goal'||key==='action'){
     const pf=document.getElementById(sel.dataset.pfrom);const pid=pf?pf.value:'';if(!pid||pid==='__new'||pid==='__newP'){note('먼저 목적을 고르세요.');return}
     if(key==='goal'){const gid=await addGoal(pid,v);if(!gid)return;val=gid}
-    else{let gid=(goalsOf(pid)[0]||{}).id;if(!gid)gid=await addGoal(pid,'기본 목표');const id=newId('i');const p=S.projects.find(x=>x.id===pid);
+    else{let gid=(goalsOf(pid)[0]||{}).id;if(!gid)gid=await addGoal(pid,'기본 목표',true);const id=newId('i');const p=S.projects.find(x=>x.id===pid);
       try{await db.collection('items').doc(id).set({dom:p?dm(p):S.dom,title:v,html:'',place:'active',mode:'단계',status:'시작 전',project:pid,goal:gid||'',due:'',repeat:'',rr:'',collab:'',share:'',basis:'',url:'',from:'',pri:9999,device:navigator.userAgent.includes('Mobile')?'모바일':'PC',createdAt:new Date().toISOString()})}catch(err){note('액션을 만들지 못했습니다. ('+(err&&err.code||'error')+')');return}val=id}
   }else{
     const cur=((S.opts||[]).find(o=>o.id===key)||{}).vals||[];
@@ -1656,6 +1681,7 @@ function vTriage(d){
   return h;
 }
 async function itemToProject(it){
+  if(projDup(it.title||''))return null;
   const pid='p'+Date.now().toString(36);const group=groupsOrder().filter(g=>g!=='보관')[0]||'현재 목표';const pdom=dm(it);const order=Math.max(0,...S.projects.map(p=>p.order||0))+1;const pri=entriesOf(kd('proj:'+group,pdom)).length+1;
   try{await db.collection('projects').doc(pid).set({name:it.title||'(제목 없음)',group,dom:pdom,order,pri,goal:'',background:'',flow:[],step:0,kpi:'',url:it.url||'',from:it.from||'',createdAt:it.createdAt||new Date().toISOString()})}catch(err){note('목적을 만들지 못했습니다. ('+(err&&err.code||'error')+')');return null}
   purOpen.add(pid);purSave();await remove('items',it.id,true);addLog({project:pid,dom:pdom,kind:'목적',text:'목적 만듦 · Inbox에서',auto:true},true);return pid;
@@ -1668,7 +1694,7 @@ async function triDo(act,id){
   if(act==='triS'){
     if(!pj){toast('단계 진행은 목적을 먼저 골라 주세요');const s=$('#tr-proj');if(s)s.focus();return}
     if(pj==='__newP'){triNext();if(await itemToProject(it))toast('새 목적을 만들었습니다');return}
-    let goal=gsel;if(!goal)goal=(goalsOf(pj)[0]||{}).id||await addGoal(pj,'기본 목표')||'';
+    let goal=gsel;if(!goal)goal=(goalsOf(pj)[0]||{}).id||await addGoal(pj,'기본 목표',true)||'';
     triNext();await place('items',id,{place:'active',mode:'단계',status:'시작 전',project:pj,goal,due,doneAt:'',hist:false});toast('단계 진행으로 분류했습니다');return}
   if(act==='triB'){triNext();await place('items',id,{place:'backlog'});toast('백로그로 옮겼습니다');return}
   if(act==='triK'){triNext();await toNoteDo(it);toast('지식으로 바꿨습니다');return}
@@ -1771,6 +1797,7 @@ async function flSave(){
   toast('흐름을 저장했습니다');render(true);
 }
 async function newProj(name){
+  if(projDup(name))return;
   const pid='p'+Date.now().toString(36);const group=groupsOrder().filter(g=>g!=='보관')[0]||'현재 목표';const pdom=S.dom==='p'?'p':'w';const order=Math.max(0,...S.projects.map(p=>p.order||0))+1;const pri=entriesOf(kd('proj:'+group,pdom)).length+1;
   try{await db.collection('projects').doc(pid).set({name,group,dom:pdom,order,pri,goal:'',background:'',flow:[],step:0,kpi:'',createdAt:new Date().toISOString()})}catch(err){note('목적을 만들지 못했습니다. ('+(err&&err.code||'error')+')');return}
   addLog({project:pid,dom:pdom,kind:'목적',text:'목적 만듦',auto:true},true);S.proj=pid;S.ptab='ov';S.pedit=false;render(true);window.scrollTo(0,0);toast('목적을 만들었습니다');
@@ -1957,7 +1984,7 @@ async function v2Act(act,id,b){
     case 'triClose':S.tri=false;triNext();render(true);window.scrollTo(0,0);return true;
     case 'triReset':S.triSkip=new Set();render(true);return true;
     case 'triNewNo':S.triNewP=false;render(true);return true;
-    case 'triNewP':{const name=val('tr-pname');if(!name){const f=$('#tr-pname');if(f)f.focus();return true}
+    case 'triNewP':{const name=val('tr-pname');if(!name){const f=$('#tr-pname');if(f)f.focus();return true}if(projDup(name))return true;
       const pid='p'+Date.now().toString(36);const group=groupsOrder().filter(g=>g!=='보관')[0]||'현재 목표';const pdom=S.dom==='p'?'p':'w';const order=Math.max(0,...S.projects.map(p=>p.order||0))+1;const pri=entriesOf(kd('proj:'+group,pdom)).length+1;
       try{await db.collection('projects').doc(pid).set({name,group,dom:pdom,order,pri,goal:'',background:'',flow:[],step:0,kpi:'',createdAt:new Date().toISOString()})}catch(err){note('목적을 만들지 못했습니다. ('+(err&&err.code||'error')+')');return true}
       addLog({project:pid,dom:pdom,kind:'목적',text:'목적 만듦',auto:true},true);S.triNewP=false;S.triP=pid;S.triPN=name;S.triG='';render(true);toast('새 목적 · '+name);return true}
@@ -2006,6 +2033,7 @@ view.addEventListener('change',async e=>{
   if(t.dataset.pf){const pid=t.dataset.id,f=t.dataset.pf;const p=S.projects.find(x=>x.id===pid);if(!p)return;const v=t.value.trim();
     if(f==='dom'){await place('projects',pid,{dom:v});if(!vis(Object.assign({},p,{dom:v})))S.proj=null;render(true);return}
     if(f==='name'&&!v){t.value=p.name||'';return}
+    if(f==='name'&&projDup(v,pid)){t.value=p.name||'';return}
     if((p[f]||'')===v)return;await upd('projects',pid,{[f]:v});toast('저장했습니다')}
 });
 const grow=t=>{t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'};
@@ -2335,7 +2363,7 @@ view.addEventListener('click',async e=>{
   else if(act==='pick'){const inD=S.open===id;const fp=inD&&$('#ed-project')?val('ed-project'):null,fg=inD&&$('#ed-goal')?val('ed-goal'):null;dtlFlush();await saveQ;const it1=S.items.find(x=>x.id===id);
     const pj=fp!==null&&fp!=='__new'&&fp!=='__newP'?fp:(it1&&it1.project||''),gl=fg!==null&&fg!=='__add'?fg:(it1&&it1.goal||'');
     if(pj&&!pOk(pj)){const t0=Date.now();while(!pOk(pj)&&Date.now()-t0<2000)await new Promise(r=>setTimeout(r,80))}
-    if(it1&&S.pick!==id&&pOk(pj)){let g2=gl&&S.goals.some(g=>g.id===gl&&g.project===pj)?gl:'';if(!g2)g2=(goalsOf(pj)[0]||{}).id||await addGoal(pj,'기본 목표')||'';
+    if(it1&&S.pick!==id&&pOk(pj)){let g2=gl&&S.goals.some(g=>g.id===gl&&g.project===pj)?gl:'';if(!g2)g2=(goalsOf(pj)[0]||{}).id||await addGoal(pj,'기본 목표',true)||'';
       const pd={place:'active',mode:'단계',status:it1.status&&it1.status!=='완료'?it1.status:'시작 전',project:pj,goal:g2,hist:false};S.pick=null;if(inD)S.open=null;await place('items',id,pd);toast('단계 진행 · '+pname(pj)+(g2?' › '+gname(g2):'')+'에 넣었습니다');return}
     S.pick=S.pick===id?null:id;if(S.pick)S.open=null;render(true)}
   else if(act==='pickNo'){S.pick=null;render(true)}
@@ -2390,7 +2418,7 @@ view.addEventListener('click',async e=>{
   else if(act==='ndel'){if(b.dataset.sure){S.nopen=null;await remove('notes',id)}else{b.dataset.sure='1';b.textContent='한 번 더 누르면 삭제'}}
   else if(act==='npick'){dtlFlush();S.npick=S.npick===id?null:id;if(S.npick)S.nopen=null;const n0=S.notes.find(x=>x.id===id);S.npProj=n0&&pOk(n0.project)?n0.project:'';S.npItem='';S.npDraft=null;render(true)}
   else if(act==='pNewNo'){const bx=document.getElementById(b.dataset.for+'-new');if(bx)bx.hidden=true}
-  else if(act==='pNewOk'){const fid=b.dataset.for,name=val(fid+'-pname');if(!name){const f=document.getElementById(fid+'-pname');if(f)f.focus();return}
+  else if(act==='pNewOk'){const fid=b.dataset.for,name=val(fid+'-pname');if(!name){const f=document.getElementById(fid+'-pname');if(f)f.focus();return}if(projDup(name))return;
     const group=val(fid+'-pgroup')||'현재 목표';const pdom=val(fid+'-pdom')||'w';const pid='p'+Date.now().toString(36);const pri=entriesOf(kd('proj:'+group,pdom)).length+1;const order=Math.max(0,...S.projects.map(p=>p.order||0))+1;
     const form=b.closest('.ed'),dr={};if(form)form.querySelectorAll('[id]').forEach(el=>{if(el.closest('.newp'))return;if(el.isContentEditable)dr[el.id]=el.innerHTML;else if('value' in el&&el.tagName!=='BUTTON')dr[el.id]=el.value});dr[fid]=pid;S.fdraft=dr;
     try{await db.collection('projects').doc(pid).set({name,group,dom:pdom,order,pri,goal:'',background:'',flow:[],step:0,kpi:'',createdAt:new Date().toISOString()})}catch(err){S.fdraft=null;note('목적을 만들지 못했습니다. ('+(err&&err.code||'error')+')');return}
@@ -2399,7 +2427,7 @@ view.addEventListener('click',async e=>{
     {const sel=document.getElementById(fid);if(sel&&sel.closest('.ed[data-auto]')){if(![...sel.options].some(o=>o.value===pid)){const o=document.createElement('option');o.value=pid;o.textContent=name;sel.insertBefore(o,sel.querySelector('option[value="__new"]'))}
       sel.value=pid;sel.dataset.prev=pid;S.fdraft=null;asOn=true;dtlFlush();toast('새 목적 \''+name+'\'에 넣었습니다')}}}
   else if(act==='npNewNo'){const bx=document.getElementById('np-new');if(bx)bx.hidden=true}
-  else if(act==='npNewOk'){const name=val('np-pname');if(!name){const f=document.getElementById('np-pname');if(f)f.focus();return}
+  else if(act==='npNewOk'){const name=val('np-pname');if(!name){const f=document.getElementById('np-pname');if(f)f.focus();return}if(projDup(name))return;
     const group=val('np-pgroup')||'현재 목표';const pdom=val('np-pdom')||'w';const pid='p'+Date.now().toString(36);const pri=entriesOf(kd('proj:'+group,pdom)).length+1;const order=Math.max(0,...S.projects.map(p=>p.order||0))+1;
     S.npDraft={from:val('np-from'),pri:val('np-pri')};S.npProj=pid;S.npItem='';
     try{await db.collection('projects').doc(pid).set({name,group,dom:pdom,order,pri,goal:'',background:'',flow:[],step:0,kpi:'',createdAt:new Date().toISOString()})}catch(err){note('목적을 만들지 못했습니다. ('+(err&&err.code||'error')+')');S.npProj='';}
@@ -2427,7 +2455,7 @@ function clearSnap(){try{const u=localStorage.getItem('wm.uid');if(u)localStorag
 function subscribeAll(){
   S.loaded={};S.err='';S.tr={};
   const timer=setTimeout(()=>{if(Object.keys(S.loaded).length<SNAP.length){S.err='데이터를 아직 불러오지 못했습니다. 연결 상태를 확인해 주세요.';render(true)}},10000);
-  const sub=(col,key,sort)=>db.collection(col).onSnapshot(s=>{const all=s.docs.map(d=>Object.assign({id:d.id},d.data()));S[key]=all.filter(x=>!x.trash);S.tr[col]=all.filter(x=>x.trash);if(sort)S[key].sort(sort);S.loaded[col]=1;if(Object.keys(S.loaded).length===SNAP.length){clearTimeout(timer);if(S.err.startsWith('데이터를'))S.err='';migrateGoals();migrateStatus()}saveSnap();schedRender()},err=>{clearTimeout(timer);S.err='데이터 연결이 끊겼습니다. 페이지를 다시 열어 주세요. ('+(err&&err.code||'error')+')';render(true)});
+  const sub=(col,key,sort)=>db.collection(col).onSnapshot(s=>{const all=s.docs.map(d=>Object.assign({id:d.id},d.data()));S[key]=all.filter(x=>!x.trash);S.tr[col]=all.filter(x=>x.trash);if(sort)S[key].sort(sort);S.loaded[col]=1;if(Object.keys(S.loaded).length===SNAP.length){clearTimeout(timer);if(S.err.startsWith('데이터를'))S.err='';migrateDupGoals().then(()=>{migrateGoals();migrateStatus()})}saveSnap();schedRender()},err=>{clearTimeout(timer);S.err='데이터 연결이 끊겼습니다. 페이지를 다시 열어 주세요. ('+(err&&err.code||'error')+')';render(true)});
   unsubs=[sub('projects','projects',(a,b)=>(a.order||0)-(b.order||0)),sub('items','items'),sub('logs','logs'),sub('notes','notes'),sub('meets','meets'),sub('events','events'),sub('opts','opts'),sub('goals','goals',(a,b)=>(a.pri||0)-(b.pri||0)||String(a.createdAt||'').localeCompare(String(b.createdAt||'')))];
 }
 let sheetY=0,sheetShown=false;
