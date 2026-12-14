@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261214000623">
+<meta name="app-build" content="20261214001520">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1150,7 +1150,11 @@ const projByName=(name,except)=>S.projects.find(p=>p.id!==except&&nmKey(p.name)=
 const projDup=(name,except)=>{const x=projByName(name,except);if(x){note('\''+x.name+'\' 목적이 이미 있습니다. 다른 이름을 쓰거나 기존 목적을 고르세요.');return true}return false};
 const GPEND=new Map();
 async function addGoal(pid,name,auto){
-  const p=S.projects.find(x=>x.id===pid);name=String(name||'').trim();if(!p||!name)return null;
+  name=String(name||'').trim();if(!pid||!name)return null;
+  let p=S.projects.find(x=>x.id===pid);
+  if(!p){const t0=Date.now();while(!(p=S.projects.find(x=>x.id===pid))&&Date.now()-t0<2500)await new Promise(r=>setTimeout(r,80))}
+  if(!p&&!PNAME[pid]){note('목적을 찾지 못해 목표를 만들지 못했습니다. 목적을 다시 골라 주세요.');return null}
+  if(!p)p={id:pid,name:PNAME[pid],dom:S.dom==='p'?'p':'w'};
   auto=auto||name==='기본 목표';const ex=goalByName(pid,name);
   if(ex){if(auto)return ex.id;note('\''+ex.name+'\' 목표가 이 목적에 이미 있습니다. 기존 목표를 고르세요.');return null}
   const k=pid+'|'+nmKey(name);if(GPEND.has(k))return GPEND.get(k);
