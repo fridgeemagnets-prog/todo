@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261214013738">
+<meta name="app-build" content="20261214014929">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -998,8 +998,16 @@ function oKey(kd,i){if(kd==='T')return 'T';const p=pOk(i.project)?i.project:'';i
 const oN=(kd,i)=>i['o'+kd+'k']===oKey(kd,i)&&i['o'+kd]>=1?i['o'+kd]:BIG;
 const doingF=i=>stN(i.status)==='진행 중';
 const ordF=(a,b)=>(doingF(b)-doingF(a))||itSort(a,b);
+/* 할 일 전체 순서: 등록할 때 고른 우선순위(처음 우선순위) 작은 것 → 같으면 등록 최신 순.
+   직접 옮긴 할 일만 그 자리를 기억(oT). 나머지는 늘 이 규칙대로 */
+function tRank(L){
+  const R=L.slice().sort((a,b)=>((a.pri0||BIG)-(b.pri0||BIG))||String(b.createdAt||'').localeCompare(String(a.createdAt||''))||String(a.id).localeCompare(String(b.id)));
+  const ri=new Map(R.map((x,k)=>[x.id,k+1]));
+  return {ri,key:i=>i.oTk==='T'&&typeof i.oT==='number'?i.oT:ri.get(i.id)};
+}
 function oList(kd,key){
   const L=todoAll().filter(i=>oKey(kd,i)===key);let fb;
+  if(kd==='T'){const {ri,key:k}=tRank(L);return L.sort((a,b)=>(k(a)-k(b))||(ri.get(a.id)-ri.get(b.id)))}
   if(kd==='P'){const go=goalsOf(key).map(g=>g.id);fb=(a,b)=>((go.indexOf(a.goal)+1||99)-(go.indexOf(b.goal)+1||99))||((a.pri||BIG)-(b.pri||BIG))||ordF(a,b)}
   else if(kd==='G')fb=(a,b)=>((a.pri||BIG)-(b.pri||BIG))||String(a.createdAt||'').localeCompare(String(b.createdAt||''));
   else fb=ordF;
@@ -1008,6 +1016,11 @@ function oList(kd,key){
 const obox=(kd,id,n,N)=>{let h='';for(let v=1;v<=Math.max(n,N);v++)h+='<option value="'+v+'"'+(v===n?' selected':'')+'>'+v+'</option>';return '<select class="prio" data-ok="'+kd+'" data-id="'+esc(id)+'" aria-label="'+OKN[kd]+'" title="'+OKN[kd]+': 고르면 순서가 바뀝니다">'+h+'</select>'};
 function reord(kd,id,pos){
   const it=S.items.find(x=>x.id===id);if(!it)return;const key=oKey(kd,it);
+  if(kd==='T'){
+    const all=oList('T','T'),{key:k}=tRank(all),o=all.filter(x=>x.id!==id);const p=Math.min(Math.max(pos,1),o.length+1);
+    const pv=o[p-2],nx=o[p-1];const a=pv?k(pv):null,b=nx?k(nx):null;
+    if(!(pv&&nx)||a<b){upd('items',id,{oT:pv&&nx?(a+b)/2:pv?a+1:nx?b-1:1,oTk:'T'});return}
+  }
   const L=oList(kd,key).filter(x=>x.id!==id);const p=Math.min(Math.max(pos,1),L.length+1);L.splice(p-1,0,it);
   const F='o'+kd,FK=F+'k';
   L.forEach((x,k)=>{if(x[F]!==k+1||x[FK]!==key)upd('items',x.id,{[F]:k+1,[FK]:key})});
