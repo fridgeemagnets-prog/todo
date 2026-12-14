@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261214042151">
+<meta name="app-build" content="20261214042859">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -451,7 +451,7 @@ html.kbd .ibar.stick{bottom:8px}
 /* 액션 상세 */
 .idt{gap:12px}.idt2{margin-top:16px;padding:0;background:transparent}
 .crumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mut)}.crumb .sep{color:var(--ctl)}
-.rte.ttl{font-size:18px;font-weight:700;border-color:transparent;background:transparent;min-height:0;padding:6px 8px;margin:0 -8px;resize:none}
+.rte.ttl{font-size:17px;font-weight:400;border-color:transparent;background:transparent;min-height:0;padding:6px 8px;margin:0 -8px;resize:none}
 .rte.ttl:hover,.rte.ttl:focus{background:var(--bg)}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ed .tile{display:grid;gap:2px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:12px;color:var(--mut)}
@@ -554,9 +554,11 @@ html.lsOn,html.lsOn body{overflow:hidden}
 #noteBox[hidden]{display:none}#noteBox h3{margin:0 0 8px;font-size:16px}#noteBox ol{margin:0;padding:0;list-style:none;display:grid;gap:10px}#noteBox li{display:grid;gap:2px}#noteBox .nd{font-size:12px;color:var(--mut)}
 @media(max-width:600px){#tbar{font-size:13px;padding-left:10px;gap:6px}#tbar button{padding:0 8px}}
 #hqW,#hsBtn{display:none}
+#modeSw{flex:none}
 @media(max-width:900px){#hsBtn:not([hidden]){display:inline-flex;align-items:center;justify-content:center;margin-left:auto;width:40px;height:40px;min-height:0;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}}
 @media(min-width:901px){
-  #hqW:not([hidden]){display:flex;align-items:center;gap:8px;margin-left:auto;width:min(360px,32vw);height:38px;box-sizing:border-box;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--mut);cursor:text}
+  .hbar h1{flex:none;white-space:nowrap}
+  #hqW:not([hidden]){display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 1 360px;min-width:150px;width:auto;height:38px;box-sizing:border-box;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--mut);cursor:text}
   #hqW:focus-within{border-color:var(--ink);color:var(--ink)}
   #hq{all:unset;flex:1;min-width:0;font-size:15px;color:var(--ink)}#hq::placeholder{color:var(--mut)}
   #hqW kbd{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:5px;padding:0 5px;line-height:18px;color:var(--mut)}
@@ -564,6 +566,7 @@ html.lsOn,html.lsOn body{overflow:hidden}
   header.top #hqW:not([hidden])~#capTop:not([hidden]){margin-left:0}
   .sbox{display:none}
 }
+@media(pointer:coarse){.lnk{padding-top:8px;padding-bottom:8px;margin-top:-8px;margin-bottom:-8px}}
 #capTop,#sideFoot,.khint,.pgx{display:none}
 @media(min-width:901px){
   main.wrap,header.top .wrap,#mini .wrap{max-width:1560px;margin-left:0;margin-right:auto;padding-left:48px;padding-right:48px}
@@ -571,7 +574,7 @@ html.lsOn,html.lsOn body{overflow:hidden}
   html.dtlOn #toTop{right:calc(var(--dpw,0px) + 24px)}
 }
 @media(min-width:901px){
-  #capTop:not([hidden]){display:inline-flex;align-items:center;gap:8px;margin-left:auto;min-height:38px;padding:0 14px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:700;cursor:pointer}
+  #capTop:not([hidden]){display:inline-flex;flex:none;white-space:nowrap;align-items:center;gap:8px;margin-left:auto;min-height:38px;padding:0 14px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:700;cursor:pointer}
   #capTop kbd{font:inherit;font-size:12px;font-weight:400;border:1px solid color-mix(in srgb,var(--bg) 40%,transparent);border-radius:5px;padding:0 5px;line-height:18px}
   #capOpen,#foot{display:none!important}
   #nav .side #sideFoot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding:10px 0 0;border-top:1px solid var(--line);position:sticky;bottom:-28px;padding-bottom:28px;margin-bottom:-28px;background:var(--soft)}
@@ -587,7 +590,7 @@ html.lsOn,html.lsOn body{overflow:hidden}
   .pgrp.shut .pgx{display:flex;flex:1;min-width:0;align-items:center;gap:12px;font-size:14px;font-weight:400;color:var(--ink)}
   .pgx .pgx1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pgx .pgx1 i{font-style:normal;font-size:12px;font-weight:700;color:var(--bdeep);margin-right:6px}
-  .pgx .pgc{flex:none;font-size:13px;font-weight:700;color:var(--priink)}.pgx .pgc.l{color:var(--red)}.pgx .pgc.z{font-weight:400;color:var(--mut);opacity:.6}
+  .pgx .pgc{flex:none;font-size:13px;font-weight:700;color:var(--ink)}.pgx .pgc.l{color:var(--red)}.pgx .pgc.z{font-weight:400;color:var(--mut);opacity:.6}
   #view .row.kf{outline:2px dashed var(--bdeep);outline-offset:2px}
 }
 #kbdBox{position:fixed;z-index:31;left:calc(var(--navw,232px) + 16px);bottom:24px;width:320px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--bg);box-shadow:0 16px 40px rgba(0,0,0,.2);font-size:14px;display:grid;gap:8px}
@@ -793,7 +796,8 @@ function clean(html){
         if(c&&COLRE.test(c)&&!isDef(c))el.style.color=c;
         if(bg&&COLRE.test(bg)&&!/^rgba\(.*,\s*0\)$/.test(bg))el.style.backgroundColor=bg;
         const wrap=t=>{const w=document.createElement(t);inner.appendChild(w);inner=w};
-        if(/^(bold|[6-9]00)$/.test(st.fontWeight||''))wrap('b');
+        const fw=st.fontWeight||'';if(/^(normal|[1-4]00)$/.test(fw))el.style.fontWeight='400';
+        if(/^(bold|[6-9]00)$/.test(fw))wrap('b');
         if(st.fontStyle==='italic')wrap('i');
         const td=(st.textDecorationLine||st.textDecoration||'');
         if(/underline/.test(td))wrap('u');
@@ -2560,6 +2564,7 @@ $('#capTop').addEventListener('click',()=>openSheet(true));
 }
 /* ===== 맨 위 노란 띠: 그때그때 필요한 것 하나 (연결 끊김 > 새 버전 > 업데이트 안내 > 오늘 챙길 것 > 고정 메모) ===== */
 const NOTES=[
+  {id:'n10',d:'12/14',t:'고침: 굵게 해제가 되돌아오던 문제, 상세 본문 기본 굵기, 완료·회신 대기로 빠진 할 일 다음 줄로 패널 이동, 패널 열 때 제목 줄 겹침, 어두운 화면 글자 대비'},
   {id:'n9',d:'12/14',t:'PC 할 일 상세 패널: 한 번 닫으면 다른 화면에 다녀오거나 다시 열어도 닫힌 채로. 할 일을 눌러 열면 다시 열린 상태로'},
   {id:'n8',d:'12/14',t:'검색: PC는 제목 줄 검색 칸에 바로 입력(/ 키), 휴대폰은 제목 줄 돋보기 버튼'},
   {id:'n7',d:'12/14',t:'맨 위 노란 띠에 업데이트 안내·새 버전·오늘 챙길 것·고정 메모·연결 상태를 그때그때 하나씩 보여 줍니다'},
@@ -2633,9 +2638,15 @@ const rowsL=()=>[...view.querySelectorAll('[data-swo]')].filter(r=>!r.closest('#
 function markSel(){
   const L=rowsL();
   if(KF){const k=L.find(r=>r.dataset.swi===KF);if(k)k.classList.add('kf');else KF=null}
-  if(!DTL)return;const i=L.findIndex(r=>r.dataset.swi===DTL.id);
+  if(!DTL){msLast=null;return}const i=L.findIndex(r=>r.dataset.swi===DTL.id);
   if(i>=0)L[i].classList.add('dpick');const p=$('#dtl .dpos');if(p)p.textContent=i>=0?(i+1)+' / '+L.length:'';
+  /* PC 패널: 열어 둔 할 일이 완료·이동으로 목록에서 빠지면 그 자리에 온 할 일을 엶 */
+  if(i>=0){msLast={id:DTL.id,i,scr:S.tab+'|'+S.pg};return}
+  if(PSIDE.matches&&msLast&&msLast.id===DTL.id&&msLast.scr===S.tab+'|'+S.pg&&DTL.key==='open'&&L.length){
+    const t=L[Math.min(msLast.i,L.length-1)];msLast=null;if(t&&t.dataset.swo==='open')setTimeout(()=>{if(DTL&&!dtlBusy)openCard(t.isConnected?t:(rowsL().find(x=>x.dataset.swi===t.dataset.swi)||t))},0);
+  }
 }
+let msLast=null;
 function dStep(d){
   if(!DTL)return;const L=rowsL();const i=L.findIndex(r=>r.dataset.swi===DTL.id);const t=L[i+d];if(!t)return;
   KF=t.dataset.swi;openCard(t);setTimeout(()=>{const x=view.querySelector('.dpick');if(x)x.scrollIntoView({block:'nearest'})},0);
