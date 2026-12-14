@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261213235538">
+<meta name="app-build" content="20261213235957">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -2334,9 +2334,9 @@ view.addEventListener('click',async e=>{
   if(act==='quick'){const prev=snapPrev(it);const ids=await place('items',id,{place:'done',mode:'즉시',status:'완료',doneAt:new Date().toISOString()});doneFx(id,prev,ids)}
   else if(act==='pick'){const inD=S.open===id;const fp=inD&&$('#ed-project')?val('ed-project'):null,fg=inD&&$('#ed-goal')?val('ed-goal'):null;dtlFlush();await saveQ;const it1=S.items.find(x=>x.id===id);
     const pj=fp!==null&&fp!=='__new'&&fp!=='__newP'?fp:(it1&&it1.project||''),gl=fg!==null&&fg!=='__add'?fg:(it1&&it1.goal||'');
-    if(it1&&S.pick!==id&&pOk(pj)&&gl&&S.goals.some(g=>g.id===gl&&g.project===pj)){
-      const pd={place:'active',mode:'단계',status:it1.status&&it1.status!=='완료'?it1.status:'시작 전',project:pj,goal:gl,hist:false};S.pick=null;if(inD)S.open=null;await place('items',id,pd);toast('단계 진행 · '+pname(pj)+' › '+gname(gl)+'에 넣었습니다');return}
-    if(it1&&pOk(pj)&&it1.project!==pj)await place('items',id,{project:pj,goal:''});
+    if(pj&&!pOk(pj)){const t0=Date.now();while(!pOk(pj)&&Date.now()-t0<2000)await new Promise(r=>setTimeout(r,80))}
+    if(it1&&S.pick!==id&&pOk(pj)){let g2=gl&&S.goals.some(g=>g.id===gl&&g.project===pj)?gl:'';if(!g2)g2=(goalsOf(pj)[0]||{}).id||await addGoal(pj,'기본 목표')||'';
+      const pd={place:'active',mode:'단계',status:it1.status&&it1.status!=='완료'?it1.status:'시작 전',project:pj,goal:g2,hist:false};S.pick=null;if(inD)S.open=null;await place('items',id,pd);toast('단계 진행 · '+pname(pj)+(g2?' › '+gname(g2):'')+'에 넣었습니다');return}
     S.pick=S.pick===id?null:id;if(S.pick)S.open=null;render(true)}
   else if(act==='pickNo'){S.pick=null;render(true)}
   else if(act==='pickOk'){const project=val('pk-proj');
