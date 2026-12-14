@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261214010714">
+<meta name="app-build" content="20261214011552">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1199,17 +1199,23 @@ async function addGoal(pid,name,auto){
   try{db.collection('goals').doc(gid).set({project:pid,name,dom:dm(p),pri:goalsOf(pid).length+1,createdAt:new Date().toISOString()}).catch(e=>note('목표를 서버에 올리지 못했습니다. ('+(e&&e.code||'error')+')'))}catch(e){note('목표를 만들지 못했습니다. ('+(e&&e.code||'error')+')');return null}
   return gid;
 }
-/* 같은 목적 안 같은 이름 목표를 하나로 합침 (가장 먼저 만든 것을 남기고 액션을 옮김) */
+/* 같은 목적 안 같은 이름 목표를 하나로 합침 (가장 먼저 만든 것을 남기고 액션을 옮김). 목표가 바뀔 때마다 다시 확인 */
 let migDG=false;
+const GMERGED={};let dgT=0;const dupSoon=()=>{clearTimeout(dgT);dgT=setTimeout(migrateDupGoals,1500)};
+/* 합쳐서 지운 목표를 가리키는 액션이 늦게 도착하면 남긴 목표로 옮김 */
+function fixMerged(){for(const i of S.items){const k=i.goal&&GMERGED[i.goal];if(k&&!S.goals.some(g=>g.id===i.goal))db.collection('items').doc(i.id).update({goal:k}).catch(()=>{})}}
 async function migrateDupGoals(){
-  if(migDG)return;migDG=true;
+  if(migDG)return;
   const by=new Map();S.goals.forEach(g=>{const k=g.project+'|'+nmKey(g.name);if(!by.has(k))by.set(k,[]);by.get(k).push(g)});
+  if(![...by.values()].some(l=>l.length>1))return;
+  migDG=true;try{
   for(const gs of by.values()){if(gs.length<2)continue;
     gs.sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||''))||String(a.id).localeCompare(String(b.id)));const keep=gs[0];
     for(const g of gs.slice(1)){
       for(const i of S.items.filter(x=>x.goal===g.id)){try{await db.collection('items').doc(i.id).update({goal:keep.id})}catch(e){}}
-      try{await db.collection('goals').doc(g.id).delete()}catch(e){}
+      GMERGED[g.id]=keep.id;try{await db.collection('goals').doc(g.id).delete()}catch(e){}
     }}
+  }finally{migDG=false}
 }
 async function addAction(pid,gid,title){const p=S.projects.find(x=>x.id===pid);if(!title)return;if(pid)addLog({project:pid,kind:'액션 추가',text:'액션 추가 · '+short(title,40),auto:true},true);await addAt('items',{dom:p?dm(p):S.dom,title,html:'',place:'active',mode:'단계',status:'시작 전',project:pid||'',goal:gid||'',due:'',repeat:'',rr:'',collab:'',share:'',basis:'',url:'',from:'',device:navigator.userAgent.includes('Mobile')?'모바일':'PC',createdAt:new Date().toISOString()},'')}
 function grpByPG(list,row){
@@ -2551,7 +2557,7 @@ function clearSnap(){try{const u=localStorage.getItem('wm.uid');if(u)localStorag
 function subscribeAll(){
   S.loaded={};S.err='';S.tr={};
   const timer=setTimeout(()=>{if(Object.keys(S.loaded).length<SNAP.length){S.err='데이터를 아직 불러오지 못했습니다. 연결 상태를 확인해 주세요.';render(true)}},10000);
-  const sub=(col,key,sort)=>db.collection(col).onSnapshot(s=>{const all=s.docs.map(d=>Object.assign({id:d.id},d.data()));S[key]=all.filter(x=>!x.trash);S.tr[col]=all.filter(x=>x.trash);if(sort)S[key].sort(sort);S.loaded[col]=1;if(Object.keys(S.loaded).length===SNAP.length){clearTimeout(timer);if(S.err.startsWith('데이터를'))S.err='';migrateDupGoals().then(()=>{migrateGoals();migrateStatus()})}saveSnap();schedRender()},err=>{clearTimeout(timer);S.err='데이터 연결이 끊겼습니다. 페이지를 다시 열어 주세요. ('+(err&&err.code||'error')+')';render(true)});
+  const sub=(col,key,sort)=>db.collection(col).onSnapshot(s=>{const all=s.docs.map(d=>Object.assign({id:d.id},d.data()));S[key]=all.filter(x=>!x.trash);S.tr[col]=all.filter(x=>x.trash);if(sort)S[key].sort(sort);S.loaded[col]=1;if(S.booted){if(col==='goals')dupSoon();if(col==='items'&&Object.keys(GMERGED).length)fixMerged()}if(Object.keys(S.loaded).length===SNAP.length){clearTimeout(timer);if(S.err.startsWith('데이터를'))S.err='';if(!S.booted){S.booted=1;migrateDupGoals().then(()=>{migrateGoals();migrateStatus()})}}saveSnap();schedRender()},err=>{clearTimeout(timer);S.err='데이터 연결이 끊겼습니다. 페이지를 다시 열어 주세요. ('+(err&&err.code||'error')+')';render(true)});
   unsubs=[sub('projects','projects',(a,b)=>(a.order||0)-(b.order||0)),sub('items','items'),sub('logs','logs'),sub('notes','notes'),sub('meets','meets'),sub('events','events'),sub('opts','opts'),sub('goals','goals',(a,b)=>(a.pri||0)-(b.pri||0)||String(a.createdAt||'').localeCompare(String(b.createdAt||'')))];
 }
 let sheetY=0,sheetShown=false;
