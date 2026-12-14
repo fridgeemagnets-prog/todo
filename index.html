@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261214005102">
+<meta name="app-build" content="20261214010714">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1217,18 +1217,19 @@ function grpByPG(list,row){
   const pidOrder=projSorted().map(p=>p.id).concat(['']);let h='';
   for(const pid of pidOrder){const ks=[...by.keys()].filter(k=>k.split('|')[0]===pid);if(!ks.length)continue;
     const pn=pid?pname(pid):'목적 없음';const tot=ks.reduce((a,k)=>a+by.get(k).length,0);
-    const gk=(S.tab==='progress'?S.pg:S.tab)+':'+(pid||'_none');const op=!grpShut.has(gk);
+    const gk=(S.tab==='progress'?S.pg:S.tab)+':'+(pid||'_none');const op=grpOpen.has(gk);
     h+='<div class="grp pgrp'+(op?'':' shut')+'"><h3 class="pgh"><button type="button" class="pgt" data-act="grpT" data-v="'+esc(gk)+'" aria-expanded="'+op+'"><span class="tg" aria-hidden="true">'+(op?'▾':'▸')+'</span><span class="pgn">'+esc(pn)+'</span><span class="n">'+tot+'</span></button>'+(pid?'<button type="button" class="purd" data-act="proj" data-id="'+esc(pid)+'">목적 상세</button>':'')+'</h3>';
     if(!op){h+='</div>';continue}
     const gOrder=goalsOf(pid).map(g=>g.id).concat(['']);
     for(const gid of gOrder){const k=pid+'|'+gid;if(!by.has(k))continue;const L=by.get(k);
       if(!gid){h+=L.map(row).join('');continue}
-      const gk2=gk+'|g:'+gid,go=!grpShut.has(gk2);
+      const gk2=gk+'|g:'+gid,go=grpOpen.has(gk2);
       h+='<button type="button" class="glh pgg" data-act="grpT" data-v="'+esc(gk2)+'" aria-expanded="'+go+'"><span class="tg" aria-hidden="true">'+(go?'▾':'▸')+'</span><span class="gtag">목표</span><b>'+esc(gname(gid))+'</b><span class="n">'+L.length+'</span></button>'+(go?L.map(row).join(''):'')}
     h+='</div>'}
   return h;
 }
-const grpShut=new Set((()=>{try{return JSON.parse(localStorage.getItem('wm-grpc')||'[]')}catch(x){return []}})());
+/* 목적·목표 묶음은 처음에 모두 접힘. 펼친 묶음만 기억 */
+const grpOpen=new Set((()=>{try{return JSON.parse(localStorage.getItem('wm-grpo')||'[]')}catch(x){return []}})());
 const purOpen=new Set((()=>{try{return JSON.parse(localStorage.getItem('wm-pur')||'[]')}catch(x){return []}})());
 const purSave=()=>{try{localStorage.setItem('wm-pur',JSON.stringify([...purOpen]))}catch(x){}};
 const goalOpen=new Set((()=>{try{return JSON.parse(localStorage.getItem('wm-goal')||'[]')}catch(x){return []}})());
@@ -1703,7 +1704,7 @@ function vTodo(){
     const ps=projSorted().filter(p=>vis(p)).map(p=>p.id).concat(['']);
     h+='<p class="lab olab">번호는 목적 안 순서입니다. 번호를 고르면 순서가 바뀝니다.</p>';
     for(const pid of ps){const sh=new Set(all.map(i=>i.id));const PL=oList('P',pid);const L=PL.filter(i=>sh.has(i.id));if(!L.length)continue;
-      const gk='tb:'+(pid||'_none'),op=!grpShut.has(gk);
+      const gk='tb:'+(pid||'_none'),op=grpOpen.has(gk);
       h+='<div class="grp pgrp'+(op?'':' shut')+'"><h3 class="pgh"><button type="button" class="pgt" data-act="grpT" data-v="'+esc(gk)+'" aria-expanded="'+op+'"><span class="tg" aria-hidden="true">'+(op?'▾':'▸')+'</span><span class="pgn">'+esc(pid?pname(pid):'목적 없음')+'</span><span class="n">'+L.length+'</span></button>'+(pid?'<button type="button" class="purd" data-act="proj" data-id="'+esc(pid)+'">목적 상세</button>':'')+'</h3>'
         +(op?L.map(i=>{const gn=i.goal&&S.goals.some(g=>g.id===i.goal)?gname(i.goal):'';return todoRow(i,gn&&gn!=='기본 목표'?gn:'',obox('P',i.id,PL.indexOf(i)+1,PL.length))}).join(''):'')+'</div>'}
     return h;
@@ -2050,7 +2051,7 @@ function exportJson(){
 async function v2Act(act,id,b){
   const v=b.dataset.v;const it=id?S.items.find(x=>x.id===id):null;
   switch(act){
-    case 'grpT':if(grpShut.has(v))grpShut.delete(v);else grpShut.add(v);try{localStorage.setItem('wm-grpc',JSON.stringify([...grpShut]))}catch(x){}render(true);return true;
+    case 'grpT':if(grpOpen.has(v))grpOpen.delete(v);else grpOpen.add(v);try{localStorage.setItem('wm-grpo',JSON.stringify([...grpOpen]))}catch(x){}render(true);return true;
     case 'go':goTab(v);return true;
     case 'pg':S.pg=v;try{localStorage.setItem('wm-pg',v)}catch(x){}render(true);return true;
     case 'psub':S.psub=v;render(true);return true;
