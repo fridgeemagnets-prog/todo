@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261214001520">
+<meta name="app-build" content="20261214002514">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -536,6 +536,18 @@ html.lsOn,html.lsOn body{overflow:hidden}
 .lsbtn{display:flex;gap:8px;justify-content:flex-end}.lsbtn .pri{min-width:120px}
 #lsX{min-height:0;width:40px;height:40px;padding:0}
 .grp h3.pgh{gap:8px;align-items:center}.pgt{all:unset;box-sizing:border-box;flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer;border-radius:8px}.pgt:hover .pgn{text-decoration:underline}.pgt:focus-visible{outline:2px solid var(--bdeep);outline-offset:2px}.pgt .tg{width:14px;color:var(--mut)}.pgt .pgn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pgrp.shut{margin-bottom:4px}
+.tvw{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:2px 0 10px}
+.tvw button{flex:1;border:0;border-radius:0;background:var(--bg);color:var(--mut);min-height:40px;font-size:14px}
+.tvw button.on{background:var(--ink);color:var(--bg);font-weight:700}
+.rtag{flex:none;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:20px;border-radius:6px;padding:0 6px;background:var(--soft);color:var(--mut)}
+@media(min-width:901px){.rtag{max-width:200px}}
+.grp h3.late span:first-child{color:var(--red,#B8261C)}
+.nxc{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--bg)}
+.nxc.none{border-style:dashed;border-color:var(--ctl)}
+.nxh{display:flex;align-items:center;justify-content:space-between;gap:8px}.nxh .ptl{font-size:15px}
+.nxc .row.cl{margin:6px 0 0;border:0;padding:4px 0;background:transparent}
+.nxc .row.cl .rt.one::before{content:'다음';font-size:12px;font-weight:700;color:var(--bdeep);margin-right:8px}
+.nxm{margin:2px 0 0}
 .row.cl{padding:8px 14px;margin:6px 0}.row.cl .rh{align-items:center;gap:10px}.row.cl .rh .rt{padding-top:0}
 .rt.one{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5;padding:6px 0}
 .rm{flex:none;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);white-space:nowrap}.rm .pill{min-height:26px}.rm .kb{margin:0}
@@ -837,7 +849,7 @@ const inList=()=>{const s=getSelection();const n=s.anchorNode;const el=n&&(n.nod
 const srcLink=i=>(safeUrl(i.url)?'<a class="src" href="'+esc(safeUrl(i.url))+'" target="_blank" rel="noopener noreferrer">출처 ↗</a>':'')+mSrc(i);
 const mSrc=i=>{if(!i.src||!String(i.src).startsWith('meet:'))return '';const m=S.meets.find(x=>x.id===i.src.slice(5));return m?'<button type="button" class="lnk" data-act="goMeet" data-id="'+esc(m.id)+'">출처: '+esc(mWhen(m,true))+' 회의</button>':''};
 const scls=s=>'s-'+String(s||'').replace(/\s/g,'');
-try{S.tab=localStorage.getItem('wm-tab')||'today';S.pg=localStorage.getItem('wm-pg')||'todo';S.capKind='todo';S.dom=localStorage.getItem('wm-mode')||'w';S.evView=localStorage.getItem('wm-evview')||'list'}catch(e){S.tab='today';S.dom='w'}
+try{S.tview=localStorage.getItem('wm-tview')||'purpose';S.tab=localStorage.getItem('wm-tab')||'today';S.pg=localStorage.getItem('wm-pg')||'todo';S.capKind='todo';S.dom=localStorage.getItem('wm-mode')||'w';S.evView=localStorage.getItem('wm-evview')||'list'}catch(e){S.tab='today';S.dom='w'}
 if(S.tab==='inboxp'){S.tab='inbox';S.dom='p'}
 if(S.tab==='active')S.tab='doing';
 if(OLDT[S.tab]){const m=OLDT[S.tab];S.tab=m[0];S.pg=m[1];if(m[2])S.psub=m[2]}
@@ -1634,14 +1646,44 @@ function vProgress(){
   const h='<div class="segt" role="tablist" aria-label="진행">'+[['todo','할 일',c.todo],['wait','기다리는 일',c.wait],['done','끝난 일',c.donec]].map(([k,l,n])=>'<button role="tab" data-act="pg" data-v="'+k+'" aria-selected="'+(pg===k)+'"'+(pg===k?' class="on"':'')+'>'+l+(n?' <span class="n">'+n+'</span>':'')+'</button>').join('')+'</div>';
   return h+(pg==='todo'?vTodo():pg==='wait'?vWait():vDoneAll());
 }
+function todoRow(i,tg){
+  const s=stN(i.status);
+  return clRow('td','items',i.id,'open',0,oneLine(i,'title'),(tg?'<span class="rtag">'+esc(tg)+'</span>':'')+'<button class="pill '+scls(s)+'" data-act="cycle" data-id="'+esc(i.id)+'" title="눌러서 상태 바꾸기">'+esc(s)+'</button>'+dueS(i),(S.pick===i.id?pickRow(i):'')+(S.rpick===i.id?rtPickRow(i):'')+(S.bpick===i.id&&S.open!==i.id?bpickRow(i):'')+dtl('open',i.id,()=>itemDetail(i)));
+}
 function vTodo(){
-  const q=flowList('quick'),s=flowList('staged'),d=flowList('doing');
-  const F=[['all','전체',q.length+s.length+d.length],['quick','즉시 진행',q.length],['staged','단계 진행',s.length],['doing','진행 중',d.length]];
-  const f=F.some(x=>x[0]===S.psub)?S.psub:'all';const h=chipBar('psub',f,F,'할 일 보기');
-  if(f==='quick')return h+vQuick();if(f==='staged')return h+vStaged();if(f==='doing')return h+vDoing();
-  const all=q.concat(s,d).sort(itSort);
-  if(!all.length)return h+'<p class="empty">할 일이 없습니다. Inbox에서 즉시 진행이나 단계 진행으로 분류하면 여기에 보입니다.</p>';
-  return h+grpByPG(all,i=>actionRow(i,false,0,fBtns(i,FDEF[stg(i)]||[]),'<span class="pill">'+(trk(i)==='q'?'즉시 진행':'단계 진행')+'</span>'));
+  const all0=flowList('quick').concat(flowList('staged'),flowList('doing'));
+  const isDoing=i=>stN(i.status)==='진행 중',noP=i=>!pOk(i.project);
+  const F=[['all','전체',all0.length],['doing','진행 중만',all0.filter(isDoing).length],['nop','목적 없는 것만',all0.filter(noP).length]];
+  const f=F.some(x=>x[0]===S.tfil)?S.tfil:'all';const v=['date','purpose','next'].includes(S.tview)?S.tview:'purpose';
+  const all=all0.filter(f==='doing'?isDoing:f==='nop'?noP:()=>true);
+  let h='<div class="tvw" role="tablist" aria-label="할 일 보기">'+[['date','날짜순'],['purpose','목적별'],['next','다음 액션만']].map(([k,l])=>'<button role="tab" data-act="tview" data-v="'+k+'" aria-selected="'+(v===k)+'"'+(v===k?' class="on"':'')+'>'+l+'</button>').join('')+'</div>'+chipBar('tfil',f,F,'할 일 거르기');
+  if(!all.length&&v!=='next')return h+'<p class="empty">'+(all0.length?'해당하는 할 일이 없습니다.':'할 일이 없습니다. Inbox에서 즉시 진행이나 단계 진행으로 분류하면 여기에 보입니다.')+'</p>';
+  const ord=(a,b)=>(isDoing(b)-isDoing(a))||itSort(a,b);
+  if(v==='date'){
+    const t=today(),d=new Date(t+'T00:00:00');d.setDate(d.getDate()+(7-d.getDay())%7);const sun=ymd(d);
+    const B=[['late','지남',i=>i.due&&i.due<t],['today','오늘',i=>i.due===t],['week','이번 주',i=>i.due&&i.due>t&&i.due<=sun],['later','다음 주 이후',i=>i.due&&i.due>sun],['none','날짜 없음',i=>!i.due]];
+    for(const [k,l,fn] of B){const L=all.filter(fn).sort((a,b)=>(a.due||'').localeCompare(b.due||'')||ord(a,b));if(!L.length)continue;
+      h+='<div class="grp"><h3'+(k==='late'?' class="late"':'')+'><span>'+l+'</span><span class="n">'+L.length+'</span></h3>'+L.map(i=>todoRow(i,pOk(i.project)?pname(i.project):'즉시')).join('')+'</div>'}
+    return h;
+  }
+  if(v==='purpose'){
+    const ps=projSorted().filter(p=>vis(p)).map(p=>p.id).concat(['']);
+    for(const pid of ps){const L=all.filter(i=>(pOk(i.project)?i.project:'')===pid);if(!L.length)continue;
+      const go=goalsOf(pid).map(g=>g.id);L.sort((a,b)=>((go.indexOf(a.goal)+1||99)-(go.indexOf(b.goal)+1||99))||((a.pri||BIG)-(b.pri||BIG))||ord(a,b));
+      const gk='tb:'+(pid||'_none'),op=!grpShut.has(gk);
+      h+='<div class="grp pgrp'+(op?'':' shut')+'"><h3 class="pgh"><button type="button" class="pgt" data-act="grpT" data-v="'+esc(gk)+'" aria-expanded="'+op+'"><span class="tg" aria-hidden="true">'+(op?'▾':'▸')+'</span><span class="pgn">'+esc(pid?pname(pid):'목적 없음')+'</span><span class="n">'+L.length+'</span></button>'+(pid?'<button type="button" class="purd" data-act="proj" data-id="'+esc(pid)+'">목적 상세</button>':'')+'</h3>'
+        +(op?L.map(i=>{const gn=i.goal&&S.goals.some(g=>g.id===i.goal)?gname(i.goal):'';return todoRow(i,gn&&gn!=='기본 목표'?gn:'')}).join(''):'')+'</div>'}
+    return h;
+  }
+  // 다음 액션만
+  const ps=projSorted().filter(p=>vis(p)&&p.group!=='보관');let any=false;
+  const card=(pid,L)=>{L.sort((a,b)=>(isDoing(b)-isDoing(a))||((a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:0)||itSort(a,b));const p=pid&&S.projects.find(x=>x.id===pid);
+    const f2=p&&Array.isArray(p.flow)?p.flow:[];const fl=p?(f2.length?'흐름 · '+esc(f2[p.step]||'시작 전')+' '+((typeof p.step==='number'&&p.step>=0?p.step+1:0))+'/'+f2.length:'흐름 없음'):'';
+    return '<div class="nxc"><div class="nxh">'+(pid?'<button type="button" class="lnk ptl" data-act="proj" data-id="'+esc(pid)+'">'+esc(pname(pid))+'</button>':'<b>목적 없음</b>')+'<span class="lab">'+fl+'</span></div>'+todoRow(L[0],'')+(L.length>1?'<div class="lab nxm">외 '+(L.length-1)+'개</div>':'')+'</div>'};
+  for(const p of ps){const L=all.filter(i=>i.project===p.id);if(L.length){any=true;h+=card(p.id,L)}else if(f==='all'&&!S.items.some(i=>i.project===p.id&&i.place==='active'&&['wait','pause','later'].includes(stg(i)))){h+='<div class="nxc none"><div class="nxh"><button type="button" class="lnk ptl" data-act="proj" data-id="'+esc(p.id)+'">'+esc(p.name)+'</button><span class="lab">다음 액션 없음</span></div></div>'}}
+  const lo=all.filter(noP);if(lo.length){any=true;h+=card('',lo)}
+  if(!any&&!all.length)h+='<p class="empty">해당하는 할 일이 없습니다.</p>';
+  return h;
 }
 function waitCard(i){
   const id=esc(i.id);
@@ -1979,6 +2021,8 @@ async function v2Act(act,id,b){
     case 'go':goTab(v);return true;
     case 'pg':S.pg=v;try{localStorage.setItem('wm-pg',v)}catch(x){}render(true);return true;
     case 'psub':S.psub=v;render(true);return true;
+    case 'tview':S.tview=v;try{localStorage.setItem('wm-tview',v)}catch(x){}render(true);return true;
+    case 'tfil':S.tfil=v;render(true);return true;
     case 'dsub':S.dsub=v;render(true);return true;
     case 'ptab':S.ptab=v;S.plink=false;render(true);return true;
     case 'pfil':S.pfil=v;render(true);return true;
