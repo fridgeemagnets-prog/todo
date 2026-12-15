@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261215153751">
+<meta name="app-build" content="20261215154836">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <script>window.STK_ONLY=/[?&]sticky=1/.test(location.search);document.write('<link rel="manifest" href="'+(window.STK_ONLY?'sticky.webmanifest':'manifest.webmanifest')+'">')</script>
@@ -690,7 +690,7 @@ body.dragging,body.dragging *{-webkit-user-select:none!important;user-select:non
 @media(min-width:901px){#logSheet{bottom:auto;top:50%;transform:translate(-50%,-50%);border-radius:18px;max-height:86dvh}}
 
 /* 당겨서 새로고침 */
-@media(pointer:coarse){html,body{overscroll-behavior-y:none}#view [data-swc]{touch-action:pan-y}}
+@media(pointer:coarse){html,body{overscroll-behavior-y:none}header.top,#nav .bot,#mini{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--bg)!important}#view [data-swc]{touch-action:pan-y}}
 html.dragLock body{position:fixed;left:0;right:0;overflow:hidden}
 #ptr{position:fixed;z-index:6;left:50%;top:0;display:none;flex-direction:column;align-items:center;gap:6px;transform:translate3d(-50%,-140px,0);opacity:0;pointer-events:none;will-change:transform,opacity}
 #ptr.on{display:flex}
@@ -1813,7 +1813,7 @@ function vTrash(){
 }
 
 const rvIO='IntersectionObserver' in window?new IntersectionObserver(es=>{let n=0;es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;el.style.transitionDelay=Math.min(n++*45,225)+'ms';el.classList.add('rv-in');rvIO.unobserve(el);setTimeout(()=>{el.classList.remove('rv','rv-in');el.style.transitionDelay=''},800)})},{rootMargin:'0px 0px -30px 0px'}):null;
-function reveal(){if(!rvIO)return;if(rvTab===S.tab+'|'+S.dom+'|'+(S.proj||''))return;rvTab=S.tab+'|'+S.dom+'|'+(S.proj||'');rvIO.disconnect();if(RMQ.matches)return;const h=innerHeight;view.querySelectorAll('.row,.card,.grp>h3,.box,.cal').forEach(el=>{if(el.parentElement.closest('.row,.card,#dtl'))return;if(el.getBoundingClientRect().top>h){el.classList.add('rv');rvIO.observe(el)}})}
+function reveal(){return;/* 스크롤하며 카드가 아래에서 밀려 올라오던 효과 없앰 (휴대폰 떨림) */if(!rvIO)return;if(rvTab===S.tab+'|'+S.dom+'|'+(S.proj||''))return;rvTab=S.tab+'|'+S.dom+'|'+(S.proj||'');rvIO.disconnect();if(RMQ.matches)return;const h=innerHeight;view.querySelectorAll('.row,.card,.grp>h3,.box,.cal').forEach(el=>{if(el.parentElement.closest('.row,.card,#dtl'))return;if(el.getBoundingClientRect().top>h){el.classList.add('rv');rvIO.observe(el)}})}
 /* ===== v2: 오늘 · 진행 · 목적 상세 · 이력 · 일지 · 결정 · 주간 점검 · 분류 모드 ===== */
 const short=(t,n)=>{t=String(t||'').split('\n')[0];n=n||40;return t.length>n?t.slice(0,n)+'…':t};
 const wdOf=s=>WD[new Date(s+'T00:00:00').getDay()];
@@ -2712,6 +2712,7 @@ $('#capTop').addEventListener('click',()=>openSheet(true));
 }
 /* ===== 맨 위 노란 띠: 그때그때 필요한 것 하나 (연결 끊김 > 새 버전 > 업데이트 안내 > 오늘 챙길 것 > 고정 메모) ===== */
 const NOTES=[
+  {id:'n16',d:'12/16',t:'휴대폰 떨림 추가 고침: 스크롤할 때 아래 카드가 밀려 올라오며 나타나던 효과를 없애고, 위·아래 고정 막대의 흐림 효과를 꺼서 스크롤 중 화면을 다시 그리는 일을 줄였습니다'},
   {id:'n15',d:'12/16',t:'휴대폰 떨림 고침: 맨 위·맨 아래에서 화면이 튕기지 않게 하고, 카드를 길게 눌러 옮기는 동안 화면을 고정해 카드가 흔들리지 않습니다'},
   {id:'n14',d:'12/16',t:'휴대폰 등록 창: 화면 위쪽부터 아래 끝까지 덮는 창으로 바꿔, 키보드가 오르내려도 창이 움직이지 않습니다'},
   {id:'n12',d:'12/15',t:'PC 스티커 메모: M 키나 사이드바 버튼으로 열고, 한 줄 쓰고 Enter면 바로 Inbox 맨 앞으로. 끌어서 옮기기·크기·투명도·항상 위 창'},
