@@ -2,10 +2,10 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261215023247">
+<meta name="app-build" content="20261215111306">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
-<link rel="manifest" href="manifest.webmanifest">
+<script>window.STK_ONLY=/[?&]sticky=1/.test(location.search);document.write('<link rel="manifest" href="'+(window.STK_ONLY?'sticky.webmanifest':'manifest.webmanifest')+'">')</script>
 <link rel="icon" type="image/png" href="icon-192.png?v=2">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -542,6 +542,41 @@ html.lsOn,html.lsOn body{overflow:hidden}
 .tvw button.on{background:var(--ink);color:var(--bg);font-weight:700}
 .olab{margin:0 0 6px}
 /* ===== PC 전용 (901px 이상): 등록 버튼 위, 로그아웃·단축키 사이드바 아래, 등록 창 가운데 ===== */
+
+/* ===== 스티커 메모 (PC) ===== */
+#stk{--sk:#FDF1B8;--skl:#F1E1A0;--ski:#3A2C06;--skm:#854F0B;position:fixed;z-index:29;right:24px;bottom:24px;width:340px;height:380px;min-width:260px;min-height:200px;display:flex;flex-direction:column;background:var(--sk);color:var(--ski);border:1px solid var(--skl);border-radius:14px;box-shadow:0 14px 36px rgba(0,0,0,.18);font-size:14px;overflow:hidden}
+#stk[hidden]{display:none}
+#stk .skh{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 10px;cursor:grab;user-select:none;border-bottom:1px solid var(--skl);touch-action:none}
+#stk .skh>b{flex:1;font-size:14px;white-space:nowrap}
+#stk button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:4px;border-radius:7px;color:var(--ski);font-size:13px}
+#stk .skb{min-height:28px;padding:0 6px}#stk .skb:hover{background:color-mix(in srgb,var(--ski) 10%,transparent)}
+#stk .skb[data-sk="pin"].on{background:var(--ski);color:var(--sk)}
+#stk .skd{display:flex;border:1px solid var(--ski);border-radius:7px;overflow:hidden}#stk .skd button{padding:1px 8px;border-radius:0}#stk .skd button.on{background:var(--ski);color:var(--sk);font-weight:700}
+#stk .skbody{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 10px 6px;gap:6px}
+#stk .skl{flex:1;min-height:0;overflow:auto;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+#stk .skl li{display:flex;align-items:flex-start;gap:6px;color:var(--skm)}#stk .skl li .t{flex:1;min-width:0;text-decoration:line-through;white-space:pre-wrap;word-break:break-word}
+#stk .skl li .s{flex:none;font-size:12px;opacity:.85}#stk .skl li button{flex:none;font-size:12px;text-decoration:underline;color:var(--skm)}
+#stk .skl li.fresh .t{animation:skIn .5s ease}@keyframes skIn{from{background:color-mix(in srgb,var(--ski) 14%,transparent)}}
+#stk .skl .e{color:var(--skm);font-size:13px;margin:auto 0 0}
+#stk .skin textarea{width:100%;box-sizing:border-box;resize:none;min-height:44px;max-height:40vh;padding:8px 10px;border:1.5px solid var(--ski);border-radius:9px;background:color-mix(in srgb,#fff 55%,var(--sk));color:var(--ski);font:inherit;font-size:14px;line-height:1.45}
+#stk .skin textarea:focus{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--ski) 18%,transparent)}
+#stk .skin textarea::placeholder{color:var(--skm);opacity:.8}
+#stk .skr{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--skm)}
+#stk kbd{font:inherit;font-size:11px;border:1px solid var(--skm);border-radius:4px;padding:0 4px;color:var(--ski)}
+#stk .skf{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--skm)}
+#stk .sko{display:flex;align-items:center;gap:6px}#stk .sko input{width:90px;accent-color:var(--ski)}#stk .sko output{min-width:34px}
+#stk .skrs{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,var(--skm) 50%,var(--skm) 58%,transparent 58%,transparent 70%,var(--skm) 70%,var(--skm) 78%,transparent 78%);touch-action:none}
+#stk.min{height:auto!important;min-height:0}#stk.min .skbody,#stk.min .skrs{display:none}#stk.min .skh{border-bottom:0}
+#stk.drag,#stk.drag .skh{cursor:grabbing}
+#stk.inpip,body.stkOnly #stk{position:static;inset:auto;width:auto!important;height:100vh!important;min-height:0;border:0;border-radius:0;box-shadow:none;opacity:1!important}
+#stk.inpip .skh,body.stkOnly #stk .skh{cursor:default}#stk.inpip .skrs,body.stkOnly #stk .skrs,#stk.inpip .sko,body.stkOnly #stk .sko,#stk.inpip [data-sk="min"],body.stkOnly #stk [data-sk="min"],body.stkOnly #stk [data-sk="x"]{display:none}
+body.stkPip{margin:0;background:#FDF1B8}
+body.stkOnly{background:#FDF1B8;padding:0!important;margin:0}
+body.stkOnly.authed>*:not(#stk):not(#toast){display:none!important}
+#nav .side #stkBtn{width:100%;justify-content:space-between;min-height:34px;padding:0 10px;font-size:14px;color:var(--ink);background:var(--pri);border-radius:8px;margin-bottom:6px}
+#nav .side #stkBtn kbd{font:inherit;font-size:11px;border:1px solid color-mix(in srgb,var(--priink) 40%,transparent);border-radius:4px;padding:0 4px}
+#nav .side #sideFoot{flex-wrap:wrap}
+@media(max-width:900px){#stk:not(.inpip){display:none}body.stkOnly.authed #stk:not([hidden]){display:flex}}
 #tbarW[hidden]{display:none}
 #tbar{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:6px 8px 6px 14px;min-height:40px;box-sizing:border-box;border-radius:10px;background:var(--pri);color:var(--priink);font-size:14px}
 #tbar svg{flex:none}
@@ -682,7 +717,7 @@ body.dragging,body.dragging *{-webkit-user-select:none!important;user-select:non
 <div class="wrap" id="tbarW" hidden><div id="tbar" role="status" aria-live="polite"></div></div>
 <div class="wrap hbar"><h1 id="ptitle">Action_Item</h1><label id="hqW" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="hq" type="search" autocomplete="off" enterkeyhint="search" placeholder="검색 (초성·오타도 찾음)" aria-label="검색"><kbd>/</kbd></label><button type="button" id="hsBtn" aria-label="검색" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button type="button" id="capTop" hidden>+ 등록 <kbd>N</kbd></button><div class="mode" id="modeSw" role="group" aria-label="회사 또는 개인 화면" hidden></div></div>
 </header>
-<nav id="nav" aria-label="화면" hidden><div class="side"><div class="brand">Action_Item</div><button type="button" data-tab="today">오늘<span class="n" id="n-today" hidden>0</span></button><button type="button" data-tab="inbox">Inbox<span class="n" id="n-inbox" hidden>0</span></button><button type="button" data-tab="projects">목적</button><div class="ngrp">진행</div><button type="button" data-tab="progress" data-pg="todo" class="sub">할 일<span class="n" id="n-todo" hidden>0</span></button><button type="button" data-tab="progress" data-pg="wait" class="sub">기다리는 일<span class="n" id="n-wait" hidden>0</span></button><button type="button" data-tab="progress" data-pg="done" class="sub">끝난 일<span class="n" id="n-donec" hidden>0</span></button><div class="ngrp">기록</div><button type="button" data-tab="journal" class="sub">일지</button><button type="button" data-tab="decisions" class="sub">결정 모음</button><div class="ngrp">더보기</div><button type="button" data-tab="review" class="sub">주간 점검</button><button type="button" data-tab="routine" class="sub">루틴<span class="n" id="n-routine" hidden>0</span></button><button type="button" data-tab="notes" class="sub">지식<span class="n" id="n-notes" hidden>0</span></button><button type="button" data-tab="meets" class="sub">회의<span class="n" id="n-meets" hidden>0</span></button><button type="button" data-tab="events" class="sub">일정<span class="n" id="n-events" hidden>0</span></button><button type="button" data-tab="people" class="sub">사람별</button><button type="button" data-tab="search" class="sub">검색</button><button type="button" data-tab="trash" class="sub">삭제된 항목<span class="n" id="n-trash" hidden>0</span></button><div id="sideFoot"><button type="button" id="logout2">로그아웃</button><button type="button" id="kbdBtn" aria-label="단축키 보기">? 단축키</button></div></div><div class="bot"><button type="button" data-tab="today"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span>오늘</span></button><button type="button" data-tab="inbox"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg></span><span>Inbox</span><i class="bd" id="b-inbox"></i></button><button type="button" data-tab="projects"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></span><span>목적</span></button><button type="button" data-tab="progress"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11"/><circle cx="5" cy="18" r="1.3"/></svg></span><span>진행</span></button><button type="button" data-tab="more"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></span><span>더보기</span></button></div></nav>
+<nav id="nav" aria-label="화면" hidden><div class="side"><div class="brand">Action_Item</div><button type="button" data-tab="today">오늘<span class="n" id="n-today" hidden>0</span></button><button type="button" data-tab="inbox">Inbox<span class="n" id="n-inbox" hidden>0</span></button><button type="button" data-tab="projects">목적</button><div class="ngrp">진행</div><button type="button" data-tab="progress" data-pg="todo" class="sub">할 일<span class="n" id="n-todo" hidden>0</span></button><button type="button" data-tab="progress" data-pg="wait" class="sub">기다리는 일<span class="n" id="n-wait" hidden>0</span></button><button type="button" data-tab="progress" data-pg="done" class="sub">끝난 일<span class="n" id="n-donec" hidden>0</span></button><div class="ngrp">기록</div><button type="button" data-tab="journal" class="sub">일지</button><button type="button" data-tab="decisions" class="sub">결정 모음</button><div class="ngrp">더보기</div><button type="button" data-tab="review" class="sub">주간 점검</button><button type="button" data-tab="routine" class="sub">루틴<span class="n" id="n-routine" hidden>0</span></button><button type="button" data-tab="notes" class="sub">지식<span class="n" id="n-notes" hidden>0</span></button><button type="button" data-tab="meets" class="sub">회의<span class="n" id="n-meets" hidden>0</span></button><button type="button" data-tab="events" class="sub">일정<span class="n" id="n-events" hidden>0</span></button><button type="button" data-tab="people" class="sub">사람별</button><button type="button" data-tab="search" class="sub">검색</button><button type="button" data-tab="trash" class="sub">삭제된 항목<span class="n" id="n-trash" hidden>0</span></button><div id="sideFoot"><button type="button" id="stkBtn">스티커 메모 <kbd>M</kbd></button><button type="button" id="logout2">로그아웃</button><button type="button" id="kbdBtn" aria-label="단축키 보기">? 단축키</button></div></div><div class="bot"><button type="button" data-tab="today"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span>오늘</span></button><button type="button" data-tab="inbox"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg></span><span>Inbox</span><i class="bd" id="b-inbox"></i></button><button type="button" data-tab="projects"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></span><span>목적</span></button><button type="button" data-tab="progress"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11"/><circle cx="5" cy="18" r="1.3"/></svg></span><span>진행</span></button><button type="button" data-tab="more"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></span><span>더보기</span></button></div></nav>
 <div id="mini" aria-hidden="true"><div class="wrap mrow"><form id="mcap" autocomplete="off"><div class="seg" role="group" aria-label="종류"><button type="button" data-kind="todo">To-do</button><button type="button" data-kind="note">지식</button><button type="button" data-kind="meet">회의</button><button type="button" data-kind="event">일정</button></div><input id="mIn" aria-label="새 항목 한 줄 입력" enterkeyhint="done"><button class="pri">담기</button></form></div></div>
 <button type="button" id="toTop" aria-label="맨 위로" tabindex="-1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
 <main class="wrap" id="view"><p class="empty" style="margin-top:20px">불러오는 중입니다.</p></main>
@@ -696,6 +731,7 @@ body.dragging,body.dragging *{-webkit-user-select:none!important;user-select:non
 <div class="r2"><select id="capPri" aria-label="우선순위 (맨 앞이 기본)"><option value="">우선순위 · 맨 앞</option><option value="1">우선순위 1</option><option value="2">우선순위 2</option><option value="3">우선순위 3</option><option value="4">우선순위 4</option><option value="5">우선순위 5</option><option value="6">우선순위 6</option><option value="7">우선순위 7</option><option value="8">우선순위 8</option><option value="9">우선순위 9</option><option value="10">우선순위 10</option><option value="11">우선순위 11</option><option value="12">우선순위 12</option><option value="13">우선순위 13</option><option value="14">우선순위 14</option><option value="15">우선순위 15</option><option value="16">우선순위 16</option><option value="17">우선순위 17</option><option value="18">우선순위 18</option><option value="19">우선순위 19</option><option value="20">우선순위 20</option><option value="999">우선순위 · 맨 뒤</option></select><input id="capUrl" type="url" inputmode="url" placeholder="출처 URL (선택)" aria-label="출처 URL"><input id="capWhen" type="datetime-local" aria-label="회의 일시" style="display:none"><input id="capFrom" placeholder="누구로부터 (선택)" aria-label="누구로부터"></div>
 <button class="pri" id="capBtn">담기</button>
 </form></div></div>
+<div id="stk" hidden role="dialog" aria-label="스티커 메모"><div class="skh" title="끌어서 옮기기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg><b>스티커 메모</b><span class="skd" role="group" aria-label="보낼 곳"><button type="button" data-sd="w">회사</button><button type="button" data-sd="p">개인</button></span><button type="button" class="skb" data-sk="pin" title="다른 프로그램 위에 항상 띄우기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5l-4 4-4 1.5-1.5 1.5 7 7 1.5-1.5 1.5-4 4-4"/><path d="M9 15l-4.5 4.5M14.5 4l5.5 5.5"/></svg><span>항상 위</span></button><button type="button" class="skb" data-sk="min" aria-label="접기" title="접기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" class="skb" data-sk="x" aria-label="닫기" title="닫기 (M)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="skbody"><ol class="skl" aria-label="보낸 메모"></ol><div class="skin"><textarea id="stkIn" rows="2" placeholder="한 줄 쓰고 Enter → Inbox로 바로" aria-label="스티커 메모 입력"></textarea></div><div class="skr"><span><kbd>Enter</kbd> Inbox로 바로 보내기</span><span><kbd>Shift</kbd>+<kbd>Enter</kbd> 줄 바꿈</span><span>↶ 되돌리기: 보낸 줄을 스티커로</span></div><div class="skf"><label class="sko">투명도 <input type="range" id="stkOp" min="30" max="100" step="5" value="100" aria-label="투명도"><output id="stkOpV">100%</output></label><button type="button" class="lnk" data-sk="clear">보낸 목록 비우기</button></div></div><div class="skrs" title="끌어서 크기 조절" aria-hidden="true"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="doneBar" hidden><div class="dbh"><span class="dbt">완료했습니다</span><button type="button" id="dbUndo">되돌리기</button><button type="button" id="dbX" aria-label="닫기">✕</button></div><form id="dbForm" class="ibar two" autocomplete="off"><input id="dbIn" placeholder="한 줄 남기기 (선택)" aria-label="완료하며 한 줄 남기기" enterkeyhint="send"><button>남기기</button></form><i class="dbtm" aria-hidden="true"></i></div>
 <div id="lsDim" hidden></div>
@@ -1863,7 +1899,7 @@ function todoRow(i,tg,num){
   const s=stN(i.status);
   return clRow('td','items',i.id,'open',num||0,oneLine(i,'title'),(tg?'<span class="rtag">'+esc(tg)+'</span>':'')+'<button class="pill '+scls(s)+'" data-act="cycle" data-id="'+esc(i.id)+'" title="눌러서 상태 바꾸기">'+esc(s)+'</button>'+dueS(i),(S.pick===i.id?pickRow(i):'')+(S.rpick===i.id?rtPickRow(i):'')+(S.bpick===i.id&&S.open!==i.id?bpickRow(i):'')+dtl('open',i.id,()=>itemDetail(i)));
 }
-const KHINT='<p class="khint" aria-hidden="true"><span><kbd>↑</kbd> <kbd>↓</kbd> 이동</span><span><kbd>Enter</kbd> 열기</span><span><kbd>Esc</kbd> 닫기</span><span><kbd>N</kbd> 등록</span><span><kbd>/</kbd> 검색</span><span><kbd>?</kbd> 단축키</span></p>';
+const KHINT='<p class="khint" aria-hidden="true"><span><kbd>↑</kbd> <kbd>↓</kbd> 이동</span><span><kbd>Enter</kbd> 열기</span><span><kbd>Esc</kbd> 닫기</span><span><kbd>N</kbd> 등록</span><span><kbd>M</kbd> 스티커 메모</span><span><kbd>/</kbd> 검색</span><span><kbd>?</kbd> 단축키</span></p>';
 function vTodo(){return vTodoB()+KHINT}
 function vTodoB(){
   const all0=flowList('quick').concat(flowList('staged'),flowList('doing'));
@@ -2470,7 +2506,7 @@ function render(force){
   hydrateImgs(view);
   view.querySelectorAll('textarea.inl').forEach(grow);
   {const co=$('#capOpen');if(co)co.classList.toggle('hid',!!(S.tri||S.tab==='review'||(S.tab==='projects'&&S.proj&&(S.pedit||S.ptab==='hist'))||(S.tab==='decisions'&&S.dopen)))}
-  autoPanel();tbarPaint();{const q=$('#hq');if(q&&document.activeElement!==q&&q.value!==(S.sq||''))q.value=S.sq||''}
+  autoPanel();tbarPaint();if(!stk.hidden)skPaint();{const q=$('#hq');if(q&&document.activeElement!==q&&q.value!==(S.sq||''))q.value=S.sq||''}
 }
 /* PC 넓은 화면의 할 일: 상세 패널을 늘 보이게, 처음에는 목록 첫 줄을 엶.
    직접 닫으면 닫힌 상태를 기억(다른 화면·다시 열기에도 유지). 할 일을 직접 열면 다시 열린 상태로 */
@@ -2549,6 +2585,94 @@ $('#mcap .seg').addEventListener('click',e=>{const b=e.target.closest('button[da
 $('#mcap').addEventListener('submit',e=>{e.preventDefault();const v=$('#mIn').value.trim();if(!v){$('#mIn').focus();return}$('#capIn').textContent=v;$('#mIn').value='';S.fromMini=true;$('#cap').requestSubmit()});
 const hdr=$('header.top');new IntersectionObserver(es=>{const on=false;const m=$('#mini');m.classList.toggle('show',on);m.setAttribute('aria-hidden',!on)}).observe(hdr);
 $('#capOpen').addEventListener('click',()=>openSheet(true));
+/* ===== 스티커 메모 (PC): 한 줄 쓰고 Enter → 바로 Inbox 맨 앞. 끌어서 옮기기·크기·투명도·항상 위 ===== */
+const stk=$('#stk'),stkIn=$('#stkIn'),stkL=stk.querySelector('.skl');
+const SKK='wm-stk';let SK={};try{SK=JSON.parse(localStorage.getItem(SKK)||'{}')}catch(x){SK={}}
+SK.sent=SK.sent||[];SK.dom=SK.dom||'w';SK.op=SK.op||100;
+const skSave=()=>{try{localStorage.setItem(SKK,JSON.stringify(SK))}catch(x){}};
+let skPip=null;
+if(window.STK_ONLY)document.body.classList.add('stkOnly');
+function skPlace(){
+  if(skPip||window.STK_ONLY){stk.style.left=stk.style.top=stk.style.width=stk.style.height='';return}
+  const W=innerWidth,H=innerHeight;let w=Math.min(SK.w||340,W-16),h=Math.min(SK.h||380,H-16);
+  stk.style.width=w+'px';if(!stk.classList.contains('min'))stk.style.height=h+'px';
+  let x=SK.x==null?W-w-24:SK.x,y=SK.y==null?H-h-24:SK.y;x=Math.max(8,Math.min(x,W-w-8));y=Math.max(8,Math.min(y,H-48));
+  stk.style.left=x+'px';stk.style.top=y+'px';stk.style.right='auto';stk.style.bottom='auto';
+  stk.style.opacity=String((SK.op||100)/100);
+}
+function skPaint(){
+  stk.querySelectorAll('.skd button').forEach(b=>b.classList.toggle('on',b.dataset.sd===SK.dom));
+  $('#stkOp').value=SK.op;$('#stkOpV').textContent=SK.op+'%';
+  stk.querySelector('[data-sk="pin"]').classList.toggle('on',!!skPip);
+  const L=SK.sent.slice(-30);
+  stkL.innerHTML=L.length?L.map(e=>{const it=S.items.find(i=>i.id===e.id);const st=e.wait?'보내는 중…':!(S.loaded&&S.loaded.items)?'':!it?'삭제됨':it.place==='inbox'?(e.dom==='p'?'개인':'회사')+' Inbox':'분류됨';
+    return '<li data-id="'+esc(e.id)+'"'+(e.fresh?' class="fresh"':'')+'><span aria-hidden="true">✓</span><span class="t">'+esc(e.t)+'</span><span class="s">'+st+'</span>'+(it&&it.place==='inbox'?'<button type="button" data-sk="undo" aria-label="되돌리기">↶ 되돌리기</button>':'')+'</li>'}).join(''):'<li class="e">아직 보낸 메모가 없습니다. 아래에 쓰고 Enter를 누르면 Inbox 맨 앞으로 갑니다.</li>';
+  SK.sent.forEach(e=>delete e.fresh);
+  stkL.scrollTop=stkL.scrollHeight;
+}
+function stkOpen(focus){stk.hidden=false;skPlace();skPaint();if(focus)setTimeout(()=>{try{stkIn.focus()}catch(x){}},30);SK.open=1;skSave()}
+function stkClose(){if(skPip){try{skPip.close()}catch(x){}}stk.hidden=true;SK.open=0;skSave()}
+function stkToggle(){if(stk.hidden)stkOpen(true);else if(stk.classList.contains('min')){stk.classList.remove('min');skPlace();stkIn.focus()}else stkClose()}
+$('#stkBtn').addEventListener('click',()=>stkToggle());
+async function stkSend(){
+  const raw=stkIn.value.replace(/\s+$/,'');if(!raw.trim())return;
+  const lines=raw.split('\n');const t=raw.trim();const html=lines.map(l=>l.trim()?esc(l):'').map((l,i)=>i?'<div>'+(l||'<br>')+'</div>':l).join('');
+  stkIn.value='';stkIn.style.height='';SK.draft='';
+  const dom=SK.dom==='p'?'p':'w';const tmp={id:'tmp'+Date.now(),t,dom,at:Date.now(),fresh:1,wait:1};SK.sent.push(tmp);skPaint();
+  try{
+    const id=await addAt('items',{dom,title:t,html,place:'inbox',mode:'',status:'시작 전',project:'',due:'',repeat:'',rr:'',collab:'',share:'',basis:'',url:'',from:'',device:'PC',src:'sticky',createdAt:new Date().toISOString()},'1');
+    if(id&&id!==true){tmp.id=id;delete tmp.wait}else{SK.sent=SK.sent.filter(x=>x!==tmp);if(!id)stkIn.value=raw}
+    if(SK.sent.length>60)SK.sent=SK.sent.slice(-60);
+  }catch(e){SK.sent=SK.sent.filter(x=>x!==tmp);stkIn.value=raw;note('Inbox로 보내지 못했습니다. ('+(e&&e.code||'error')+')')}
+  skSave();skPaint();
+}
+stkIn.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();stkSend();return}
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!window.STK_ONLY&&!skPip)stkClose()}
+});
+stkIn.addEventListener('input',()=>{stkIn.style.height='';stkIn.style.height=Math.min(stkIn.scrollHeight+2,innerHeight*.4)+'px';SK.draft=stkIn.value;skSave()});
+stk.addEventListener('click',async e=>{
+  const sd=e.target.closest('[data-sd]');if(sd){SK.dom=sd.dataset.sd;skSave();skPaint();stkIn.focus();return}
+  const b=e.target.closest('[data-sk]');if(!b)return;const a=b.dataset.sk;
+  if(a==='x'){stkClose();return}
+  if(a==='min'){stk.classList.toggle('min');skPlace();return}
+  if(a==='pin'){if(skPip){skPip.close();return}stkPipOpen();return}
+  if(a==='clear'){SK.sent=[];skSave();skPaint();return}
+  if(a==='undo'){const li=b.closest('li'),id=li&&li.dataset.id;const e2=SK.sent.find(x=>x.id===id);const it=S.items.find(i=>i.id===id);
+    if(!e2||!it||it.place!=='inbox')return;
+    try{await db.collection('items').doc(id).delete()}catch(er){note('되돌리지 못했습니다.');return}
+    SK.sent=SK.sent.filter(x=>x.id!==id);stkIn.value=e2.t+(stkIn.value?'\n'+stkIn.value:'');stkIn.dispatchEvent(new Event('input'));skSave();skPaint();stkIn.focus()}
+});
+$('#stkOp').addEventListener('input',e=>{SK.op=+e.target.value;$('#stkOpV').textContent=SK.op+'%';stk.style.opacity=String(SK.op/100);skSave()});
+/* 끌어서 옮기기 · 크기 조절 */
+(()=>{let M=null;
+  stk.addEventListener('pointerdown',e=>{if(skPip||window.STK_ONLY||e.button!==0)return;
+    const rs=e.target.closest('.skrs');const hd=e.target.closest('.skh');if(!rs&&(!hd||e.target.closest('button,input,label,.skd')))return;
+    const r=stk.getBoundingClientRect();M={rs:!!rs,x:e.clientX,y:e.clientY,l:r.left,t:r.top,w:r.width,h:r.height};stk.classList.add('drag');try{stk.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+  stk.addEventListener('pointermove',e=>{if(!M)return;const dx=e.clientX-M.x,dy=e.clientY-M.y;
+    if(M.rs){SK.w=Math.max(260,Math.min(M.w+dx,innerWidth-M.l-8));SK.h=Math.max(200,Math.min(M.h+dy,innerHeight-M.t-8));stk.style.width=SK.w+'px';stk.style.height=SK.h+'px'}
+    else{SK.x=Math.max(8,Math.min(M.l+dx,innerWidth-M.w-8));SK.y=Math.max(8,Math.min(M.t+dy,innerHeight-48));stk.style.left=SK.x+'px';stk.style.top=SK.y+'px'}});
+  const up=()=>{if(!M)return;M=null;stk.classList.remove('drag');skSave()};
+  stk.addEventListener('pointerup',up);stk.addEventListener('pointercancel',up);
+  addEventListener('resize',()=>{if(!stk.hidden)skPlace()});
+})();
+/* 항상 위: Chrome·Edge의 '항상 위 작은 창'으로 떼어 냄 */
+async function stkPipOpen(){
+  if(!('documentPictureInPicture' in window)){note('이 브라우저는 항상 위 창을 지원하지 않습니다. Chrome이나 Edge 데스크톱에서 써 주세요.');return}
+  try{
+    const r=stk.getBoundingClientRect();
+    const w=await documentPictureInPicture.requestWindow({width:Math.round(Math.max(300,r.width)),height:Math.round(Math.max(260,r.height))});
+    [...document.styleSheets].forEach(ss=>{try{const st=w.document.createElement('style');st.textContent=[...ss.cssRules].map(x=>x.cssText).join('\n');w.document.head.append(st)}catch(x){if(ss.href){const l=w.document.createElement('link');l.rel='stylesheet';l.href=ss.href;w.document.head.append(l)}}});
+    w.document.title='스티커 메모';w.document.body.classList.add('stkPip');
+    skPip=w;stk.classList.remove('min');stk.classList.add('inpip');stk.hidden=false;w.document.body.append(stk);skPlace();skPaint();
+    setTimeout(()=>{try{stkIn.focus()}catch(x){}},50);
+    w.addEventListener('pagehide',()=>{skPip=null;stk.classList.remove('inpip');document.body.insertBefore(stk,$('#toast'));if(window.STK_ONLY){stk.hidden=false}else{stk.hidden=!SK.open}skPlace();skPaint()});
+  }catch(e){note('항상 위 창을 열지 못했습니다. 스티커의 \'항상 위\' 버튼을 직접 눌러 주세요.')}
+}
+/* 스티커 전용 창(③ 단축키로 열기): 작은 창 크기로 */
+if(window.STK_ONLY){try{if(matchMedia('(display-mode: standalone)').matches&&!sessionStorage.getItem('stkSized')){sessionStorage.setItem('stkSized','1');resizeTo(380,480)}}catch(x){}}
+if(SK.draft)stkIn.value=SK.draft;
+
 /* 휴대폰: 등록 창에서 키보드가 내려가도 창은 그 자리에 (버튼·선택 칸을 누를 때 창이 밀려 내려가지 않게) */
 (()=>{
   const sh=$('#capSheet'),box=()=>sh.querySelector('.sh');let top0=null,pin=0,raf=0,until=0;
@@ -2577,6 +2701,7 @@ $('#capTop').addEventListener('click',()=>openSheet(true));
 }
 /* ===== 맨 위 노란 띠: 그때그때 필요한 것 하나 (연결 끊김 > 새 버전 > 업데이트 안내 > 오늘 챙길 것 > 고정 메모) ===== */
 const NOTES=[
+  {id:'n12',d:'12/15',t:'PC 스티커 메모: M 키나 사이드바 버튼으로 열고, 한 줄 쓰고 Enter면 바로 Inbox 맨 앞으로. 끌어서 옮기기·크기·투명도·항상 위 창'},
   {id:'n11',d:'12/15',t:'새로 담은 항목은 Inbox 맨 앞에 들어갑니다(등록 창 우선순위 기본값 맨 앞). 휴대폰 등록 창은 키보드가 내려가도 그 자리에 있습니다'},
   {id:'n10',d:'12/14',t:'고침: 굵게 해제가 되돌아오던 문제, 상세 본문 기본 굵기, 완료·회신 대기로 빠진 할 일 다음 줄로 패널 이동, 패널 열 때 제목 줄 겹침, 어두운 화면 글자 대비'},
   {id:'n9',d:'12/14',t:'PC 할 일 상세 패널: 한 번 닫으면 다른 화면에 다녀오거나 다시 열어도 닫힌 채로. 할 일을 눌러 열면 다시 열린 상태로'},
@@ -2668,7 +2793,7 @@ function dStep(d){
 view.addEventListener('click',e=>{const b=e.target.closest('#dtl [data-act="dPrev"],#dtl [data-act="dNext"]');if(!b)return;e.preventDefault();e.stopPropagation();dStep(b.dataset.act==='dNext'?1:-1)},true);
 function kbdHelp(force){
   let kb=$('#kbdBox');
-  if(!kb){const R=[['N','등록'],['/','검색'],['↑ ↓','목록 이동 · 상세에서는 이전·다음'],['Enter','고른 줄 열기'],['Esc','닫기'],['?','단축키 보기']];
+  if(!kb){const R=[['N','등록'],['M','스티커 메모 열고 닫기'],['/','검색'],['↑ ↓','목록 이동 · 상세에서는 이전·다음'],['Enter','고른 줄 열기'],['Esc','닫기'],['?','단축키 보기']];
     document.body.insertAdjacentHTML('beforeend','<div id="kbdBox" role="dialog" aria-label="단축키" hidden><b>단축키</b>'+R.map(([k,l])=>'<div><kbd>'+k+'</kbd><span style="color:var(--mut);text-align:right">'+l+'</span></div>').join('')+'</div>');kb=$('#kbdBox')}
   kb.hidden=force===undefined?!kb.hidden:!force;
 }
@@ -2682,6 +2807,7 @@ document.addEventListener('keydown',e=>{
   if(k==='Escape'){if(kb&&!kb.hidden){kb.hidden=true;e.preventDefault();return}if(!DTL&&KF){KF=null;view.querySelectorAll('.kf').forEach(x=>x.classList.remove('kf'))}return}
   if(k==='?'||(c==='Slash'&&e.shiftKey)){e.preventDefault();kbdHelp();return}
   if(c==='KeyN'&&!e.shiftKey){e.preventDefault();openSheet(true);return}
+  if(c==='KeyM'&&!e.shiftKey){e.preventDefault();stkToggle();return}
   if(c==='Slash'||k==='/'){e.preventDefault();if(PCW.matches){$('#hq').focus();return}const b=document.querySelector('#nav .side button[data-tab="search"]');if(b)b.click();setTimeout(()=>{const q=$('#sq');if(q)q.focus()},80);return}
   if(k==='ArrowDown'||k==='ArrowUp'){
     const d=k==='ArrowDown'?1:-1;
@@ -2941,9 +3067,9 @@ let sheetY=0,sheetShown=false;
 })();
 function openSheet(focus){S.capDom=S.dom;counts();const sh=$('#capSheet');sh.classList.add('open');$('#capDim').classList.add('on');document.documentElement.classList.add('sheetOn');navOv();sh.setAttribute('aria-hidden','false');$('#capOpen').classList.add('away');sheetY=scrollY;if(focus)setTimeout(()=>{try{$('#capIn').focus({preventScroll:true})}catch(e){}},60)}
 function closeSheet(){const sh=$('#capSheet');if(!sh.classList.contains('open'))return;sh.classList.remove('open');$('#capDim').classList.remove('on');document.documentElement.classList.remove('sheetOn');sh.setAttribute('aria-hidden','true');$('#capOpen').classList.remove('away');$('#capIn').closest('.capbox').classList.remove('tbon');const a=document.activeElement;if(a&&sh.contains(a))a.blur();navOvClosed()}
-function showApp(){$('#cap').hidden=false;$('#capOpen').hidden=false;$('#capTop').hidden=false;$('#hqW').hidden=false;$('#hsBtn').hidden=false;$('#nav').hidden=false;$('#modeSw').hidden=false;$('#foot').hidden=!!window.__TEST_DB;S.ready=true;render(true)}
+function showApp(){document.body.classList.add('authed');if(window.STK_ONLY)setTimeout(()=>stkOpen(true),0);else if(PCW.matches&&SK.open)setTimeout(()=>stkOpen(false),0);$('#cap').hidden=false;$('#capOpen').hidden=false;$('#capTop').hidden=false;$('#hqW').hidden=false;$('#hsBtn').hidden=false;$('#nav').hidden=false;$('#modeSw').hidden=false;$('#foot').hidden=!!window.__TEST_DB;S.ready=true;render(true)}
 function showLogin(msg){
-  $('#cap').hidden=true;$('#capOpen').hidden=true;$('#capTop').hidden=true;closeSheet();$('#tbarW').hidden=true;$('#hqW').hidden=true;$('#hsBtn').hidden=true;$('#nav').hidden=true;$('#modeSw').hidden=true;$('#mini').classList.remove('show');$('#toTop').classList.remove('show');$('#foot').hidden=true;S.projects=[];S.items=[];S.goals=[];S.opts=[];S.migP=new Set();S.tr={};S.logs=[];S.notes=[];S.meets=[];S.events=[];
+  $('#cap').hidden=true;$('#capOpen').hidden=true;$('#capTop').hidden=true;document.body.classList.remove('authed');if(typeof stkClose==='function')stkClose();closeSheet();$('#tbarW').hidden=true;$('#hqW').hidden=true;$('#hsBtn').hidden=true;$('#nav').hidden=true;$('#modeSw').hidden=true;$('#mini').classList.remove('show');$('#toTop').classList.remove('show');$('#foot').hidden=true;S.projects=[];S.items=[];S.goals=[];S.opts=[];S.migP=new Set();S.tr={};S.logs=[];S.notes=[];S.meets=[];S.events=[];
   view.innerHTML='<form id="login" class="box" style="max-width:420px;margin:28px auto;display:grid;gap:12px"><h2 style="margin:0">로그인</h2><label class="lab" for="lg-email">이메일</label><input id="lg-email" type="email" autocomplete="username" required><label class="lab" for="lg-pw">비밀번호</label><input id="lg-pw" type="password" autocomplete="current-password" required>'+(msg?'<p class="note" style="margin:0">'+esc(msg)+'</p>':'')+'<button class="pri" type="submit">로그인</button><p class="empty" style="margin:0;font-size:14px">한 번 로그인하면 이 기기에서는 로그아웃할 때까지 유지됩니다.</p></form>';
 }
 const wrap=(fs,uid)=>({collection:c=>{const ref=collection(fs,'users',uid,c);return{
