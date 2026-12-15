@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261215111306">
+<meta name="app-build" content="20261215150945">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <script>window.STK_ONLY=/[?&]sticky=1/.test(location.search);document.write('<link rel="manifest" href="'+(window.STK_ONLY?'sticky.webmanifest':'manifest.webmanifest')+'">')</script>
@@ -2676,13 +2676,15 @@ if(SK.draft)stkIn.value=SK.draft;
 /* 휴대폰: 등록 창에서 키보드가 내려가도 창은 그 자리에 (버튼·선택 칸을 누를 때 창이 밀려 내려가지 않게) */
 (()=>{
   const sh=$('#capSheet'),box=()=>sh.querySelector('.sh');let top0=null,pin=0,raf=0,until=0;
+  const VV=window.visualViewport,off=()=>VV?VV.offsetTop:0,vtop=()=>box().getBoundingClientRect().top-off();
   const isText=t=>t&&t.closest&&t.closest('#capSheet')&&t.closest('input:not([type=checkbox]):not([type=radio]):not([type=date]):not([type=datetime-local]),textarea,[contenteditable]');
   const setPin=v=>{pin=v;sh.style.transform=v?'translateY('+v+'px)':'';sh.classList.toggle('pinned',v<0)};
   const reset=()=>{cancelAnimationFrame(raf);top0=null;setPin(0)};
-  sh.addEventListener('focusin',e=>{if(!COARSE.matches||!isText(e.target))return;reset();setTimeout(()=>{if(sh.classList.contains('open')&&isText(document.activeElement))top0=box().getBoundingClientRect().top},450)});
-  const hold=()=>{if(top0==null||!sh.classList.contains('open'))return;const nat=box().getBoundingClientRect().top-pin;const v=Math.min(0,top0-nat);if(Math.abs(v-pin)>.5)setPin(v);if(performance.now()<until)raf=requestAnimationFrame(hold)};
-  sh.addEventListener('focusout',e=>{if(!COARSE.matches||top0==null)return;if(isText(e.relatedTarget))return;top0=box().getBoundingClientRect().top;until=performance.now()+900;cancelAnimationFrame(raf);raf=requestAnimationFrame(hold)});
-  if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(top0!=null&&!isText(document.activeElement)){until=performance.now()+400;cancelAnimationFrame(raf);raf=requestAnimationFrame(hold)}});
+  sh.addEventListener('focusin',e=>{if(!COARSE.matches||!isText(e.target))return;reset();setTimeout(()=>{if(sh.classList.contains('open')&&isText(document.activeElement))top0=vtop()},450)});
+  const hold=()=>{if(top0==null||!sh.classList.contains('open'))return;const nat=vtop()-pin;const v=Math.min(0,top0-nat);if(Math.abs(v-pin)>.5)setPin(v);if(performance.now()<until)raf=requestAnimationFrame(hold)};
+  sh.addEventListener('focusout',e=>{if(!COARSE.matches||top0==null)return;if(isText(e.relatedTarget))return;top0=vtop();until=performance.now()+1200;cancelAnimationFrame(raf);raf=requestAnimationFrame(hold)});
+  if(VV){const kick=()=>{if(top0!=null&&!isText(document.activeElement)){until=performance.now()+500;cancelAnimationFrame(raf);raf=requestAnimationFrame(hold)}};VV.addEventListener('resize',kick);VV.addEventListener('scroll',kick)}
+  addEventListener('scroll',()=>{if(top0!=null&&pin&&!isText(document.activeElement)){until=performance.now()+300;cancelAnimationFrame(raf);raf=requestAnimationFrame(hold)}},{passive:true});
   new MutationObserver(()=>{if(!sh.classList.contains('open'))reset()}).observe(sh,{attributes:true,attributeFilter:['class']});
 })();
 /* ===== PC: 등록 버튼(제목 줄)·로그아웃(사이드바)·상세 패널 이동·단축키 ===== */
@@ -2701,6 +2703,7 @@ $('#capTop').addEventListener('click',()=>openSheet(true));
 }
 /* ===== 맨 위 노란 띠: 그때그때 필요한 것 하나 (연결 끊김 > 새 버전 > 업데이트 안내 > 오늘 챙길 것 > 고정 메모) ===== */
 const NOTES=[
+  {id:'n13',d:'12/16',t:'아이폰: 등록 창에서 키보드의 완료(✓)를 눌러도 창이 그 자리에 있습니다'},
   {id:'n12',d:'12/15',t:'PC 스티커 메모: M 키나 사이드바 버튼으로 열고, 한 줄 쓰고 Enter면 바로 Inbox 맨 앞으로. 끌어서 옮기기·크기·투명도·항상 위 창'},
   {id:'n11',d:'12/15',t:'새로 담은 항목은 Inbox 맨 앞에 들어갑니다(등록 창 우선순위 기본값 맨 앞). 휴대폰 등록 창은 키보드가 내려가도 그 자리에 있습니다'},
   {id:'n10',d:'12/14',t:'고침: 굵게 해제가 되돌아오던 문제, 상세 본문 기본 굵기, 완료·회신 대기로 빠진 할 일 다음 줄로 패널 이동, 패널 열 때 제목 줄 겹침, 어두운 화면 글자 대비'},
