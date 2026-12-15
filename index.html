@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261214042859">
+<meta name="app-build" content="20261215023247">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -47,6 +47,7 @@ header.top{position:relative;background:var(--bg);border-bottom:1px solid var(--
 html.sheetOn,html.sheetOn body{overflow:hidden;overscroll-behavior:none}
 #capSheet{position:fixed;left:0;right:0;bottom:-48px;z-index:10;display:flex;justify-content:center;pointer-events:none;visibility:hidden;transition:visibility 0s linear .38s}
 #capSheet.open{visibility:visible;transition:none}
+#capSheet.pinned::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:100%;max-width:560px;top:100%;height:100vh;background:var(--bg);pointer-events:auto}
 #capSheet .sh{pointer-events:auto;width:100%;max-width:560px;max-height:86vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -10px 34px rgba(0,0,0,.18);padding:8px 16px calc(64px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain;transform:translateY(105%);transition:transform .38s cubic-bezier(.55,0,.9,.45)}
 #capSheet.open .sh{transform:none;transition:transform .56s cubic-bezier(.2,1.3,.4,1)}
 #capSheet .sh :is(input,textarea,select,.rte){touch-action:auto}#capSheet .sh.drag{user-select:none;-webkit-user-select:none;cursor:grabbing}
@@ -692,7 +693,7 @@ body.dragging,body.dragging *{-webkit-user-select:none!important;user-select:non
 <div class="seg" role="group" aria-label="종류"><button type="button" data-kind="todo" class="on">To-do</button><button type="button" data-kind="note">지식</button><button type="button" data-kind="meet">회의</button><button type="button" data-kind="event">일정</button></div>
 <div class="capbox"><div id="capIn" class="rte" contenteditable="true" role="textbox" aria-multiline="true" data-ph="떠오른 일 적기" aria-label="새 항목 입력"></div>
 <div id="capTb"></div></div>
-<div class="r2"><select id="capPri" aria-label="우선순위 (맨 뒤가 기본)"><option value="">우선순위 · 맨 뒤</option><option value="1">우선순위 1</option><option value="2">우선순위 2</option><option value="3">우선순위 3</option><option value="4">우선순위 4</option><option value="5">우선순위 5</option><option value="6">우선순위 6</option><option value="7">우선순위 7</option><option value="8">우선순위 8</option><option value="9">우선순위 9</option><option value="10">우선순위 10</option><option value="11">우선순위 11</option><option value="12">우선순위 12</option><option value="13">우선순위 13</option><option value="14">우선순위 14</option><option value="15">우선순위 15</option><option value="16">우선순위 16</option><option value="17">우선순위 17</option><option value="18">우선순위 18</option><option value="19">우선순위 19</option><option value="20">우선순위 20</option></select><input id="capUrl" type="url" inputmode="url" placeholder="출처 URL (선택)" aria-label="출처 URL"><input id="capWhen" type="datetime-local" aria-label="회의 일시" style="display:none"><input id="capFrom" placeholder="누구로부터 (선택)" aria-label="누구로부터"></div>
+<div class="r2"><select id="capPri" aria-label="우선순위 (맨 앞이 기본)"><option value="">우선순위 · 맨 앞</option><option value="1">우선순위 1</option><option value="2">우선순위 2</option><option value="3">우선순위 3</option><option value="4">우선순위 4</option><option value="5">우선순위 5</option><option value="6">우선순위 6</option><option value="7">우선순위 7</option><option value="8">우선순위 8</option><option value="9">우선순위 9</option><option value="10">우선순위 10</option><option value="11">우선순위 11</option><option value="12">우선순위 12</option><option value="13">우선순위 13</option><option value="14">우선순위 14</option><option value="15">우선순위 15</option><option value="16">우선순위 16</option><option value="17">우선순위 17</option><option value="18">우선순위 18</option><option value="19">우선순위 19</option><option value="20">우선순위 20</option><option value="999">우선순위 · 맨 뒤</option></select><input id="capUrl" type="url" inputmode="url" placeholder="출처 URL (선택)" aria-label="출처 URL"><input id="capWhen" type="datetime-local" aria-label="회의 일시" style="display:none"><input id="capFrom" placeholder="누구로부터 (선택)" aria-label="누구로부터"></div>
 <button class="pri" id="capBtn">담기</button>
 </form></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -2520,7 +2521,7 @@ view.addEventListener('keydown',e=>{
 
 $('#cap').addEventListener('submit',async e=>{
   e.preventDefault();
-  const inp=$('#capIn'),ui=$('#capUrl'),fi=$('#capFrom'),pi=$('#capPri');const from=fi.value.trim();const pos=pi.value;const rv=rteVal('capIn');let t=rv.text;let html=rv.html;let url=safeUrl(ui.value);
+  const inp=$('#capIn'),ui=$('#capUrl'),fi=$('#capFrom'),pi=$('#capPri');const from=fi.value.trim();const pos=pi.value||'1';const rv=rteVal('capIn');let t=rv.text;let html=rv.html;let url=safeUrl(ui.value);
   if(!url){const m=t.match(URLRE);if(m){url=m[0];t=t.replace(m[0],'').trim();html=stripText(html,m[0]);if(!hasFmt(html))html=''}}
   if(!t&&url)t='(제목 없음)';
   if(!t){inp.focus();return}
@@ -2548,6 +2549,18 @@ $('#mcap .seg').addEventListener('click',e=>{const b=e.target.closest('button[da
 $('#mcap').addEventListener('submit',e=>{e.preventDefault();const v=$('#mIn').value.trim();if(!v){$('#mIn').focus();return}$('#capIn').textContent=v;$('#mIn').value='';S.fromMini=true;$('#cap').requestSubmit()});
 const hdr=$('header.top');new IntersectionObserver(es=>{const on=false;const m=$('#mini');m.classList.toggle('show',on);m.setAttribute('aria-hidden',!on)}).observe(hdr);
 $('#capOpen').addEventListener('click',()=>openSheet(true));
+/* 휴대폰: 등록 창에서 키보드가 내려가도 창은 그 자리에 (버튼·선택 칸을 누를 때 창이 밀려 내려가지 않게) */
+(()=>{
+  const sh=$('#capSheet'),box=()=>sh.querySelector('.sh');let top0=null,pin=0,raf=0,until=0;
+  const isText=t=>t&&t.closest&&t.closest('#capSheet')&&t.closest('input:not([type=checkbox]):not([type=radio]):not([type=date]):not([type=datetime-local]),textarea,[contenteditable]');
+  const setPin=v=>{pin=v;sh.style.transform=v?'translateY('+v+'px)':'';sh.classList.toggle('pinned',v<0)};
+  const reset=()=>{cancelAnimationFrame(raf);top0=null;setPin(0)};
+  sh.addEventListener('focusin',e=>{if(!COARSE.matches||!isText(e.target))return;reset();setTimeout(()=>{if(sh.classList.contains('open')&&isText(document.activeElement))top0=box().getBoundingClientRect().top},450)});
+  const hold=()=>{if(top0==null||!sh.classList.contains('open'))return;const nat=box().getBoundingClientRect().top-pin;const v=Math.min(0,top0-nat);if(Math.abs(v-pin)>.5)setPin(v);if(performance.now()<until)raf=requestAnimationFrame(hold)};
+  sh.addEventListener('focusout',e=>{if(!COARSE.matches||top0==null)return;if(isText(e.relatedTarget))return;top0=box().getBoundingClientRect().top;until=performance.now()+900;cancelAnimationFrame(raf);raf=requestAnimationFrame(hold)});
+  if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(top0!=null&&!isText(document.activeElement)){until=performance.now()+400;cancelAnimationFrame(raf);raf=requestAnimationFrame(hold)}});
+  new MutationObserver(()=>{if(!sh.classList.contains('open'))reset()}).observe(sh,{attributes:true,attributeFilter:['class']});
+})();
 /* ===== PC: 등록 버튼(제목 줄)·로그아웃(사이드바)·상세 패널 이동·단축키 ===== */
 $('#capTop').addEventListener('click',()=>openSheet(true));
 /* ===== 검색: PC는 제목 줄 검색 칸, 휴대폰은 돋보기 버튼 ===== */
@@ -2564,6 +2577,7 @@ $('#capTop').addEventListener('click',()=>openSheet(true));
 }
 /* ===== 맨 위 노란 띠: 그때그때 필요한 것 하나 (연결 끊김 > 새 버전 > 업데이트 안내 > 오늘 챙길 것 > 고정 메모) ===== */
 const NOTES=[
+  {id:'n11',d:'12/15',t:'새로 담은 항목은 Inbox 맨 앞에 들어갑니다(등록 창 우선순위 기본값 맨 앞). 휴대폰 등록 창은 키보드가 내려가도 그 자리에 있습니다'},
   {id:'n10',d:'12/14',t:'고침: 굵게 해제가 되돌아오던 문제, 상세 본문 기본 굵기, 완료·회신 대기로 빠진 할 일 다음 줄로 패널 이동, 패널 열 때 제목 줄 겹침, 어두운 화면 글자 대비'},
   {id:'n9',d:'12/14',t:'PC 할 일 상세 패널: 한 번 닫으면 다른 화면에 다녀오거나 다시 열어도 닫힌 채로. 할 일을 눌러 열면 다시 열린 상태로'},
   {id:'n8',d:'12/14',t:'검색: PC는 제목 줄 검색 칸에 바로 입력(/ 키), 휴대폰은 제목 줄 돋보기 버튼'},
