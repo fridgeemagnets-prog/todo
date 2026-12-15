@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261215155403">
+<meta name="app-build" content="20261215215454">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <script>window.STK_ONLY=/[?&]sticky=1/.test(location.search);document.write('<link rel="manifest" href="'+(window.STK_ONLY?'sticky.webmanifest':'manifest.webmanifest')+'">')</script>
@@ -662,7 +662,7 @@ body.stkOnly.authed>*:not(#stk):not(#toast){display:none!important}
   .pdl-r>.ptabs{margin-top:16px}
 }
 #view .drg{position:relative;z-index:40;will-change:transform;box-shadow:0 12px 30px rgba(34,30,22,.22);background:var(--bg);cursor:grabbing}
-body.dragging,body.dragging *{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing!important}
+body.dragging{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing!important}
 @media(pointer:coarse){#view .row:has(>.rh select.prio),#view .card:has(>.rh select.prio){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
 @media(hover:hover) and (pointer:fine){#view .row:has(>.rh select.prio),#view .card:has(>.rh select.prio){cursor:grab}}
 .rtag{flex:none;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:20px;border-radius:6px;padding:0 6px;background:var(--soft);color:var(--mut)}
@@ -691,7 +691,6 @@ body.dragging,body.dragging *{-webkit-user-select:none!important;user-select:non
 
 /* 당겨서 새로고침 */
 @media(pointer:coarse){html,body{overscroll-behavior-y:none}header.top,#nav .bot,#mini{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--bg)!important}#view [data-swc]{touch-action:pan-y}}
-html.dragLock body{position:fixed;left:0;right:0;overflow:hidden}
 #ptr{position:fixed;z-index:6;left:50%;top:0;display:none;flex-direction:column;align-items:center;gap:6px;transform:translate3d(-50%,-140px,0);opacity:0;pointer-events:none;will-change:transform,opacity}
 #ptr.on{display:flex}
 .ptrc{--s:.72;position:relative;width:44px;height:44px;border-radius:50%;background:var(--bg);box-shadow:0 6px 18px rgba(0,0,0,.13),0 0 0 1px var(--line);display:flex;align-items:center;justify-content:center;transform:scale(var(--s));transition:background-color .25s ease,box-shadow .25s ease}
@@ -1735,43 +1734,46 @@ view.addEventListener('mousedown',()=>{try{selAtDown=!!String(getSelection()||''
   const itemOf=t=>{if(!t||!t.closest||t.closest('#dtl,.ed,input,textarea,select,button,a,.rte,.swDel,.addrow,.tb'))return null;const r=t.closest('#view .row,#view .card');return r&&selOf(r)&&!r.closest('#dtl')?r:null};
   const same=(x,r)=>x!==r&&x.matches('.row,.card')&&kindOf(x)===kindOf(r);
   const sibs=r=>[...r.parentElement.children].filter(x=>same(x,r));
-  const lay=r=>{const t=r.style.transform;r.style.transform='none';const b=r.getBoundingClientRect();r.style.transform=t;return b};
-  /* 움직이는 중인 카드도 '제자리' 기준으로 판정 (떨림 방지) */
-  const home=el=>{const q=el.getBoundingClientRect(),t=getComputedStyle(el).transform;if(!t||t==='none')return q;const m=new DOMMatrixReadOnly(t),w=q.width/(m.a||1),h=q.height/(m.d||1),cx=(q.left+q.right)/2-m.e,cy=(q.top+q.bottom)/2-m.f;return{left:cx-w/2,right:cx+w/2,top:cy-h/2,bottom:cy+h/2,width:w,height:h}};
   let D=null,LP=null,M=null,justAt=0,raf=0;
-  /* 손가락으로 끄는 동안 화면을 그 자리에 고정 */
-  let LK=null;
-  const hdFix=()=>{const h=LK&&LK.hd;if(!h)return;h.style.transform='';const t=h.getBoundingClientRect().top;if(Math.abs(t)>1)h.style.transform='translateY('+(-t)+'px)'};
-  function lockOn(){const y=scrollY,hd=$('header.top');LK={y,max:Math.max(0,document.documentElement.scrollHeight-innerHeight),hd};document.documentElement.classList.add('dragLock');document.body.style.top=-y+'px';hdFix()}
-  function lockMove(v){if(!LK)return false;const y=Math.max(0,Math.min(LK.max,LK.y+v));if(y===LK.y)return false;LK.y=y;document.body.style.top=-y+'px';hdFix();return true}
-  function lockOff(){if(!LK)return;const {y,hd}=LK;LK=null;document.documentElement.classList.remove('dragLock');document.body.style.top='';if(hd)hd.style.transform='';scrollTo(0,y)}
+  /* 위치는 시작할 때·순서가 바뀔 때만 재고, 손가락이 움직일 때는 계산만 (매번 화면 전체를 다시 재지 않음) */
+  /* 카드 위치: offsetTop 기준(움직이는 효과와 무관) — 화면을 한 번만 재고 스타일 재계산 없음 */
+  function geo(list){const P=D.r.offsetParent||document.body,pr=P.getBoundingClientRect(),ox=pr.left+P.clientLeft,oy=pr.top+P.clientTop+scrollY;
+    return list.map(s=>{const l=ox+s.offsetLeft,t=oy+s.offsetTop,w=s.offsetWidth,h=s.offsetHeight;return{s,l,r:l+w,t,b:t+h,w,h}})}
+  function measure(){const g=geo([D.r,...sibs(D.r)]);D.hl=g[0].l;D.ht=g[0].t;D.sib=g.slice(1)}
   function flip(fn){
-    const L=sibs(D.r),b=new Map(L.map(x=>[x,x.getBoundingClientRect()]));fn();
+    const L=sibs(D.r),b=new Map(geo(L).map(q=>[q.s,q]));fn();
+    const g=geo([D.r,...L]);D.hl=g[0].l;D.ht=g[0].t;D.sib=g.slice(1);
     if(RMQ.matches)return;
-    L.forEach(x=>{const a=x.getBoundingClientRect(),o=b.get(x),dx=o.left-a.left,dy=o.top-a.top;if(!dx&&!dy)return;x.style.transition='none';x.style.transform='translate('+dx+'px,'+dy+'px)';void x.offsetWidth;x.style.transition='transform .16s ease';x.style.transform='';setTimeout(()=>{if(!x.style.transform)x.style.transition=''},200)});
+    /* 읽기를 한꺼번에 → 쓰기를 한꺼번에 */
+    const mv=[];D.sib.forEach(q=>{const o=b.get(q.s),dx=o.l-q.l,dy=o.t-q.t;if(dx||dy)mv.push([q.s,dx,dy])});
+    if(!mv.length)return;
+    mv.forEach(([x,dx,dy])=>{x.style.transition='none';x.style.transform='translate('+dx+'px,'+dy+'px)'});
+    void getComputedStyle(mv[0][0]).transform;
+    mv.forEach(([x])=>{x.style.transition='transform .16s ease';x.style.transform='';setTimeout(()=>{if(!x.style.transform)x.style.transition=''},200)});
   }
-  function begin(r,x,y,touch){
-    sw=null;if(swOpen)swReset(swOpen);if(touch)lockOn();
-    D={r,sel:selOf(r),sx:x,sy:y,px:x,py:y,b0:lay(r),wide:r.offsetWidth>r.parentElement.clientWidth*.6};
+  function begin(r,x,y){
+    sw=null;if(swOpen)swReset(swOpen);
+    D={r,sel:selOf(r),sx:x,sy:y+scrollY,px:x,py:y,wide:r.offsetWidth>r.parentElement.clientWidth*.6,pr:0};
     window.__drg=1;r.classList.add('drg');document.body.classList.add('dragging');
     try{getSelection().removeAllRanges()}catch(z){}
     if(navigator.vibrate)try{navigator.vibrate(15)}catch(z){}
-    paint();loop();
+    measure();D.b0l=D.hl;D.b0t=D.ht;paint();loop();
   }
+  const want=()=>{if(D&&!D.pr)D.pr=requestAnimationFrame(()=>{if(D){D.pr=0;paint()}})};
   function paint(){
-    if(!D)return;const {r}=D,x=D.px,y=D.py;
-    for(const s of sibs(r)){const q=home(s);if(x<q.left||x>q.right||y<q.top||y>q.bottom)continue;
+    if(!D)return;const {r}=D,x=D.px,y=D.py+scrollY;
+    for(const q of D.sib){if(x<q.l||x>q.r||y<q.t||y>q.b)continue;const s=q.s;
       const after=!!(r.compareDocumentPosition(s)&Node.DOCUMENT_POSITION_FOLLOWING);
-      const row=Math.abs(q.top-lay(r).top)<8;const useX=!D.wide&&row;
-      const c=useX?q.left+q.width/2:q.top+q.height/2,v=useX?x:y;
+      const useX=!D.wide&&Math.abs(q.t-D.ht)<8;
+      const c=useX?q.l+q.w/2:q.t+q.h/2,v=useX?x:y;
       if(after&&v>c)flip(()=>s.after(r));else if(!after&&v<c)flip(()=>s.before(r));
       break}
-    const L=lay(r),tx=D.wide?0:x-D.sx-(L.left-D.b0.left),ty=y-D.sy-(L.top-D.b0.top);
+    const tx=D.wide?0:x-D.sx-(D.hl-D.b0l),ty=y-D.sy-(D.ht-D.b0t);
     r.style.transition='none';r.style.transform='translate3d('+Math.round(tx)+'px,'+Math.round(ty)+'px,0)';
   }
-  function loop(){cancelAnimationFrame(raf);raf=requestAnimationFrame(function f(){if(!D)return;const e=64;let v=0;if(D.py<e)v=-(e-D.py)/3;else if(D.py>innerHeight-e)v=(D.py-(innerHeight-e))/3;if(v&&(LK?lockMove(v):(scrollBy(0,v),true)))paint();raf=requestAnimationFrame(f)})}
+  function loop(){cancelAnimationFrame(raf);raf=requestAnimationFrame(function f(){if(!D)return;const e=64;let v=0;if(D.py<e)v=-(e-D.py)/3;else if(D.py>innerHeight-e)v=(D.py-(innerHeight-e))/3;if(v){const y0=scrollY;scrollBy(0,v);if(scrollY!==y0)paint()}raf=requestAnimationFrame(f)})}
   function end(){
-    if(!D)return;const {r,sel}=D;D=null;cancelAnimationFrame(raf);lockOff();window.__drg=0;justAt=Date.now();
+    if(!D)return;const {r,sel}=D;if(D.pr)cancelAnimationFrame(D.pr);D=null;cancelAnimationFrame(raf);window.__drg=0;justAt=Date.now();
     r.classList.remove('drg');document.body.classList.remove('dragging');r.style.transition='transform .16s ease';r.style.transform='';setTimeout(()=>{r.style.transition=''},200);
     const cur=parseInt(sel.value,10);const all=[...r.parentElement.children].filter(x=>x===r||same(x,r));const i=all.indexOf(r);
     const num=el=>parseInt(selOf(el).value,10);let pos=cur;
@@ -1782,10 +1784,10 @@ view.addEventListener('mousedown',()=>{try{selAtDown=!!String(getSelection()||''
   }
   // 휴대폰: 길게 누르면 시작
   document.addEventListener('touchstart',e=>{LP=null;if(D||e.touches.length!==1)return;const r=itemOf(e.target);if(!r)return;const t=e.touches[0];
-    LP={r,x:t.clientX,y:t.clientY,tm:setTimeout(()=>{if(LP&&LP.r.isConnected){const q=LP;LP=null;begin(q.r,q.x,q.y,true)}},420)}},{passive:true});
+    LP={r,x:t.clientX,y:t.clientY,tm:setTimeout(()=>{if(LP&&LP.r.isConnected){const q=LP;LP=null;begin(q.r,q.x,q.y)}},420)}},{passive:true});
   document.addEventListener('touchmove',e=>{
     if(LP){const t=e.touches[0];if(Math.abs(t.clientX-LP.x)>8||Math.abs(t.clientY-LP.y)>8){clearTimeout(LP.tm);LP=null}}
-    if(!D)return;if(e.cancelable)e.preventDefault();const t=e.touches[0];D.px=t.clientX;D.py=t.clientY;paint();
+    if(!D)return;if(e.cancelable)e.preventDefault();const t=e.touches[0];D.px=t.clientX;D.py=t.clientY;want();
   },{passive:false});
   const tEnd=()=>{if(LP){clearTimeout(LP.tm);LP=null}if(D)end()};
   document.addEventListener('touchend',tEnd,{passive:true});document.addEventListener('touchcancel',tEnd,{passive:true});
@@ -1794,9 +1796,9 @@ view.addEventListener('mousedown',()=>{try{selAtDown=!!String(getSelection()||''
   document.addEventListener('pointerdown',e=>{M=null;if(e.pointerType!=='mouse'||e.button!==0||D)return;const r=itemOf(e.target);if(r)M={r,x:e.clientX,y:e.clientY}});
   document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;
     if(M&&!D){if(Math.abs(e.clientX-M.x)<6&&Math.abs(e.clientY-M.y)<6)return;const q=M;M=null;begin(q.r,q.x,q.y)}
-    if(!D)return;e.preventDefault();D.px=e.clientX;D.py=e.clientY;paint()});
+    if(!D)return;e.preventDefault();D.px=e.clientX;D.py=e.clientY;want()});
   document.addEventListener('pointerup',e=>{M=null;if(e.pointerType==='mouse'&&D)end()});
-  document.addEventListener('keydown',e=>{if(D&&e.key==='Escape'){const r=D.r;D=null;lockOff();window.__drg=0;r.classList.remove('drg');document.body.classList.remove('dragging');r.style.transform='';render(true)}},true);
+  document.addEventListener('keydown',e=>{if(D&&e.key==='Escape'){const r=D.r;if(D.pr)cancelAnimationFrame(D.pr);D=null;window.__drg=0;r.classList.remove('drg');document.body.classList.remove('dragging');r.style.transform='';render(true)}},true);
   document.addEventListener('click',e=>{if(Date.now()-justAt<350){e.preventDefault();e.stopPropagation()}},true);
 })();
 
@@ -2712,6 +2714,7 @@ $('#capTop').addEventListener('click',()=>openSheet(true));
 }
 /* ===== 맨 위 노란 띠: 그때그때 필요한 것 하나 (연결 끊김 > 새 버전 > 업데이트 안내 > 오늘 챙길 것 > 고정 메모) ===== */
 const NOTES=[
+  {id:'n18',d:'12/16',t:'휴대폰 끊김 고침: 카드를 길게 눌러 옮길 때 손가락이 움직일 때마다 화면 전체를 다시 재던 계산을 없애, 옮기기가 부드러워졌습니다'},
   {id:'n17',d:'12/16',t:'카드 길게 눌러 옮기기 떨림 고침: 옮기는 동안 화면이 같이 끌려가지 않게 막고, 카드를 손가락 위치에 정확히 맞춰 그립니다'},
   {id:'n16',d:'12/16',t:'휴대폰 떨림 추가 고침: 스크롤할 때 아래 카드가 밀려 올라오며 나타나던 효과를 없애고, 위·아래 고정 막대의 흐림 효과를 꺼서 스크롤 중 화면을 다시 그리는 일을 줄였습니다'},
   {id:'n15',d:'12/16',t:'휴대폰 떨림 고침: 맨 위·맨 아래에서 화면이 튕기지 않게 하고, 카드를 길게 눌러 옮기는 동안 화면을 고정해 카드가 흔들리지 않습니다'},
@@ -2790,6 +2793,7 @@ let KF=null;
 document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&KF){KF=null;view.querySelectorAll('.kf').forEach(x=>x.classList.remove('kf'))}},true);
 const rowsL=()=>[...view.querySelectorAll('[data-swo]')].filter(r=>!r.closest('#dtl')&&r.offsetParent!==null);
 function markSel(){
+  if(!KF&&!DTL){msLast=null;return}
   const L=rowsL();
   if(KF){const k=L.find(r=>r.dataset.swi===KF);if(k)k.classList.add('kf');else KF=null}
   if(!DTL){msLast=null;return}const i=L.findIndex(r=>r.dataset.swi===DTL.id);
