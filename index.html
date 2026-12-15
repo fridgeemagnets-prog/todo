@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261215154836">
+<meta name="app-build" content="20261215155403">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <script>window.STK_ONLY=/[?&]sticky=1/.test(location.search);document.write('<link rel="manifest" href="'+(window.STK_ONLY?'sticky.webmanifest':'manifest.webmanifest')+'">')</script>
@@ -661,7 +661,7 @@ body.stkOnly.authed>*:not(#stk):not(#toast){display:none!important}
   .pdl-l .hgrid{grid-template-columns:1fr}
   .pdl-r>.ptabs{margin-top:16px}
 }
-#view .drg{position:relative;z-index:40;box-shadow:0 12px 30px rgba(34,30,22,.22);background:var(--bg);cursor:grabbing}
+#view .drg{position:relative;z-index:40;will-change:transform;box-shadow:0 12px 30px rgba(34,30,22,.22);background:var(--bg);cursor:grabbing}
 body.dragging,body.dragging *{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing!important}
 @media(pointer:coarse){#view .row:has(>.rh select.prio),#view .card:has(>.rh select.prio){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
 @media(hover:hover) and (pointer:fine){#view .row:has(>.rh select.prio),#view .card:has(>.rh select.prio){cursor:grab}}
@@ -1767,7 +1767,7 @@ view.addEventListener('mousedown',()=>{try{selAtDown=!!String(getSelection()||''
       if(after&&v>c)flip(()=>s.after(r));else if(!after&&v<c)flip(()=>s.before(r));
       break}
     const L=lay(r),tx=D.wide?0:x-D.sx-(L.left-D.b0.left),ty=y-D.sy-(L.top-D.b0.top);
-    r.style.transition='none';r.style.transform='translate('+tx+'px,'+ty+'px) scale(1.02)';
+    r.style.transition='none';r.style.transform='translate3d('+Math.round(tx)+'px,'+Math.round(ty)+'px,0)';
   }
   function loop(){cancelAnimationFrame(raf);raf=requestAnimationFrame(function f(){if(!D)return;const e=64;let v=0;if(D.py<e)v=-(e-D.py)/3;else if(D.py>innerHeight-e)v=(D.py-(innerHeight-e))/3;if(v&&(LK?lockMove(v):(scrollBy(0,v),true)))paint();raf=requestAnimationFrame(f)})}
   function end(){
@@ -1785,8 +1785,8 @@ view.addEventListener('mousedown',()=>{try{selAtDown=!!String(getSelection()||''
     LP={r,x:t.clientX,y:t.clientY,tm:setTimeout(()=>{if(LP&&LP.r.isConnected){const q=LP;LP=null;begin(q.r,q.x,q.y,true)}},420)}},{passive:true});
   document.addEventListener('touchmove',e=>{
     if(LP){const t=e.touches[0];if(Math.abs(t.clientX-LP.x)>8||Math.abs(t.clientY-LP.y)>8){clearTimeout(LP.tm);LP=null}}
-    if(!D)return;const t=e.touches[0];D.px=t.clientX;D.py=t.clientY;paint();
-  },{passive:true});
+    if(!D)return;if(e.cancelable)e.preventDefault();const t=e.touches[0];D.px=t.clientX;D.py=t.clientY;paint();
+  },{passive:false});
   const tEnd=()=>{if(LP){clearTimeout(LP.tm);LP=null}if(D)end()};
   document.addEventListener('touchend',tEnd,{passive:true});document.addEventListener('touchcancel',tEnd,{passive:true});
   document.addEventListener('contextmenu',e=>{if(D||LP)e.preventDefault()});
@@ -2712,6 +2712,7 @@ $('#capTop').addEventListener('click',()=>openSheet(true));
 }
 /* ===== 맨 위 노란 띠: 그때그때 필요한 것 하나 (연결 끊김 > 새 버전 > 업데이트 안내 > 오늘 챙길 것 > 고정 메모) ===== */
 const NOTES=[
+  {id:'n17',d:'12/16',t:'카드 길게 눌러 옮기기 떨림 고침: 옮기는 동안 화면이 같이 끌려가지 않게 막고, 카드를 손가락 위치에 정확히 맞춰 그립니다'},
   {id:'n16',d:'12/16',t:'휴대폰 떨림 추가 고침: 스크롤할 때 아래 카드가 밀려 올라오며 나타나던 효과를 없애고, 위·아래 고정 막대의 흐림 효과를 꺼서 스크롤 중 화면을 다시 그리는 일을 줄였습니다'},
   {id:'n15',d:'12/16',t:'휴대폰 떨림 고침: 맨 위·맨 아래에서 화면이 튕기지 않게 하고, 카드를 길게 눌러 옮기는 동안 화면을 고정해 카드가 흔들리지 않습니다'},
   {id:'n14',d:'12/16',t:'휴대폰 등록 창: 화면 위쪽부터 아래 끝까지 덮는 창으로 바꿔, 키보드가 오르내려도 창이 움직이지 않습니다'},
