@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261216113356">
+<meta name="app-build" content="20261216131937">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <script>window.STK_ONLY=/[?&]sticky=1/.test(location.search);document.write('<link rel="manifest" href="'+(window.STK_ONLY?'sticky.webmanifest':'manifest.webmanifest')+'">')</script>
@@ -548,6 +548,7 @@ html.lsOn,html.lsOn body{overflow:hidden}
 /* ===== 스티커 메모 (PC) ===== */
 #stk{--sk:#FDF1B8;--skl:#F1E1A0;--ski:#3A2C06;--skm:#854F0B;position:fixed;z-index:29;right:24px;bottom:24px;width:340px;height:380px;min-width:260px;min-height:200px;display:flex;flex-direction:column;background:var(--sk);color:var(--ski);border:1px solid var(--skl);border-radius:14px;box-shadow:0 14px 36px rgba(0,0,0,.18);font-size:14px;overflow:hidden}
 #stk[hidden]{display:none}
+.ed [hidden]{display:none!important}
 #stk .skh{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 10px;cursor:grab;user-select:none;border-bottom:1px solid var(--skl);touch-action:none}
 #stk .skh>b{flex:1;font-size:14px;white-space:nowrap}
 #stk button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:4px;border-radius:7px;color:var(--ski);font-size:13px}
@@ -1627,7 +1628,7 @@ function dtlFlush(){
 function asSched(ms){asOn=true;clearTimeout(asTimer);asTimer=setTimeout(dtlFlush,ms)}
 const asField=t=>t&&t.closest&&t.closest('#dtl')&&(t.closest('.ed[data-auto]')||t.closest('.dtlf'))&&!t.closest('.newp,.tb');
 view.addEventListener('input',e=>{if(asField(e.target))asSched(e.target.tagName==='SELECT'?150:700)});
-view.addEventListener('change',e=>{if(e.target.id==='ed-project'||e.target.id==='pk-proj'){const gs=document.getElementById(e.target.id==='ed-project'?'ed-goal':'pk-goal');if(gs){const pv=e.target.value;gs.innerHTML=pv==='__newP'?'':goalOpts(pv,'')+(e.target.id==='pk-proj'&&pv?'<option value="__newG">+ 새 목표</option>':ADDOPT);gs.dataset.prev=gs.value;if(e.target.id==='pk-proj'){const w=document.getElementById('pk-gw');if(w)w.hidden=pv==='__newP'||!pv;const nw=document.getElementById('pk-gnw');if(nw)nw.hidden=gs.value!=='__newG'}}}if(e.target.id==='pk-goal'){const nw=document.getElementById('pk-gnw');if(nw)nw.hidden=e.target.value!=='__newG'}if(e.target.type==='date'){const c=e.target.parentElement&&e.target.parentElement.querySelector('.dclr');if(c)c.hidden=!e.target.value}if(asField(e.target))asSched(150)});
+view.addEventListener('change',e=>{if(e.target.id==='ed-project'||e.target.id==='pk-proj'){const gs=document.getElementById(e.target.id==='ed-project'?'ed-goal':'pk-goal');if(gs){const pv=e.target.value;gs.innerHTML=pv==='__newP'?'':goalOpts(pv,'')+(e.target.id==='pk-proj'&&pv?'<option value="__newG">+ 새 목표</option>':ADDOPT);gs.dataset.prev=gs.value;if(e.target.id==='pk-proj'){const w=document.getElementById('pk-gw');if(w)w.hidden=pv==='__newP'||!pv;const nw=document.getElementById('pk-gnw');if(nw)nw.hidden=gs.value!=='__newG'}}}if(e.target.id==='pk-proj'&&pOk(e.target.value)){/* 목적을 고르면 바로 단계 진행으로 넣기 (첫 목표, 없으면 기본 목표) */const gs=document.getElementById('pk-goal'),ok=e.target.closest('.ed')&&e.target.closest('.ed').querySelector('[data-act="pickOk"]');if(gs&&ok){const f=[...gs.options].find(o=>o.value&&o.value!=='__newG');gs.value=f?f.value:'__newG';ok.click()}}if(e.target.id==='pk-goal'){const nw=document.getElementById('pk-gnw');if(nw)nw.hidden=e.target.value!=='__newG'}if(e.target.type==='date'){const c=e.target.parentElement&&e.target.parentElement.querySelector('.dclr');if(c)c.hidden=!e.target.value}if(asField(e.target))asSched(150)});
 addEventListener('pagehide',()=>dtlFlush());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')dtlFlush()});
 /* 위 손잡이를 끌어 내려 닫기 */
@@ -2720,6 +2721,7 @@ $('#capTop').addEventListener('click',()=>openSheet(true));
 }
 /* ===== 맨 위 노란 띠: 그때그때 필요한 것 하나 (연결 끊김 > 새 버전 > 업데이트 안내 > 오늘 챙길 것 > 고정 메모) ===== */
 const NOTES=[
+  {id:'n20',d:'12/16',t:'Inbox에서 단계 진행을 누르고 목적을 고르면 바로 그 목적의 첫 목표로 분류됩니다 (넣기를 다시 누르지 않아도 됩니다)'},
   {id:'n19',d:'12/16',t:'PC 스티커 메모: 메모 전체가 입력칸이 됐습니다. 사용법은 쓰기 전에만 흐린 글씨로 보이고, 방금 보낸 1건은 맨 아래 한 줄에 잠깐 떠서 되돌릴 수 있습니다. 투명도는 상단의 반원 버튼에 있습니다'},
   {id:'n18',d:'12/16',t:'휴대폰 끊김 고침: 카드를 길게 눌러 옮길 때 손가락이 움직일 때마다 화면 전체를 다시 재던 계산을 없애, 옮기기가 부드러워졌습니다'},
   {id:'n17',d:'12/16',t:'카드 길게 눌러 옮기기 떨림 고침: 옮기는 동안 화면이 같이 끌려가지 않게 막고, 카드를 손가락 위치에 정확히 맞춰 그립니다'},
