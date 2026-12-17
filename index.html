@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261217154428">
+<meta name="app-build" content="20261217160218">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <script>window.STK_ONLY=/[?&]sticky=1/.test(location.search);document.write('<link rel="manifest" href="'+(window.STK_ONLY?'sticky.webmanifest':'manifest.webmanifest')+'">')</script>
@@ -765,6 +765,15 @@ html.pkOn body::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.2
 @media(hover:hover){#pkPop .pki.k{outline:2px solid var(--ink);outline-offset:-2px}}
 #pkPop .pki.none .t{color:var(--mut)}
 #pkPop .pki:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+#pkPop .pkrw{display:flex;align-items:stretch;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+#pkPop .pkrw .pki{flex:1;min-width:0;border-bottom:0}
+#pkPop .pked{flex:none;border:0;background:none;color:var(--mut);font:inherit;font-size:13px;text-decoration:underline;padding:0 12px;cursor:pointer}
+#pkPop .pked:hover{color:var(--ink)}
+#pkPop .pkrw.ed{flex-wrap:wrap;gap:6px;padding:8px 10px;background:light-dark(#FDF6D8,#3a3220)}
+#pkPop .pkrw.ed input{flex:1;min-width:0;min-height:38px;border:2px solid var(--ink);border-radius:8px;padding:0 10px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+#pkPop .pkrw.ed button{flex:none;min-height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+#pkPop .pkrw.ed .pksv{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+#pkPop .pkerr{flex-basis:100%;margin:0;font-size:13px;color:#B42318}
 #pkPop .pke{margin:0;padding:12px;font-size:14px;color:var(--mut)}
 #pkPop .pkf2{flex:none}
 #pkPop .pkn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:46px;padding:0 12px;border:0;border-top:1px solid light-dark(#F1E1A0,#5a4a20);background:light-dark(#FDF6D8,#3a3220);color:light-dark(#3A2C06,#F9E08B);font:inherit;font-size:15px;font-weight:700;text-align:left;cursor:pointer}
@@ -1632,6 +1641,15 @@ function pkSet(id,v){const inp=document.getElementById(id);if(!inp)return;inp.va
   pkRefresh(id);inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}
 /* 목표가 없는 목적: '기본 목표'를 만들고 그 id를 바로 씀 */
 function pkDefGoal(pid){const gid='gb_'+pid+'_'+nmKey('기본 목표').replace(/[^0-9a-z가-힣_-]/g,'');GNAME[gid]='기본 목표';addGoal(pid,'기본 목표',true);return gid}
+function pkEdFocus(){setTimeout(()=>{const x=$('#pkEd');if(x){x.focus();try{x.select()}catch(z){}}},0)}
+/* 고르기 창 안에서 목적·목표 이름 고치기: 하던 화면을 떠나지 않음 */
+async function pkRename(){const b=PK.b;const x=$('#pkEd');if(!b||!x||!PK.edit)return;const id=PK.edit,v=x.value.trim();const kind=b.dataset.pk;
+  if(!v){PK.err='이름을 적어 주세요';pkPaint(true);pkEdFocus();return}
+  if(kind==='proj'){const p=S.projects.find(q=>q.id===id);if(!p)return;if(v===p.name){PK.edit=null;pkPaint(true);return}const dup=projByName(v,id);if(dup){PK.err='‘'+dup.name+'’ 목적이 이미 있습니다';pkPaint(true);pkEdFocus();return}
+    PK.edit=null;PK.err='';upd('projects',id,{name:v});addLog({project:id,dom:dm(p),kind:'목적',text:'이름 바꿈 · '+p.name+' → '+v,auto:true},true)}
+  else{const g=S.goals.find(q=>q.id===id);if(!g)return;if(v===g.name){PK.edit=null;pkPaint(true);return}const dup=S.goals.find(q=>q.project===g.project&&q.id!==id&&nmKey(q.name)===nmKey(v));if(dup){PK.err='‘'+dup.name+'’ 목표가 이 목적에 이미 있습니다';pkPaint(true);pkEdFocus();return}
+    PK.edit=null;PK.err='';GNAME[id]=v;upd('goals',id,{name:v});addLog({project:g.project,kind:'목적',text:'목표 이름 바꿈 · '+g.name+' → '+v,auto:true},true)}
+  setTimeout(()=>{if(PK.open)pkPaint(true);document.querySelectorAll('.pkf').forEach(f=>pkRefresh(f.dataset.for));S.pending=true},80);toast('이름을 고쳤습니다 · '+v)}
 /* 목록 만들기 */
 function pkSrc(b){const kind=b.dataset.pk,id=b.dataset.for,cur=pkVal(id);const pid=b.dataset.pfrom?pkVal(b.dataset.pfrom):'';const gid=b.dataset.gfrom?pkVal(b.dataset.gfrom):'';
   const dom=b.dataset.dfrom?(pkVal(b.dataset.dfrom)||'w'):b.closest('#capSheet')?(S.capDom==='p'?'p':'w'):(S.dom==='p'?'p':'w');const all=PK.all;const R=[];
@@ -1662,16 +1680,18 @@ async function pkNewItem(title,pid,gid){if(!title)return '';if(pid&&!gid){gid=(g
 const ro=w=>{const c=(w||'').charCodeAt((w||'').length-1)-0xAC00;if(c<0||c>11171)return '로';const j=c%28;return j===0||j===8?'로':'으로'};
 /* 창 */
 const PK={open:false,b:null,src:null,q:'',k:0,flat:[],all:false};
-function pkOpen(b){if(b.disabled)return;pkClose(true);PK.b=b;PK.q='';PK.k=0;PK.nav=false;PK.all=false;PK.open=true;
+function pkOpen(b){if(b.disabled)return;pkClose(true);PK.b=b;PK.q='';PK.k=0;PK.nav=false;PK.all=false;PK.edit=null;PK.err='';PK.open=true;
   let el=$('#pkPop');if(!el){el=document.createElement('div');el.id='pkPop';el.setAttribute('role','dialog');document.body.appendChild(el);
     el.addEventListener('mousedown',e=>{if(!e.target.closest('input'))e.preventDefault()});
     el.addEventListener('click',pkClick);el.addEventListener('input',e=>{if(e.target.id==='pkQ'){PK.q=e.target.value;PK.k=0;PK.nav=false;pkPaint(true)}});el.addEventListener('keydown',pkKey)}
   el.hidden=false;pkPaint();pkPlace();const q=$('#pkQ');if(q&&!COARSE.matches)q.focus();b.setAttribute('aria-expanded','true')}
-function pkClose(silent){if(!PK.open)return;PK.open=false;const el=$('#pkPop');if(el)el.hidden=true;if(PK.b)PK.b.setAttribute('aria-expanded','false');PK.b=null;document.documentElement.classList.remove('pkOn');if(S.pending&&!silent)setTimeout(()=>{if(S.pending&&!PK.open)render()},0)}
+function pkClose(silent){if(!PK.open)return;PK.open=false;PK.edit=null;const el=$('#pkPop');if(el)el.hidden=true;if(PK.b)PK.b.setAttribute('aria-expanded','false');PK.b=null;document.documentElement.classList.remove('pkOn');if(S.pending&&!silent)setTimeout(()=>{if(S.pending&&!PK.open)render()},0)}
 function pkPaint(keepInput){const el=$('#pkPop');const b=PK.b;if(!el||!b)return;const s=pkSrc(b);PK.src=s;const q=PK.q.trim();
   const flat=[];let body='';if(s.none&&!q){flat.push({v:'',t:s.none});}
   for(const g of s.groups){const rows=g.rows.filter(r=>pkQ(q,r.t));if(!rows.length)continue;body+=(g.h?'<div class="pkg"><span>'+esc(g.h)+'</span><span>'+rows.length+'</span></div>':'');
-    for(const r of rows){const i=flat.length;flat.push(r);const on=r.v===pkVal(b.dataset.for);body+='<button type="button" class="pki'+(on?' on':'')+(i===PK.k?' k':'')+'" data-i="'+i+'"><span class="t">'+esc(r.t)+'</span>'+(r.m?'<span class="m">'+r.m+'</span>':'')+(on?'<b aria-hidden="true">✓</b>':'')+'</button>'}}
+    for(const r of rows){const i=flat.length;flat.push(r);const on=r.v===pkVal(b.dataset.for);const canEd=!!r.v&&((b.dataset.pk==='proj'&&S.projects.some(q=>q.id===r.v))||(b.dataset.pk==='goal'&&S.goals.some(q=>q.id===r.v)));
+      if(PK.edit===r.v){body+='<div class="pkrw ed"><input id="pkEd" value="'+esc(r.t)+'" aria-label="새 이름" enterkeyhint="done"><button type="button" class="pksv" data-sv="'+i+'">저장</button><button type="button" class="pkcc" data-cc="1">취소</button>'+(PK.err?'<p class="pkerr">'+esc(PK.err)+'</p>':'')+'</div>';continue}
+      body+='<div class="pkrw"><button type="button" class="pki'+(on?' on':'')+(i===PK.k?' k':'')+'" data-i="'+i+'"><span class="t">'+esc(r.t)+'</span>'+(r.m?'<span class="m">'+r.m+'</span>':'')+(on?'<b aria-hidden="true">✓</b>':'')+'</button>'+(canEd?'<button type="button" class="pked" data-ed="'+i+'" aria-label="'+esc(r.t)+' 이름 고치기">고치기</button>':'')+'</div>'}}
   const exact=q&&flat.some(r=>snorm(r.t)===snorm(q));
   if(s.none&&!q)body='<button type="button" class="pki none'+(PK.k===0?' k':'')+(pkVal(b.dataset.for)===''?' on':'')+'" data-i="0"><span class="t">'+esc(s.none)+'</span></button>'+body;
   if(!body)body='<p class="pke">'+(q?'‘'+esc(q)+'’과 같은 이름이 없습니다':'아직 없습니다')+'</p>';
@@ -1690,9 +1710,12 @@ async function pkCreate(){if(PK.b&&PK.b.dataset.pk==='item'&&!pkVal(PK.b.dataset
   const ex=PK.flat.find(r=>snorm(r.t)===snorm(q));const id=b.dataset.for;const src=PK.src;pkClose(true);if(ex){pkSet(id,ex.v);pkAfter(b,id);return}
   const v=await src.create(q);if(!v)return;if(b.dataset.pk==='goal')GNAME[v]=q;pkSet(id,v);pkAfter(b,id)}
 function pkAfter(b,id){const f=b.dataset.onpick;if(f&&window[f])window[f](id);if(S.pending)setTimeout(()=>{if(S.pending&&!PK.open)render()},350)}
-function pkClick(e){const t=e.target;if(t.closest('[data-x]')){pkClose();return}if(t.closest('[data-all]')){PK.all=!PK.all;PK.k=0;pkPaint(true);return}
+function pkClick(e){const t=e.target;if(t.closest('#pkEd'))return;const ed=t.closest('[data-ed]');if(ed){const r=PK.flat[+ed.dataset.ed];if(r){PK.edit=r.v;PK.err='';pkPaint(true);pkEdFocus()}return}
+  if(t.closest('[data-sv]')){pkRename();return}if(t.closest('[data-cc]')){PK.edit=null;PK.err='';pkPaint(true);return}
+  if(t.closest('[data-x]')){pkClose();return}if(t.closest('[data-all]')){PK.all=!PK.all;PK.k=0;pkPaint(true);return}
   const it=t.closest('.pki');if(it){pkPick(+it.dataset.i);return}if(t.closest('[data-new]')){pkCreate();return}}
-function pkKey(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();const b=PK.b;pkClose();if(b)b.focus();return}
+function pkKey(e){if(e.target&&e.target.id==='pkEd'){if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();pkRename()}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();PK.edit=null;PK.err='';pkPaint(true);const q=$('#pkQ');if(q&&!COARSE.matches)q.focus()}return}
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();const b=PK.b;pkClose();if(b)b.focus();return}
   const n=PK.flat.length;const mv=d=>{e.preventDefault();PK.nav=true;PK.k=Math.max(0,Math.min(n-1,PK.k+d));pkPaint(true);const k=$('#pkPop .pki.k');if(k)k.scrollIntoView({block:'nearest'})};
   if(e.key==='ArrowDown')return mv(1);if(e.key==='ArrowUp')return mv(-1);
   if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();const q=PK.q.trim();
@@ -1701,7 +1724,7 @@ function pkKey(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();co
 document.addEventListener('click',e=>{const b=e.target.closest('.pkf');if(b){e.preventDefault();e.stopPropagation();if(PK.open&&PK.b===b){pkClose();return}pkOpen(b);return}
   if(PK.open&&!e.target.closest('#pkPop'))pkClose()},true);
 addEventListener('resize',()=>{if(PK.open)pkPlace()});
-document.addEventListener('keydown',e=>{if(PK.open&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();const b=PK.b;pkClose();if(b)b.focus()}},true);
+document.addEventListener('keydown',e=>{if(PK.open&&e.key==='Escape'&&!(e.target&&e.target.id==='pkEd')){e.preventDefault();e.stopImmediatePropagation();const b=PK.b;pkClose();if(b)b.focus()}},true);
 document.addEventListener('scroll',e=>{if(PK.open&&!COARSE.matches&&!(e.target&&e.target.closest&&e.target.closest('#pkPop')))pkPlace()},true);
 /* 구분(회사·개인) 버튼 */
 const segDom=(id,v)=>'<input type="hidden" id="'+id+'" value="'+(v==='p'?'p':'w')+'"><span class="segd" role="group" aria-label="구분">'+['w','p'].map(d=>'<button type="button" data-segfor="'+id+'" data-v="'+d+'" aria-pressed="'+((v==='p'?'p':'w')===d)+'">'+DOMN[d]+'</button>').join('')+'</span>';
@@ -2761,6 +2784,7 @@ let rdT=0;function schedRender(){clearTimeout(rdT);rdT=setTimeout(()=>{rdT=0;ren
 let rvTab='';
 function render(force){
   if(window.__drg){S.pending=true;return}
+  if(!force&&PK.open){S.pending=true;return}
   clearTimeout(rdT);rdT=0;navTrack();counts();
   const a=document.activeElement;
   if(!force&&a&&view.contains(a)&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable)){S.pending=true;return}
@@ -2991,6 +3015,7 @@ $('#capTop').addEventListener('click',()=>openSheet(true));
 }
 /* ===== 맨 위 노란 띠: 그때그때 필요한 것 하나 (연결 끊김 > 새 버전 > 업데이트 안내 > 오늘 챙길 것 > 고정 메모) ===== */
 const NOTES=[
+  {id:'n29',d:'12/18',t:'고르기 창에서 바로 이름 고치기: 목적·목표 고르기 창의 각 줄 오른쪽 \'고치기\'를 누르면 그 줄이 입력칸으로 바뀝니다. 새 이름을 적고 Enter(또는 저장)하면 바뀌고, 하던 화면과 고르기 창은 그대로 남습니다. Esc는 고치기만 취소합니다.'},
   {id:'n28',d:'12/18',t:'고르기 창 통일: 목적·목표·할 일·사람 칸을 누르면 같은 모양의 고르기 창이 열립니다. 맨 위에서 이름을 적어 찾고(초성 가능), 없으면 맨 아래 ＋로 그 자리에서 새로 만듭니다. 고르거나 만들면 값이 들어가고 창이 닫힙니다. Inbox 항목은 목적을 고르는 순간 옮겨지고 상세는 다음 Inbox 항목으로 넘어갑니다. 백로그·루틴으로·정리 완료는 한 번 누르면 끝납니다. 휴대폰은 줄을 누르면 상세, 오른쪽으로 밀면 완료입니다. 끝난 지 7일 지난 일은 저절로 보관됩니다. 목적 묶음 이름은 지금·다음으로 바뀌었습니다.'},
   {id:'n27',d:'12/18',t:'고르면 바로 이동: Inbox 상세에서 목적을 고르면 바로 할 일·목적으로 넘어갑니다. 지식의 목적에 넣기도 목적을 고르는 순간 들어갑니다 (넣기 버튼 다시 안 눌러도 됨)'},
   {id:'n26',d:'12/17',t:'흐름 끊김 줄이기: ① 등록 창에서 목적을 바로 골라 할 일로 ② 원문 링크가 목록·상세에 바로 ③ 등록 창 맡김 → 바로 기다리는 일 ④ 오늘 탭 맨 위 점검 한 줄 ⑤ 상세에 완료 기준·바뀐 점 남기기'},
