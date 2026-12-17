@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261217111807">
+<meta name="app-build" content="20261217145737">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <script>window.STK_ONLY=/[?&]sticky=1/.test(location.search);document.write('<link rel="manifest" href="'+(window.STK_ONLY?'sticky.webmanifest':'manifest.webmanifest')+'">')</script>
@@ -1656,11 +1656,14 @@ function dtlPayload(){
     d.doneAt=d.status==='완료'?(o.doneAt||new Date().toISOString()):'';
     if(d.status===SWAIT&&stN(o.status)!==SWAIT){if(!d.waitAsk)d.waitAsk=today();if(!d.checkOn)d.checkOn=plus(3)}
     if(o.place==='inbox'&&d.status!==SOPEN&&d.status!==stN(o.status)){d.place='active';d.mode='단계'}
+    /* Inbox 상세에서 목적을 고르면 바로 그 목적의 할 일로 (넣기 다시 누를 필요 없음) */
+    if(o.place==='inbox'&&!d.place&&pOk(d.project)&&d.project!==(o.project||'')){d.place='active';d.mode='단계';if(!d.goal){const g0=goalsOf(d.project)[0];d.goal=g0?g0.id:''}}
     if(o.place==='done'&&d.status!=='완료'){d.place='active'}
     if(d.status!==o.status&&o.hist)d.hist=false;
     {const g0=stg(o),g1=stg(Object.assign({},o,d));if(g0!==g1)d.moved=TABN[g1]}}
   else if(k==='nopen'){if(!has('ne-text'))return null;let item=val('ne-item'),project=val('ne-proj');if(item&&!project){const it2=S.items.find(x=>x.id===item);project=it2&&it2.project||''}const rv=rteVal('ne-text');d={text:(rv&&rv.text)||o.text,html:rv&&rv.text?rv.html:(o.html||''),project,item,from:val('ne-from'),url:safeUrl(val('ne-url')),dom:val('ne-dom')||dm(o)};
-    const cd=val('ne-date');if(cd&&cd!==full(o.createdAt)){const ci=parseFull(cd);if(ci)d.createdAt=ci}}
+    const cd=val('ne-date');if(cd&&cd!==full(o.createdAt)){const ci=parseFull(cd);if(ci)d.createdAt=ci}
+    if(o.place==='inbox'&&((pOk(project)&&project!==(o.project||''))||(item&&item!==(o.item||'')))){d.place='filed';d.moved='목적 · '+(pname(project)||'')}}
   else if(k==='mopen'){if(!has('me-text'))return null;const v=rteVal('me-text');if(!v.text)return null;const pj=val('me-proj');d={text:v.text,html:v.html,when:val('me-when'),who:val('me-who'),project:pj==='__new'?'':pj,dom:val('me-dom')||dm(o)}}
   else if(k==='eopen'){if(!has('ev-title'))return null;const title=val('ev-title'),date=val('ev-date'),st=val('ev-start'),en=val('ev-end');if(!title||!/^\d{4}-\d{2}-\d{2}$/.test(date)||(st&&en&&en<st))return null;const pj=val('ev-proj');d={title,date,start:st,end:en,loc:val('ev-loc'),memo:(document.getElementById('ev-memo')||{}).value||'',project:pj==='__new'?'':pj,dom:val('ev-dom')||dm(o)}}
   else if(k==='ropen'){if(!has('rt-title'))return null;const v=rteVal('rt-title');if(!v.text)return null;const c={k:val('rt-k')||'biz',d:val('rt-d')||''};let nx=val('rt-next')||today();const oc=o.cyc||{};if((oc.k!==c.k||String(oc.d||'')!==String(c.d||''))&&nx===o.next)nx=nextOn(c,today());const pj=val('rt-proj');d={title:v.text,html:v.html,cyc:c,next:nx,project:pj==='__new'?'':pj,dom:val('rt-dom')||dm(o)}}
@@ -2620,13 +2623,15 @@ view.addEventListener('change',e=>{
   const as=e.target;if(as.dataset&&as.dataset.add){if(as.value==='__add'){as.value=as.dataset.prev||'';e.stopImmediatePropagation();addRowOpen(as);return}as.dataset.prev=as.value}
   const ps=e.target;if(ps.dataset&&ps.dataset.pnew){if(ps.value==='__new'){ps.value=ps.dataset.prev||'';const bx=document.getElementById(ps.id+'-new');if(bx){bx.hidden=false;const f=document.getElementById(ps.id+'-pname');if(f)f.focus()}}else ps.dataset.prev=ps.value;return}
   if(e.target.id==='rt-k'){const k=e.target.value,dl=document.getElementById('rt-dl'),ds=document.getElementById('rt-d');if(ds)ds.innerHTML=rtDOpts(k,k==='week'?new Date().getDay():k==='month'?new Date().getDate():'');if(dl)dl.style.display=(k==='week'||k==='month')?'':'none';return}
-  if(e.target.id==='np-item'){if(e.target.value==='__newA'){e.target.value=S.npItem||'';const ab=document.getElementById('np-anew');if(ab){ab.hidden=false;const f=document.getElementById('np-aname');if(f)f.focus()}}else S.npItem=e.target.value;return}
+  if(e.target.id==='np-item'){if(e.target.value==='__newA'){e.target.value=S.npItem||'';const ab=document.getElementById('np-anew');if(ab){ab.hidden=false;const f=document.getElementById('np-aname');if(f)f.focus()}}else{S.npItem=e.target.value;if(S.npItem){const ok=document.querySelector('[data-act="npickOk"]');if(ok)ok.click()}}return}
   if(e.target.id!=='np-proj')return;
   const v=e.target.value,bx=document.getElementById('np-new');
   if(v==='__new'){e.target.value=S.npProj||'';if(bx){bx.hidden=false;const f=document.getElementById('np-pname');if(f)f.focus()}return}
   S.npProj=v;S.npItem='';if(bx)bx.hidden=true;
   const sel=document.getElementById('np-item');if(sel)sel.innerHTML=actOptsFor(v,'');
   const aw=document.getElementById('np-awhere');if(aw)aw.innerHTML=anewWhere(v);
+  /* 목적을 고르면 바로 넣기 */
+  if(pOk(v)){const ok=document.querySelector('[data-act="npickOk"]');if(ok)ok.click()}
 });
 view.addEventListener('change',async e=>{
   const t=e.target;if(!t.classList||!t.classList.contains('prio'))return;
@@ -2805,6 +2810,7 @@ $('#capTop').addEventListener('click',()=>openSheet(true));
 }
 /* ===== 맨 위 노란 띠: 그때그때 필요한 것 하나 (연결 끊김 > 새 버전 > 업데이트 안내 > 오늘 챙길 것 > 고정 메모) ===== */
 const NOTES=[
+  {id:'n27',d:'12/18',t:'고르면 바로 이동: Inbox 상세에서 목적을 고르면 바로 할 일·목적으로 넘어갑니다. 지식의 목적에 넣기도 목적을 고르는 순간 들어갑니다 (넣기 버튼 다시 안 눌러도 됨)'},
   {id:'n26',d:'12/17',t:'흐름 끊김 줄이기: ① 등록 창에서 목적을 바로 골라 할 일로 ② 원문 링크가 목록·상세에 바로 ③ 등록 창 맡김 → 바로 기다리는 일 ④ 오늘 탭 맨 위 점검 한 줄 ⑤ 상세에 완료 기준·바뀐 점 남기기'},
   {id:'n25',d:'12/17',t:'상태 단순화: 시작 전·진행 중 구분을 없애고 열린 일은 모두 할 일입니다. 상태는 할 일 · 회신 대기 · 일시 중지 · 완료 4가지. 오늘 탭에는 할 일 1~3순위가 보입니다'},
   {id:'n24',d:'12/17',t:'완료를 바로: 시작 전·회신 대기·일시 중지에서도 완료 버튼이 바로 있습니다. Inbox에서 이미 끝난 일은 완료 한 번이면 끝. 목록의 상태 표시를 누르면 원하는 상태를 바로 고를 수 있습니다'},
@@ -3091,6 +3097,7 @@ view.addEventListener('click',async e=>{
   else if(act==='nclose'){S.nopen=null;render(true)}
   else if(act==='nsave'){const n=S.notes.find(x=>x.id===id);let item=val('ne-item'),project=val('ne-proj');if(item&&!project){const it2=S.items.find(x=>x.id===item);project=it2&&it2.project||''}const rv=rteVal('ne-text');const d={text:(rv&&rv.text)||n.text,html:rv&&rv.text?rv.html:(n.html||''),project,item,from:val('ne-from'),url:safeUrl(val('ne-url')),dom:val('ne-dom')||dm(n)};const cd=val('ne-date');if(cd&&cd!==full(n.createdAt)){const ci=parseFull(cd);if(!ci){badDate('ne-date');return}d.createdAt=ci}S.nopen=null;await place('notes',id,d);render(true)}
   else if(act==='ndel'){if(b.dataset.sure){S.nopen=null;await remove('notes',id)}else{b.dataset.sure='1';b.textContent='한 번 더 누르면 삭제'}}
+  else if(act==='npick'&&(()=>{const n1=S.notes.find(x=>x.id===id);return n1&&n1.place==='inbox'&&(pOk(n1.project)||n1.item)})()){dtlFlush();const n1=S.notes.find(x=>x.id===id);S.nopen=null;S.npick=null;await place('notes',id,{place:'filed'});toast('목적에 넣었습니다 · '+(pname(n1.project)||''))}
   else if(act==='npick'){dtlFlush();S.npick=S.npick===id?null:id;if(S.npick)S.nopen=null;const n0=S.notes.find(x=>x.id===id);S.npProj=n0&&pOk(n0.project)?n0.project:'';S.npItem='';S.npDraft=null;render(true)}
   else if(act==='pNewNo'){const bx=document.getElementById(b.dataset.for+'-new');if(bx)bx.hidden=true}
   else if(act==='pNewOk'){const fid=b.dataset.for,name=val(fid+'-pname');if(!name){const f=document.getElementById(fid+'-pname');if(f)f.focus();return}if(projDup(name))return;
@@ -3115,15 +3122,15 @@ view.addEventListener('click',async e=>{
     const group=val('np-pgroup')||'현재 목표';const pdom=val('np-pdom')||'w';const pid='p'+Date.now().toString(36);const pri=entriesOf(kd('proj:'+group,pdom)).length+1;const order=Math.max(0,...S.projects.map(p=>p.order||0))+1;
     S.npDraft={from:val('np-from'),pri:val('np-pri')};S.npProj=pid;S.npItem='';
     try{await db.collection('projects').doc(pid).set({name,group,dom:pdom,order,pri,goal:'',background:'',flow:[],step:0,kpi:'',createdAt:new Date().toISOString()})}catch(err){note('목적을 만들지 못했습니다. ('+(err&&err.code||'error')+')');S.npProj='';}
-    render(true)}
+    {const nid=S.npick,dr=S.npDraft||{};S.npick=null;S.npProj='';S.npItem='';S.npDraft=null;if(nid){await place('notes',nid,{project:pid,item:'',from:dr.from||'',place:'filed'},dr.pri||'');toast('목적에 넣었습니다 · '+name)}else render(true)}}
   else if(act==='npANewNo'){const ab=document.getElementById('np-anew');if(ab)ab.hidden=true}
   else if(act==='npANewOk'){const name=val('np-aname');if(!name){const f=document.getElementById('np-aname');if(f)f.focus();return}
     const project=S.npProj||'';const nd=dm(S.notes.find(x=>x.id===S.npick));const ak=kd('act:'+project,nd);const aid='a'+Date.now().toString(36);await normalize(ak);const pri=entriesOf(ak).length+1;
     S.npDraft={from:val('np-from'),pri:val('np-pri')};S.npItem=aid;
     try{await db.collection('items').doc(aid).set({dom:nd,pri,pri0:pri,title:name,html:'',place:'active',mode:'단계',status:SOPEN,project,due:'',repeat:'',rr:'',collab:'',share:'',basis:'',url:'',from:'',device,createdAt:new Date().toISOString()})}catch(err){note('액션을 만들지 못했습니다. ('+(err&&err.code||'error')+')');S.npItem=''}
-    render(true)}
+    {const nid=S.npick,dr=S.npDraft||{};S.npick=null;S.npProj='';S.npItem='';S.npDraft=null;if(nid){await place('notes',nid,{project,item:aid,from:dr.from||'',place:'filed'},dr.pri||'');toast('액션에 넣었습니다 · '+name)}else render(true)}}
   else if(act==='npickNo'){S.npick=null;S.npProj='';S.npItem='';S.npDraft=null;render(true)}
-  else if(act==='npickOk'){let item=val('np-item'),project=val('np-proj');if(project==='__new')project='';if(item==='__newA')item='';S.npProj='';S.npItem='';S.npDraft=null;if(item&&!project){const it2=S.items.find(x=>x.id===item);project=it2&&it2.project||''}const pos=val('np-pri');S.npick=null;await place('notes',id,{project,item,from:val('np-from'),place:'filed'},pos)}
+  else if(act==='npickOk'){let item=val('np-item'),project=val('np-proj');if(project==='__new')project='';if(item==='__newA')item='';S.npProj='';S.npItem='';S.npDraft=null;if(item&&!project){const it2=S.items.find(x=>x.id===item);project=it2&&it2.project||''}const pos=val('np-pri');S.npick=null;S.nopen=null;await place('notes',id,{project,item,from:val('np-from'),place:'filed'},pos);toast('목적에 넣었습니다'+(project?' · '+pname(project):''))}
   else if(act==='toTodo'){const n=S.notes.find(x=>x.id===id);const ik=kd('inbox',dm(n));const r=entriesOf(ik).findIndex(e=>e.col==='notes'&&e.o.id===id)+1;await normalize(ik);await add('items',{dom:dm(n),pri:r,pri0:n.pri0||null,title:n.text,html:n.html||'',place:'inbox',mode:'',status:SOPEN,project:'',due:'',repeat:'',rr:'',collab:'',share:'',basis:'',url:n.url||'',from:n.from||'',device:n.device||'',createdAt:n.createdAt||new Date().toISOString()});await del('notes',id)}
   else if(act==='toNote'){await toNoteDo(it)}
   else if(act==='logAdd'){const key=b.dataset.key||id;const el=document.getElementById('lg-text-'+key);const text=val('lg-text-'+key);const kind=val('lg-kind-'+key)||'메모';const isP=key.startsWith('p:');const ref=key.slice(2);let project=isP?ref:'';if(!isP){const i=S.items.find(x=>x.id===ref);project=i&&pOk(i.project)?i.project:''}
