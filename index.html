@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261217160612">
+<meta name="app-build" content="20261217161421">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <script>window.STK_ONLY=/[?&]sticky=1/.test(location.search);document.write('<link rel="manifest" href="'+(window.STK_ONLY?'sticky.webmanifest':'manifest.webmanifest')+'">')</script>
@@ -1662,10 +1662,10 @@ function pkSrc(b){const kind=b.dataset.pk,id=b.dataset.for,cur=pkVal(id);const p
     return {scope:esc(p?p.name:'')+'의 목표 · '+gl.length,groups:[{h:'',rows}],mk:'목표',create:async q=>addGoal(pid,q)}}
   if(kind==='item'||kind==='pre'){const self=b.dataset.self||'';const showDone=kind==='pre'&&all;
     const L=S.items.filter(i=>i.id!==self&&i.place==='active'&&!i.hist&&(showDone||!isDone(i))&&(kind==='pre'||all||!pid||i.project===pid)&&(kind!=='pre'||i.project===pid));
-    const byG=new Map();for(const i of L){const k=(all&&kind==='item'?(pname(i.project)||'목적 없음')+' · ':'')+((S.goals.find(g=>g.id===i.goal)||{}).name||'목표 없음');(byG.get(k)||byG.set(k,[]).get(k)).push(i)}
+    const byG=new Map();for(const i of L){const k=((all||!pid)&&kind==='item'?(pname(i.project)||'목적 없음')+' · ':'')+((S.goals.find(g=>g.id===i.goal)||{}).name||'목표 없음');(byG.get(k)||byG.set(k,[]).get(k)).push(i)}
     const gfirst=gid&&(S.goals.find(g=>g.id===gid)||{}).name;
     for(const [h,l] of [...byG.entries()].sort((a,c)=>(c[0]===gfirst)-(a[0]===gfirst)))R.push({h:'목표 · '+h,rows:l.map(i=>({v:i.id,t:(i.title||'').split('\n')[0],m:stN(i.status)+(i.due?' · Due '+md(i.due):'')+(i.waitWho?' · '+i.waitWho:'')}))});
-    if(kind==='item')return {scope:(all?'모든 목적':esc(pname(pid)||'목적 없는'))+'의 할 일 · '+L.length,other:all?'':'다른 목적도 보기',groups:R,none:'할 일 없이 붙이기',mk:'할 일',create:async q=>pkNewItem(q,pid,gid)};
+    if(kind==='item')return {scope:(all||!pid?'모든 목적':esc(pname(pid)))+'의 할 일 · '+L.length,other:all||!pid?'':'다른 목적도 보기',groups:R,none:'할 일 없이 붙이기',mk:'할 일',create:async q=>pkNewItem(q,pid,gid)};
     return {scope:esc(pname(pid))+'의 할 일 · '+L.length,other:all?'':'완료 포함',groups:R,none:cur?'선행 할 일 없음':'',mk:''}}
   if(kind==='people'){const ps=pkPeople();return {scope:'전에 쓴 이름 · '+ps.length,groups:[{h:'',rows:ps.map(x=>({v:x.n,t:x.n,m:x.c+'번 씀'}))}],none:cur?'비우기':'',mk:'이름',create:async q=>q}}
   if(kind==='rr'){const base=(b.dataset.base||'').split('|').filter(Boolean);const l=optList('rr',base,cur).filter(Boolean);return {scope:'R&amp;R 유형',groups:[{h:'',rows:l.map(x=>({v:x,t:x}))}],none:cur?'비우기':'',mk:'유형',create:async q=>{const c0=((S.opts||[]).find(o=>o.id==='rr')||{}).vals||[];if(!c0.includes(q))db.collection('opts').doc('rr').set({vals:c0.concat([q])}).catch(()=>{});return q}}}
