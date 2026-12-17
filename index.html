@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261217160218">
+<meta name="app-build" content="20261217160612">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <script>window.STK_ONLY=/[?&]sticky=1/.test(location.search);document.write('<link rel="manifest" href="'+(window.STK_ONLY?'sticky.webmanifest':'manifest.webmanifest')+'">')</script>
@@ -1915,7 +1915,7 @@ function dgEnd(e){
   }
 }
 view.addEventListener('pointerup',dgEnd);view.addEventListener('pointercancel',dgEnd);
-function tapHint(){try{const n=+(localStorage.getItem('wm-taphint')||0);if(n>=3)return;localStorage.setItem('wm-taphint',String(n+1));setTimeout(()=>toast('누르면 상세 · 오른쪽으로 밀면 완료 · 왼쪽으로 밀면 삭제'),300)}catch(x){}}
+function tapHint(){try{const n=+(localStorage.getItem('wm-taphint')||0);if(n>=3)return;localStorage.setItem('wm-taphint',String(n+1));setTimeout(()=>toast('누르면 상세 · 밀면 → 완료 · ← 삭제'),300)}catch(x){}}
 function openCard(card){
   const k=OPENA[card.dataset.swo],id=card.dataset.swi;if(!k||!id)return;
   if(!card.closest('#dtl'))DTLKEYS.forEach(x=>S[x]=null);
