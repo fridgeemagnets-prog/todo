@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261216131937">
+<meta name="app-build" content="20261217004201">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <script>window.STK_ONLY=/[?&]sticky=1/.test(location.search);document.write('<link rel="manifest" href="'+(window.STK_ONLY?'sticky.webmanifest':'manifest.webmanifest')+'">')</script>
@@ -42,13 +42,13 @@ header.top{position:relative;background:var(--bg);border-bottom:1px solid var(--
 #toTop.show{opacity:1;transform:none;pointer-events:auto}
 .rv{opacity:0;transform:translateY(18px)}
 .rv.rv-in{opacity:1;transform:none;transition:opacity .45s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
-#capDim{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.32);opacity:0;visibility:hidden;transition:opacity .38s ease,visibility 0s linear .38s;touch-action:none}
+#capDim{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.32);opacity:0;visibility:hidden;transition:opacity .24s ease,visibility 0s linear .24s;touch-action:none}
 #capDim.on{opacity:1;visibility:visible;transition:opacity .3s ease}
 html.sheetOn,html.sheetOn body{overflow:hidden;overscroll-behavior:none}
-#capSheet{position:fixed;left:0;right:0;bottom:-48px;z-index:10;display:flex;justify-content:center;pointer-events:none;visibility:hidden;transition:visibility 0s linear .38s}
+#capSheet{position:fixed;left:0;right:0;bottom:-48px;z-index:10;display:flex;justify-content:center;pointer-events:none;visibility:hidden;transition:visibility 0s linear .24s}
 #capSheet.open{visibility:visible;transition:none}
 #capSheet.pinned::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:100%;max-width:560px;top:100%;height:100vh;background:var(--bg);pointer-events:auto}
-#capSheet .sh{pointer-events:auto;width:100%;max-width:560px;max-height:86vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -10px 34px rgba(0,0,0,.18);padding:8px 16px calc(64px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain;transform:translateY(105%);transition:transform .38s cubic-bezier(.55,0,.9,.45)}
+#capSheet .sh{pointer-events:auto;width:100%;max-width:560px;max-height:86vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -10px 34px rgba(0,0,0,.18);padding:8px 16px calc(64px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain;transform:translateY(105%);transition:transform .24s cubic-bezier(.55,0,.9,.45)}
 #capSheet.open .sh{transform:none;transition:transform .56s cubic-bezier(.2,1.3,.4,1)}
 /* 휴대폰: 등록 창은 위쪽부터 아래 끝까지 덮어 키보드가 오르내려도 창이 움직이지 않게 */
 @media(pointer:coarse) and (max-width:900px){#capSheet{top:calc(env(safe-area-inset-top,0px) + 56px);align-items:stretch}#capSheet .sh{max-height:none;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}}
@@ -1054,7 +1054,8 @@ async function addAt(col,data,pos){
   let p=parseInt(pos,10);if(!(p>=1)||p>others.length+1)p=others.length+1;
   const tasks=[];others.forEach((e,i)=>{const n=i<p-1?i+1:i+2;if(e.o.pri!==n)tasks.push(upd(e.col,e.o.id,{pri:n}))});
   data.pri=p;if(data.pri0===undefined)data.pri0=p;
-  await Promise.all(tasks);return await add(col,data);
+  /* 기존 항목 순번 조정과 새 항목 저장을 동시에 (서버 응답을 두 번 기다리지 않게) */
+  const r=add(col,data);await Promise.all(tasks);return await r;
 }
 async function remove(col,id,hard){
   const cur=S[col].find(x=>x.id===id);const k=cur&&keyOf(col,cur);
@@ -2577,12 +2578,14 @@ $('#cap').addEventListener('submit',async e=>{
   if(!t){inp.focus();return}
   if(!db){note('로그인 후에 담을 수 있습니다.');return}
   const when=$('#capWhen').value;const dom=S.capDom==='p'?'p':'w';
+  /* 저장 응답을 기다리지 않고 창부터 바로 내림 */
+  const shut=!S.fromMini&&$('#capSheet').classList.contains('open');const t0=Date.now();if(shut)closeSheet();
   inp.innerHTML='';ui.value='';fi.value='';pi.value='';$('#capWhen').value=S.capKind==='meet'?nowLocal():'';const wasMini=S.fromMini;if(S.fromMini){S.fromMini=false;$('#mIn').focus()}$('#capTb').querySelectorAll('.sws').forEach(x=>x.hidden=true);
   let ok;if(S.capKind==='event'){ok=await addAt('events',{title:t,url,date:(when||'').slice(0,10)||today(),start:(when||'').slice(11,16),end:'',loc:from,memo:'',project:'',place:'inbox',dom,device,createdAt:new Date().toISOString()},pos)}
   else if(S.capKind==='meet'){ok=await addAt('meets',{text:t,html,url,who:from,when:when||nowLocal(),project:'',place:'inbox',dom,device,createdAt:new Date().toISOString()},pos)}
   else if(S.capKind==='note'){ok=await addAt('notes',{text:t,html,url,from,project:'',item:'',place:'inbox',dom,device,createdAt:new Date().toISOString()},pos)}
   else ok=await addAt('items',{dom,title:t,html,place:'inbox',mode:'',status:'시작 전',project:'',due:'',repeat:'',rr:'',collab:'',share:'',basis:'',url,from,device,createdAt:new Date().toISOString()},pos);
-  if(ok){const sh=!wasMini&&$('#capSheet').classList.contains('open');const msg='등록되었습니다 · Inbox '+DOMN[dom];if(sh){closeSheet();setTimeout(()=>toast(msg),matchMedia('(prefers-reduced-motion: reduce)').matches?0:380)}else toast(msg)}
+  if(ok){const msg='등록되었습니다 · Inbox '+DOMN[dom];const w=shut&&!matchMedia('(prefers-reduced-motion: reduce)').matches?Math.max(0,240-(Date.now()-t0)):0;setTimeout(()=>toast(msg),w)}
 });
 
 function setKind(k){const prev=S.capKind;S.capKind=k;const cw=$('#capWhen'),cf=$('#capFrom');const tw=k==='meet'||k==='event';if(cw){cw.parentElement.classList.toggle('m4',tw);cw.style.display=tw?'':'none';cw.setAttribute('aria-label',k==='event'?'일정 시작 일시':'회의 일시');cw.title=k==='event'?'일정 시작 일시 (비우면 오늘 날짜, 시간 미정)':'회의 일시';if(k==='meet'&&(!cw.value||prev!=='meet'))cw.value=nowLocal();if(k==='event'&&prev!=='event')cw.value=''}if(cf){cf.placeholder=k==='meet'?'참석자 (선택)':k==='event'?'장소 (선택)':'누구로부터 (선택)';cf.setAttribute('aria-label',k==='meet'?'참석자':k==='event'?'장소':'누구로부터')}document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.kind===k));$('#capIn').dataset.ph=k==='event'?'일정 제목 적기 (시작 일시는 아래 칸)':k==='meet'?'회의 메모 적기':k==='note'?'알아 둘 내용 적기':'떠오른 일 적기';try{localStorage.setItem('wm-kind',k)}catch(e){}miniPh()}
@@ -2721,6 +2724,7 @@ $('#capTop').addEventListener('click',()=>openSheet(true));
 }
 /* ===== 맨 위 노란 띠: 그때그때 필요한 것 하나 (연결 끊김 > 새 버전 > 업데이트 안내 > 오늘 챙길 것 > 고정 메모) ===== */
 const NOTES=[
+  {id:'n21',d:'12/17',t:'등록 창: 등록을 누르면 저장 응답을 기다리지 않고 바로 내려갑니다 (내려가는 속도도 빨라졌습니다)'},
   {id:'n20',d:'12/16',t:'Inbox에서 단계 진행을 누르고 목적을 고르면 바로 그 목적의 첫 목표로 분류됩니다 (넣기를 다시 누르지 않아도 됩니다)'},
   {id:'n19',d:'12/16',t:'PC 스티커 메모: 메모 전체가 입력칸이 됐습니다. 사용법은 쓰기 전에만 흐린 글씨로 보이고, 방금 보낸 1건은 맨 아래 한 줄에 잠깐 떠서 되돌릴 수 있습니다. 투명도는 상단의 반원 버튼에 있습니다'},
   {id:'n18',d:'12/16',t:'휴대폰 끊김 고침: 카드를 길게 눌러 옮길 때 손가락이 움직일 때마다 화면 전체를 다시 재던 계산을 없애, 옮기기가 부드러워졌습니다'},
