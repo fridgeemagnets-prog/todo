@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261217051458">
+<meta name="app-build" content="20261217105832">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <script>window.STK_ONLY=/[?&]sticky=1/.test(location.search);document.write('<link rel="manifest" href="'+(window.STK_ONLY?'sticky.webmanifest':'manifest.webmanifest')+'">')</script>
@@ -308,7 +308,8 @@ input,select{min-height:44px;padding:8px 12px}textarea{min-height:72px;padding:8
 .n,.kb,.gtag{font-size:12px}.n[hidden]{display:none}
 .sum{font-size:15px}.sum b{font-size:18px}
 .kb,.kb.nt,.kb.mt,.kb.ev,.kb.pj{height:22px;line-height:22px;background:var(--soft);color:var(--ink)}
-.pill{min-height:26px;padding:0 10px}button.pill{min-height:30px;cursor:pointer}
+.pill{min-height:26px;padding:0 10px}
+.pill.stw{position:relative;cursor:pointer}.pill.stw select.stsel{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;-webkit-appearance:none;appearance:none;border:0;margin:0;padding:0}.pill.stw:focus-within{outline:2px solid var(--ink);outline-offset:1px}
 select.prio{width:52px;min-height:36px;height:36px;font-size:15px}
 .rh .rt,.rh h3{padding-top:5px}
 .row{padding:12px 0;gap:8px}
@@ -794,6 +795,8 @@ const MORE=new Set(['journal','decisions','review','routine','notes','meets','ev
 const OLDT={quick:['progress','todo','quick'],staged:['progress','todo','staged'],doing:['progress','todo','doing'],done:['progress','done'],hold:['progress','wait'],hist:['progress','done'],backlog:['progress','wait']};
 const STG2TAB={quick:['progress','todo','quick'],staged:['progress','todo','staged'],doing:['progress','todo','doing'],wait:['progress','wait'],pause:['progress','wait'],later:['progress','wait'],backlog:['progress','wait'],done:['progress','done',null,'done'],hist:['progress','done',null,'hist'],routine:['routine'],inbox:['inbox']};
 const KINDS=['요청','중간보고','피드백','의사결정','수정','자료 전달','메모'];
+/* 상태 표시: 보이는 건 글자 그대로, 위에 투명한 선택창을 겹쳐 눌러서 바로 고르기 */
+const stSel=(id,s)=>'<span class="pill stw '+scls(s)+'">'+esc(s)+'<select class="stsel" data-stid="'+esc(id)+'" aria-label="상태 바꾸기 (지금 '+esc(s)+')" title="상태 바꾸기">'+opts(STATUS,s)+'</select></span>';
 const opts=(list,v)=>list.map(o=>'<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>').join('');
 const ADDOPT='<option value="__add">+ 새 항목 추가</option>';
 const optList=(key,base,v)=>{const l=[...new Set(base.concat(((S.opts||[]).find(o=>o.id===key)||{}).vals||[]))];if(v&&!l.includes(v))l.push(v);return l};
@@ -1262,10 +1265,10 @@ const dueS=i=>{if(!i.due)return '';const late=i.status!=='완료'&&i.due<today()
 const clRow=(cls,col,id,act,num,title,rm,tail)=>'<div class="row '+cls+' cl" id="'+(col==='meets'?'m-':col==='events'?'e-':'r-')+esc(id)+'"'+swA(col,id,act)+'><div class="rh">'+(num?(typeof num==='string'?num:pbox(col,id,num)):'')+'<div class="rt link one" data-act="'+act+'" data-id="'+esc(id)+'">'+title+'</div><span class="rm">'+rm+'</span></div>'+(tail||'')+'</div>';
 function actionRow(i,showProj,num,acts,extra){
   const s=stN(i.status),g=stg(i);
-  if(CMP())return clRow('td','items',i.id,'open',num,oneLine(i,'title'),'<button class="pill '+scls(s)+'" data-act="cycle" data-id="'+esc(i.id)+'" title="눌러서 상태 바꾸기">'+esc(s)+'</button>'+dueS(i),(S.pick===i.id?pickRow(i):'')+(S.rpick===i.id?rtPickRow(i):'')+(S.bpick===i.id&&S.open!==i.id?bpickRow(i):'')+dtl('open',i.id,()=>itemDetail(i)));
+  if(CMP())return clRow('td','items',i.id,'open',num,oneLine(i,'title'),stSel(i.id,s)+dueS(i),(S.pick===i.id?pickRow(i):'')+(S.rpick===i.id?rtPickRow(i):'')+(S.bpick===i.id&&S.open!==i.id?bpickRow(i):'')+dtl('open',i.id,()=>itemDetail(i)));
   const wt=g==='wait'&&(i.waitWho||i.checkOn)?'<span>'+(i.waitWho?esc(i.waitWho)+' 회신':'회신')+(i.checkOn?' · 확인 '+md(i.checkOn):'')+'</span>':'';
   const pre=i.pre?(()=>{const x=S.items.find(y=>y.id===i.pre);return x?'<span class="pill'+(isDone(x)||x.hist?'':' pw')+'">선행 · '+esc(short(x.title,18))+(isDone(x)||x.hist?' 완료':' 대기')+'</span>':''})():'';
-  let h='<div class="row td" id="r-'+esc(i.id)+'"'+swA('items',i.id,'open')+'><div class="rh">'+(num?(typeof num==='string'?num:pbox('items',i.id,num)):'')+'<div class="rt link" data-act="open" data-id="'+esc(i.id)+'">'+rich(i,'title')+'</div></div><div class="meta">'+dTag(i)+'<button class="pill '+scls(s)+'" data-act="cycle" data-id="'+esc(i.id)+'" title="눌러서 상태 바꾸기">'+esc(s)+'</button>'+dueTxt(i)+wt+(g==='later'?'<span>다시 볼 날 '+md(i.revisit)+'</span>':'')+pre+(i.rr?'<span>'+esc(i.rr)+(i.collab?' · '+esc(i.collab):'')+'</span>':'')+(showProj&&pOk(i.project)?'<button type="button" class="lnk pj" data-act="proj" data-id="'+esc(i.project)+'">'+esc(pname(i.project))+'</button>':'')+(extra||'')+srcLink(i)+'</div>'+(acts||'');
+  let h='<div class="row td" id="r-'+esc(i.id)+'"'+swA('items',i.id,'open')+'><div class="rh">'+(num?(typeof num==='string'?num:pbox('items',i.id,num)):'')+'<div class="rt link" data-act="open" data-id="'+esc(i.id)+'">'+rich(i,'title')+'</div></div><div class="meta">'+dTag(i)+stSel(i.id,s)+dueTxt(i)+wt+(g==='later'?'<span>다시 볼 날 '+md(i.revisit)+'</span>':'')+pre+(i.rr?'<span>'+esc(i.rr)+(i.collab?' · '+esc(i.collab):'')+'</span>':'')+(showProj&&pOk(i.project)?'<button type="button" class="lnk pj" data-act="proj" data-id="'+esc(i.project)+'">'+esc(pname(i.project))+'</button>':'')+(extra||'')+srcLink(i)+'</div>'+(acts||'');
   if(S.pick===i.id)h+=pickRow(i);
   if(S.rpick===i.id)h+=rtPickRow(i);
   if(S.bpick===i.id&&S.open!==i.id)h+=bpickRow(i);
@@ -1439,16 +1442,17 @@ async function addRowOk(row){
   if(S.pending)setTimeout(()=>{if(S.pending)render()},300);
 }
 view.addEventListener('click',e=>{const b=e.target.closest('.addrow button');if(!b)return;e.stopPropagation();const row=b.closest('.addrow');if(b.classList.contains('pri'))addRowOk(row);else{row.remove();if(S.pending)setTimeout(()=>{if(S.pending)render()},0)}},true);
+view.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('select.stsel'))return;e.stopPropagation();const fb=document.createElement('button');fb.type='button';fb.hidden=true;fb.dataset.act='st';fb.dataset.v=t.value;fb.dataset.id=t.dataset.stid;view.appendChild(fb);fb.click();fb.remove()},true);
 view.addEventListener('keydown',e=>{const t=e.target;if(t.tagName!=='INPUT'||!t.closest('.addrow'))return;if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();e.stopPropagation();addRowOk(t.closest('.addrow'))}else if(e.key==='Escape'){e.stopPropagation();t.closest('.addrow').remove()}},true);
 function itSort(a,b){return (a.due||'9').localeCompare(b.due||'9')||String(a.createdAt||'').localeCompare(String(b.createdAt||''))}
 function fBtns(i,defs){return '<div class="acts">'+defs.map(([a,v,l,c])=>'<button'+(c?' class="'+c+'"':'')+' data-act="'+a+'" data-v="'+v+'" data-id="'+esc(i.id)+'">'+l+'</button>').join('')+'</div>'}
 const FDEF={
   quick:[['st','완료','완료','y'],['st',SWAIT,'회신 대기'],['st',SPAUSE,'일시 중지']],
-  staged:[['st','진행 중','진행 중으로','y'],['toBacklog','','백로그']],
+  staged:[['st','완료','완료','y'],['st','진행 중','진행 중으로'],['toBacklog','','백로그']],
   doing:[['st','완료','완료','y'],['st',SWAIT,'회신 대기'],['st',SPAUSE,'일시 중지']],
   done:[['hist','1','보관'],['st','진행 중','되돌리기']],
-  wait:[['st','진행 중','다시 진행','y'],['snooze','3','확인할 날 미루기']],
-  pause:[['st','진행 중','다시 진행','y'],['hist','1','보관']],
+  wait:[['st','완료','완료','y'],['st','진행 중','다시 진행'],['snooze','3','확인할 날 미루기']],
+  pause:[['st','완료','완료','y'],['st','진행 중','다시 진행'],['hist','1','보관']],
   later:[['revOk','','지금 보기']],
   hist:[['hist','','되돌리기']]
 };
@@ -1566,14 +1570,15 @@ const DBUILD={open:o=>o.place==='active'?itemDetail(o):itemForm(o),ropen:o=>rtEd
 function dtlFoot(key,o){
   const id=esc(o.id),col=DCOL[key],dl='<button class="ghost dfd" data-act="dDel" data-col="'+col+'" data-id="'+id+'">삭제</button>';
   if(key==='open'){
-    if(o.place==='inbox')return '<button class="y" data-act="toQuick" data-id="'+id+'">즉시 진행</button><button class="y" data-act="pick" data-id="'+id+'">단계 진행</button><button data-act="toBacklog" data-id="'+id+'">백로그</button><button data-act="rtPick" data-id="'+id+'">루틴으로</button><button data-act="toNote" data-id="'+id+'">지식으로</button>'+dl;
-    if(o.place==='backlog')return '<button class="y" data-act="toQuick" data-id="'+id+'">즉시 진행</button><button class="y" data-act="pick" data-id="'+id+'">단계 진행</button>'+dl;
+    if(o.place==='inbox')return '<button class="y" data-act="toQuick" data-id="'+id+'">즉시 진행</button><button class="y" data-act="pick" data-id="'+id+'">단계 진행</button><button data-act="st" data-v="완료" data-id="'+id+'">완료</button><button data-act="toBacklog" data-id="'+id+'">백로그</button><button data-act="rtPick" data-id="'+id+'">루틴으로</button><button data-act="toNote" data-id="'+id+'">지식으로</button>'+dl;
+    if(o.place==='backlog')return '<button class="y" data-act="toQuick" data-id="'+id+'">즉시 진행</button><button class="y" data-act="pick" data-id="'+id+'">단계 진행</button><button data-act="st" data-v="완료" data-id="'+id+'">완료</button>'+dl;
     if(o.place!=='active'&&o.place!=='done')return '<label class="fst"><span>상태</span><select id="ed-status">'+opts(STATUS,stN(o.status))+'</select></label>'+dl;
     const s=stN(o.status),g=stg(o);const Y=(v,l)=>'<button class="y" data-act="st" data-v="'+v+'" data-id="'+id+'">'+l+'</button>',B=(v,l)=>'<button data-act="st" data-v="'+v+'" data-id="'+id+'">'+l+'</button>';
     if(o.hist)return '<button data-act="hist" data-v="" data-id="'+id+'">보관 해제</button>'+dl;
     if(g==='done')return B('진행 중','되돌리기')+(o.place==='active'?'<button data-act="hist" data-v="1" data-id="'+id+'">보관</button>':'')+dl;
-    if(s===SWAIT||s===SPAUSE)return Y('진행 중','다시 진행')+(s===SWAIT?B(SPAUSE,'일시 중지'):B(SWAIT,'회신 대기'))+dl;
-    return (s==='진행 중'?Y('완료','완료'):Y('진행 중','진행 중으로'))+B(SWAIT,'회신 대기')+B(SPAUSE,'일시 중지')+dl;
+    /* 어느 상태에서든 바로 완료 */
+    if(s===SWAIT||s===SPAUSE)return Y('완료','완료')+B('진행 중','다시 진행')+(s===SWAIT?B(SPAUSE,'일시 중지'):B(SWAIT,'회신 대기'))+dl;
+    return Y('완료','완료')+(s==='진행 중'?'':B('진행 중','진행 중으로'))+B(SWAIT,'회신 대기')+B(SPAUSE,'일시 중지')+dl;
   }
   if(key==='nopen'&&o.place==='inbox')return '<button class="y" data-act="npick" data-id="'+id+'">목적에 넣기</button><button data-act="toTodo" data-id="'+id+'">To-do로 바꾸기</button>'+dl;
   if(key==='mopen'&&o.place==='inbox')return '<button class="y" data-act="mfile" data-id="'+id+'">정리 완료</button><button data-act="mToTodo" data-id="'+id+'">선택한 부분 To-do로</button><button data-act="mToNote" data-id="'+id+'">선택한 부분 지식으로</button>'+dl;
@@ -1919,7 +1924,7 @@ function vProgress(){
 }
 function todoRow(i,tg,num){
   const s=stN(i.status);
-  return clRow('td','items',i.id,'open',num||0,oneLine(i,'title'),(tg?'<span class="rtag">'+esc(tg)+'</span>':'')+'<button class="pill '+scls(s)+'" data-act="cycle" data-id="'+esc(i.id)+'" title="눌러서 상태 바꾸기">'+esc(s)+'</button>'+dueS(i),(S.pick===i.id?pickRow(i):'')+(S.rpick===i.id?rtPickRow(i):'')+(S.bpick===i.id&&S.open!==i.id?bpickRow(i):'')+dtl('open',i.id,()=>itemDetail(i)));
+  return clRow('td','items',i.id,'open',num||0,oneLine(i,'title'),(tg?'<span class="rtag">'+esc(tg)+'</span>':'')+stSel(i.id,s)+dueS(i),(S.pick===i.id?pickRow(i):'')+(S.rpick===i.id?rtPickRow(i):'')+(S.bpick===i.id&&S.open!==i.id?bpickRow(i):'')+dtl('open',i.id,()=>itemDetail(i)));
 }
 const KHINT='<p class="khint" aria-hidden="true"><span><kbd>↑</kbd> <kbd>↓</kbd> 이동</span><span><kbd>Enter</kbd> 열기</span><span><kbd>Esc</kbd> 닫기</span><span><kbd>N</kbd> 등록</span><span><kbd>M</kbd> 스티커 메모</span><span><kbd>/</kbd> 검색</span><span><kbd>?</kbd> 단축키</span></p>';
 function vTodo(){return vTodoB()+KHINT}
@@ -2732,6 +2737,7 @@ $('#capTop').addEventListener('click',()=>openSheet(true));
 }
 /* ===== 맨 위 노란 띠: 그때그때 필요한 것 하나 (연결 끊김 > 새 버전 > 업데이트 안내 > 오늘 챙길 것 > 고정 메모) ===== */
 const NOTES=[
+  {id:'n24',d:'12/17',t:'완료를 바로: 시작 전·회신 대기·일시 중지에서도 완료 버튼이 바로 있습니다. Inbox에서 이미 끝난 일은 완료 한 번이면 끝. 목록의 상태 표시를 누르면 원하는 상태를 바로 고를 수 있습니다'},
   {id:'n23',d:'12/17',t:'등록 창 줄 바꾸기: 이제 Enter가 줄 바꾸기입니다. 담기는 담기 버튼 (휴대폰은 창 맨 위에도 담기 버튼, PC는 Ctrl+Enter)'},
   {id:'n22',d:'12/17',t:'목적 탭 맨 위에서 새 목적을 바로 만들 수 있습니다: 이름을 적고 + 새 목적 (또는 Enter). 만들면 그 목적 화면이 열려 목표·할 일을 이어서 넣을 수 있습니다'},
   {id:'n21',d:'12/17',t:'등록 창: 등록을 누르면 저장 응답을 기다리지 않고 바로 내려갑니다 (내려가는 속도도 빨라졌습니다)'},
@@ -2938,7 +2944,7 @@ view.addEventListener('click',async e=>{
   if(act==='purT'){if(purOpen.has(id))purOpen.delete(id);else purOpen.add(id);purSave();render(true);return}
   if(act==='dueClr'){const el=document.getElementById(b.dataset.for);if(el){el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}b.hidden=true;return}
   if(act==='st'||act==='hist'||act==='toQuick'){dtlFlush();const it0=S.items.find(x=>x.id===id);if(!it0)return;const now=new Date().toISOString();let d;
-    if(act==='st'){const ns=b.dataset.v;d={status:ns,doneAt:ns==='완료'?(it0.doneAt||now):''};if(it0.place==='done'&&ns!=='완료')d.place='active';if(it0.hist)d.hist=false;if(ns===SWAIT&&stN(it0.status)!==SWAIT){if(!it0.waitAsk)d.waitAsk=today();if(!it0.checkOn||it0.checkOn<today())d.checkOn=plus(3)}if(ns==='진행 중'&&it0.revisit&&it0.revisit>today())d.revisit=''}
+    if(act==='st'){const ns=b.dataset.v;d={status:ns,doneAt:ns==='완료'?(it0.doneAt||now):''};if(it0.place==='done'&&ns!=='완료')d.place='active';if(it0.hist)d.hist=false;if(ns===SWAIT&&stN(it0.status)!==SWAIT){if(!it0.waitAsk)d.waitAsk=today();if(!it0.checkOn||it0.checkOn<today())d.checkOn=plus(3)}if(ns==='진행 중'&&it0.revisit&&it0.revisit>today())d.revisit='';if(it0.place==='inbox'||it0.place==='backlog'){Object.assign(d,{place:'active',mode:it0.mode||'즉시',hist:false});if(S.open===id)S.open=null}}
     else if(act==='hist'){d=b.dataset.v?{hist:true,histAt:now}:{hist:false,histAt:''}}
     else d={place:'active',mode:'즉시',status:'시작 전',doneAt:'',hist:false};
     const prev=snapPrev(it0);if(act==='toQuick'&&it0.place==='inbox'&&S.open===id)S.open=null;const ids=await place('items',id,d);
