@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261217004201">
+<meta name="app-build" content="20261217004423">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <script>window.STK_ONLY=/[?&]sticky=1/.test(location.search);document.write('<link rel="manifest" href="'+(window.STK_ONLY?'sticky.webmanifest':'manifest.webmanifest')+'">')</script>
@@ -96,6 +96,8 @@ html.sheetOn,html.sheetOn body{overflow:hidden;overscroll-behavior:none}
 .gp{width:60px;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.gp i{display:block;height:100%;background:var(--pri)}
 .qadd{margin:6px 0 2px;min-height:38px;height:38px;border:1px dashed var(--line);background:transparent;font-size:14px}.qadd:focus{border-style:solid;background:var(--bg)}
 .qadd.qg{margin-top:12px}
+.padd{display:flex;gap:8px;align-items:stretch;margin:6px 0 2px}.padd .qadd{flex:1;min-width:0;margin:0;border-style:solid;background:var(--bg)}.padd button{flex:none;min-height:38px;padding:0 16px;font-weight:700;white-space:nowrap}
+@media(pointer:coarse){.padd button{min-height:44px}}
 .pgrp .glh{margin-left:2px}
 .mode{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}.mode[hidden]{display:none}
 .mode button{border:0;border-radius:0;min-height:34px;padding:0 12px;background:var(--bg);color:var(--mut);display:flex;align-items:center;gap:5px;transition:background-color .2s,color .2s}
@@ -1534,8 +1536,8 @@ function flowHtml(p,click){
 }
 
 function vProjects(){
-  if(S.proj){const p=S.projects.find(x=>x.id===S.proj);if(p)return vProject(p);S.proj=null}
-  const add='<input class="qadd" data-q="proj" placeholder="+ 새 목적 (Enter)" aria-label="새 목적 추가">';
+  if(S.proj){const p=S.projects.find(x=>x.id===S.proj);if(p){if(S.pnew===p.id)S.pnew=null;return vProject(p)}if(S.pnew!==S.proj)S.proj=null}
+  const add='<div class="padd"><input class="qadd" data-q="proj" placeholder="새 목적 이름" aria-label="새 목적 이름" enterkeyhint="done"><button type="button" class="pri" data-act="pAddGo">+ 새 목적</button></div>';
   if(!S.projects.length)return add+'<p class="empty" style="margin-top:20px">목적이 없습니다.</p>'+(S.loaded.projects&&!S.items.some(i=>/^a\d\d$/.test(i.id))?'<p class="empty">기존 데이터 파일(기존데이터.json)이 있으면 불러올 수 있습니다.</p><button class="pri" data-act="seed">기존 데이터 파일 불러오기</button><input type="file" id="seedFile" accept=".json,application/json" hidden>':'');
   const go=groupsOrder();const order=go.filter(g=>g!=='보관').concat(go.includes('보관')?['보관']:[]);
   const gs=order.map(g=>({g,l:ent('proj:'+g)})).filter(x=>x.l.length);
@@ -2119,7 +2121,7 @@ async function newProj(name){
   if(projDup(name))return;
   const pid='p'+Date.now().toString(36);const group=groupsOrder().filter(g=>g!=='보관')[0]||'현재 목표';const pdom=S.dom==='p'?'p':'w';const order=Math.max(0,...S.projects.map(p=>p.order||0))+1;const pri=entriesOf(kd('proj:'+group,pdom)).length+1;
   try{await db.collection('projects').doc(pid).set({name,group,dom:pdom,order,pri,goal:'',background:'',flow:[],step:0,kpi:'',createdAt:new Date().toISOString()})}catch(err){note('목적을 만들지 못했습니다. ('+(err&&err.code||'error')+')');return}
-  addLog({project:pid,dom:pdom,kind:'목적',text:'목적 만듦',auto:true},true);S.proj=pid;S.ptab='ov';S.pedit=false;render(true);window.scrollTo(0,0);toast('목적을 만들었습니다');
+  addLog({project:pid,dom:pdom,kind:'목적',text:'목적 만듦',auto:true},true);S.proj=pid;S.pnew=pid;setTimeout(()=>{if(S.pnew===pid){S.pnew=null}},8000);S.ptab='ov';S.pedit=false;render(true);window.scrollTo(0,0);toast('목적을 만들었습니다');
 }
 
 /* ----- 이력 항목 ----- */
@@ -2724,6 +2726,7 @@ $('#capTop').addEventListener('click',()=>openSheet(true));
 }
 /* ===== 맨 위 노란 띠: 그때그때 필요한 것 하나 (연결 끊김 > 새 버전 > 업데이트 안내 > 오늘 챙길 것 > 고정 메모) ===== */
 const NOTES=[
+  {id:'n22',d:'12/17',t:'목적 탭 맨 위에서 새 목적을 바로 만들 수 있습니다: 이름을 적고 + 새 목적 (또는 Enter). 만들면 그 목적 화면이 열려 목표·할 일을 이어서 넣을 수 있습니다'},
   {id:'n21',d:'12/17',t:'등록 창: 등록을 누르면 저장 응답을 기다리지 않고 바로 내려갑니다 (내려가는 속도도 빨라졌습니다)'},
   {id:'n20',d:'12/16',t:'Inbox에서 단계 진행을 누르고 목적을 고르면 바로 그 목적의 첫 목표로 분류됩니다 (넣기를 다시 누르지 않아도 됩니다)'},
   {id:'n19',d:'12/16',t:'PC 스티커 메모: 메모 전체가 입력칸이 됐습니다. 사용법은 쓰기 전에만 흐린 글씨로 보이고, 방금 보낸 1건은 맨 아래 한 줄에 잠깐 떠서 되돌릴 수 있습니다. 투명도는 상단의 반원 버튼에 있습니다'},
@@ -2916,6 +2919,7 @@ view.addEventListener('click',async e=>{
   const act=b.dataset.act,id=b.dataset.id;
   if(S.fdraft&&act!=='pNewOk'&&act!=='pNewNo')S.fdraft=null;
   if(S.errT){S.err='';S.errT=0}
+  if(act==='pAddGo'){const q=b.parentElement.querySelector('.qadd');const v=q&&q.value.trim();if(!v){if(q)q.focus();toast('새 목적 이름을 먼저 적어 주세요');return}q.value='';await newProj(v);return}
   if(act==='ifil'){S.ifil=b.dataset.f;render(true);return}
   if(act==='evv'){S.evView=b.dataset.v;try{localStorage.setItem('wm-evview',S.evView)}catch(x){}render(true);return}
   if(act==='evPast'){S.evPast=!S.evPast;render(true);return}
