@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="20261217161421">
+<meta name="app-build" content="20261224043321">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Action_Item</title>
 <script>window.STK_ONLY=/[?&]sticky=1/.test(location.search);document.write('<link rel="manifest" href="'+(window.STK_ONLY?'sticky.webmanifest':'manifest.webmanifest')+'">')</script>
@@ -1849,7 +1849,7 @@ function dtlPayload(){
     const cd=val('ed-created');if(cd&&cd!==full(o.createdAt)){const ci=parseFull(cd);if(ci)d.createdAt=ci}
     d.doneAt=d.status==='완료'?(o.doneAt||new Date().toISOString()):'';
     if(d.status===SWAIT&&stN(o.status)!==SWAIT){if(!d.waitAsk)d.waitAsk=today();if(!d.checkOn)d.checkOn=plus(3)}
-    if(o.place==='inbox'&&d.status!==SOPEN&&d.status!==stN(o.status)){d.place='active';d.mode='단계'}
+    if(o.place==='inbox'&&stN(d.status)!==SOPEN&&stN(d.status)!==stN(o.status)){d.place='active';d.mode='단계'}
     /* Inbox 상세에서 목적을 고르면 바로 그 목적의 할 일로 (넣기 다시 누를 필요 없음) */
     if(o.place==='inbox'&&!d.place&&pOk(d.project)&&d.project!==(o.project||'')){d.place='active';d.mode='단계';if(!d.goal){const g0=goalsOf(d.project)[0];d.goal=g0?g0.id:''}}
     if(o.place==='done'&&d.status!=='완료'){d.place='active'}
@@ -2885,6 +2885,8 @@ $('#capTb').innerHTML=toolbar('capIn');
 $('#capIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){e.preventDefault();$('#cap').requestSubmit()}});
 view.addEventListener('keydown',e=>{
   const t=e.target;if(!t.dataset||!t.dataset.enter||e.key!=='Enter'||e.shiftKey||e.isComposing||e.keyCode===229||inList())return;
+  /* 여러 줄 본문(서식 칸)은 Enter = 줄바꿈 (휴대폰엔 Shift가 없음). 저장은 자동, PC는 Ctrl/Cmd+Enter */
+  if(t.isContentEditable&&!(e.ctrlKey||e.metaKey))return;
   e.preventDefault();const b=view.querySelector('button[data-act="'+t.dataset.enter+'"][data-id="'+CSS.escape(t.dataset.id)+'"]');if(b)b.click();else if(t.closest('#dtl'))dtlFlush();
 });
 $('#cap .seg').addEventListener('click',e=>{const b=e.target.closest('button[data-kind]');if(b){setKind(b.dataset.kind);$('#capIn').focus()}});
@@ -3015,6 +3017,7 @@ $('#capTop').addEventListener('click',()=>openSheet(true));
 }
 /* ===== 맨 위 노란 띠: 그때그때 필요한 것 하나 (연결 끊김 > 새 버전 > 업데이트 안내 > 오늘 챙길 것 > 고정 메모) ===== */
 const NOTES=[
+  {id:'n30',d:'12/24',t:'상세 본문 줄바꿈: 할 일·지식·루틴 상세의 본문 칸에서 Enter가 줄바꿈입니다(휴대폰 포함). 내용은 자동 저장되고, PC에서 바로 저장하려면 Ctrl/Cmd+Enter'},
   {id:'n29',d:'12/18',t:'고르기 창에서 바로 이름 고치기: 목적·목표 고르기 창의 각 줄 오른쪽 \'고치기\'를 누르면 그 줄이 입력칸으로 바뀝니다. 새 이름을 적고 Enter(또는 저장)하면 바뀌고, 하던 화면과 고르기 창은 그대로 남습니다. Esc는 고치기만 취소합니다.'},
   {id:'n28',d:'12/18',t:'고르기 창 통일: 목적·목표·할 일·사람 칸을 누르면 같은 모양의 고르기 창이 열립니다. 맨 위에서 이름을 적어 찾고(초성 가능), 없으면 맨 아래 ＋로 그 자리에서 새로 만듭니다. 고르거나 만들면 값이 들어가고 창이 닫힙니다. Inbox 항목은 목적을 고르는 순간 옮겨지고 상세는 다음 Inbox 항목으로 넘어갑니다. 백로그·루틴으로·정리 완료는 한 번 누르면 끝납니다. 휴대폰은 줄을 누르면 상세, 오른쪽으로 밀면 완료입니다. 끝난 지 7일 지난 일은 저절로 보관됩니다. 목적 묶음 이름은 지금·다음으로 바뀌었습니다.'},
   {id:'n27',d:'12/18',t:'고르면 바로 이동: Inbox 상세에서 목적을 고르면 바로 할 일·목적으로 넘어갑니다. 지식의 목적에 넣기도 목적을 고르는 순간 들어갑니다 (넣기 버튼 다시 안 눌러도 됨)'},
